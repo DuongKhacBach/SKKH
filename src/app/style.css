@@ -534,7 +534,7 @@ footer section {
 footer .logo {
   margin-bottom: 10px;
 }
-body:has(dialog[open]) {
+body:has(dialog:modal) {
   overflow: hidden;
 }
 @media (max-width: 760px) {
@@ -1950,5 +1950,232 @@ header .aiTrigger {
   }
   .listSummary .matchCount {
     font-size: 12px;
+  }
+}
+.webPane {
+  transition: padding-right 0.2s;
+}
+.aiDock {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .split .webPane {
+    container: web / inline-size;
+    padding-right: var(--dock-width);
+  }
+  .resizing .webPane {
+    transition: none;
+  }
+  .resizing,
+  .resizing * {
+    user-select: none;
+    cursor: col-resize;
+  }
+  header .aiTrigger[aria-pressed="true"] {
+    background: #0891b255;
+    border-color: #67e8f9;
+    box-shadow: 0 0 16px #06b6d466;
+  }
+  .aiDock:not([hidden]) {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: var(--dock-width);
+    display: flex;
+    flex-direction: column;
+    z-index: 40;
+    background: var(--bg);
+    border-left: 1px solid var(--edge);
+  }
+  .day .aiDock {
+    background: white;
+  }
+  .resizeEdge {
+    position: absolute;
+    left: -2px;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    cursor: col-resize;
+    touch-action: none;
+    transition: background 0.15s;
+  }
+  .resizeEdge:hover,
+  .resizeEdge:focus-visible {
+    background: #06b6d499;
+  }
+  .resizing .resizeEdge {
+    background: #06b6d4;
+  }
+  .dockBar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--edge);
+    padding: 14px 16px;
+    min-height: 69px;
+  }
+  .dockBar > b {
+    margin-right: auto;
+    font-size: 17px;
+  }
+  .dockBar > svg,
+  .aiDock form button {
+    color: var(--cyan);
+  }
+  .dockBar button {
+    padding: 8px;
+    gap: 6px;
+  }
+  .dockScroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    overflow-anchor: none;
+    padding: 0 20px 24px;
+    overflow-wrap: anywhere;
+  }
+  .dockScroll h2 {
+    font-size: 20px;
+    margin: 30px 0 18px;
+  }
+  .aiDock .prompts {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .aiDock .prompts button {
+    padding: 14px;
+    font-size: 14px;
+  }
+  .aiDock form {
+    padding: 16px;
+    border-top: 1px solid var(--edge);
+  }
+  .aiDock label {
+    margin: 0;
+    border: 1px solid #06b6d466;
+  }
+  .aiDock input {
+    min-width: 0;
+    flex: 1;
+  }
+  .dockScroll .question {
+    padding: 12px 16px;
+    background: #06b6d415;
+    border-radius: 14px 14px 2px 14px;
+  }
+  .dockScroll .answer:empty {
+    display: none;
+  }
+  .split .primaryNav {
+    position: static;
+    transform: none;
+    gap: 2px;
+  }
+  .split .primaryNav button {
+    padding: 8px;
+  }
+  .split .shade {
+    width: calc(100vw - var(--dock-width));
+  }
+  .split dialog.webSheet[open] {
+    position: fixed;
+    inset: 69px auto 0 0;
+    margin: 0;
+    width: calc(100% - var(--dock-width));
+    max-width: none;
+    height: calc(100dvh - 69px);
+    max-height: none;
+    z-index: 8;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 0;
+    background: var(--bg);
+  }
+  .split .webSheet > div {
+    max-width: 900px;
+    margin: auto;
+  }
+  .split .webSheet.drawer .preview {
+    height: 45dvh;
+  }
+  .split .sheetAI {
+    display: none;
+  }
+  .split .webPane:has(.webSheet[open]) header {
+    background: #020617;
+  }
+  @container web (max-width:1050px) {
+    .sets {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .trust {
+      grid-template-columns: 1fr;
+    }
+    .catalog {
+      grid-template-columns: 14rem minmax(0, 1fr);
+      gap: 16px;
+    }
+    .catalog .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @container web (max-width:830px) {
+    .glass {
+      width: min(100%, 440px);
+      padding: 22px;
+    }
+    .glass h1 {
+      font-size: 29px;
+    }
+    .split .primaryNav {
+      display: none;
+    }
+    .split .mobileMenu {
+      display: flex;
+    }
+    .catalog {
+      display: block;
+    }
+    .side {
+      position: static;
+      max-height: none;
+      padding: 4px;
+      margin-bottom: 16px;
+    }
+    .summary {
+      display: flex;
+      width: 100%;
+      justify-content: start;
+      color: var(--cyan);
+      padding: 12px;
+    }
+    .summary svg:last-child {
+      margin-left: auto;
+    }
+    .expanded .summary svg:last-child {
+      transform: rotate(180deg);
+    }
+    .side:not(.expanded) .categoryBody {
+      display: none;
+    }
+    .categoryBody {
+      padding: 6px;
+    }
+    .refine {
+      padding: 14px 0;
+    }
+  }
+  @container web (max-width:590px) {
+    .catalog .grid,
+    .helper .prompts {
+      grid-template-columns: 1fr;
+    }
+    header .wrap {
+      width: 96%;
+    }
+    header section {
+      gap: 2px;
+    }
   }
 }

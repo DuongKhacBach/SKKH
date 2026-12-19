@@ -9,6 +9,8 @@ import {
 } from "react";
 import {
   ArrowRight,
+  PanelRightClose,
+  MessageSquarePlus,
   Sparkles,
   Send,
   RotateCw,
@@ -26,7 +28,15 @@ export const prompts = [
   "Dưới nước tối muốn báo quay lại dùng đèn thế nào?",
   "Bị mắc kẹt dưới nước báo dây thế nào?",
 ];
+const widthKey = "thl_ai_sidebar_width";
+const clampWidth = (value: number) => Math.max(340, Math.min(560, value));
 function useApp() {
+  const [desktop, setDesktop] = useState(false);
+  const [width, setWidth] = useState(400);
+  const [dragging, drag] = useState(false);
+  const openSignal = useRef<(signal: Signal) => void>(() => {});
+  const [past, archive] = useState<{ question: string; reply: string }[]>([]);
+  const [turn, newTurn] = useState(0);
   const [opened, show] = useState(false);
   const [tab, T] = useState(-1);
   const navigate = useRef<(tab: number) => void>(() => {});
@@ -38,9 +48,66 @@ function useApp() {
     [busy, U] = useState(false),
     [error, setError] = useState("");
   const active = useRef<AbortController | null>(null);
+  useEffect(() => {
+    const media = matchMedia("(min-width: 1024px)");
+    const sync = () => {
+      setDesktop(media.matches);
+      drag(false);
+    };
+    const shortcut = (e: KeyboardEvent) => {
+      if (
+        media.matches &&
+        (e.ctrlKey || e.metaKey) &&
+        e.key.toLowerCase() === "i" &&
+        !e.altKey &&
+        !e.repeat
+      ) {
+        e.preventDefault();
+        show((v) => !v);
+      }
+    };
+    queueMicrotask(() => {
+      sync();
+      try {
+        const saved = Number(localStorage.getItem(widthKey));
+        if (saved && Number.isFinite(saved)) setWidth(clampWidth(saved));
+      } catch {
+        // Keep the default width when storage is blocked.
+      }
+    });
+    media.addEventListener("change", sync);
+    window.addEventListener("keydown", shortcut);
+    return () => {
+      media.removeEventListener("change", sync);
+      window.removeEventListener("keydown", shortcut);
+    };
+  }, []);
+  useEffect(() => {
+    if (!desktop || dragging) return;
+    try {
+      localStorage.setItem(widthKey, String(width));
+    } catch {
+      // The in-memory width still works in private browsing.
+    }
+  }, [desktop, dragging, width]);
+  function resize(n: number) {
+    setWidth(clampWidth(n));
+  }
+  function reset() {
+    active.current?.abort();
+    active.current = null;
+    archive([]);
+    setQuestion("");
+    A("");
+    R("");
+    U(false);
+    setError("");
+  }
   useEffect(() => () => active.current?.abort(), []);
   async function chat(message = ask) {
     if (!message.trim() || active.current) return;
+    if (question && reply) archive((items) => [...items, { question, reply }]);
+    newTurn((t) => t + 1);
     const controller = new AbortController();
     active.current = controller;
     const timer = setTimeout(() => controller.abort(), 25000);
@@ -58,10 +125,12 @@ function useApp() {
             signal: controller.signal,
             headers: { "x-chat-mode": mode },
           });
+          if (active.current !== controller) return;
           if (!res.ok) {
             const problem = await res.json().catch(() => null);
             if (!problem?.error && mode === "stream" && res.status >= 500)
               continue;
+            if (active.current !== controller) return;
             setError(problem?.error || "Máy chủ trả lỗi HTTP " + res.status);
             return;
           }
@@ -71,6 +140,7 @@ function useApp() {
           let result = "";
           while (true) {
             const { done, value } = await reader.read();
+            if (active.current !== controller) return;
             result += decoder.decode(value, { stream: !done });
             const current = result.split("[CHAT_RESET]").at(-1) || "";
             R(
@@ -95,6 +165,7 @@ function useApp() {
           }
           return;
         } catch (e) {
+          if (active.current !== controller) return;
           R("");
           if (
             mode === "plain" ||
@@ -105,6 +176,7 @@ function useApp() {
         }
       }
     } catch {
+      if (active.current !== controller) return;
       R("");
       setError(
         controller.signal.aborted
@@ -113,11 +185,23 @@ function useApp() {
       );
     } finally {
       clearTimeout(timer);
-      active.current = null;
-      U(false);
+      if (active.current === controller) {
+        active.current = null;
+        U(false);
+      }
     }
   }
   return {
+    desktop,
+    docked: desktop && opened,
+    width,
+    resize,
+    dragging,
+    drag,
+    openSignal,
+    past,
+    turn,
+    reset,
     opened,
     show,
     ask,
@@ -145,15 +229,50 @@ export function AIProvider({ children }: { children: React.ReactNode }) {
   const value = useApp();
   return (
     <Context.Provider value={value}>
-      <div className={"shell min-h-screen" + (value.light ? " day" : "")}>
+      <div
+        style={{ "--dock-width": value.width + "px" } as React.CSSProperties}
+        className={[
+          "shell min-h-screen",
+          value.light ? "day" : "",
+          value.docked ? "split" : "",
+          value.dragging ? "resizing" : "",
+        ].join(" ")}
+      >
         {children}
       </div>
     </Context.Provider>
   );
 }
 export function AIAssistantDrawer() {
-  const { opened, show, ask, A, chat, busy, error, reply, question } =
-    useAIModal();
+  const {
+    opened,
+    show,
+    ask,
+    A,
+    chat,
+    busy,
+    error,
+    reply,
+    question,
+    desktop,
+    docked,
+    width,
+    resize,
+    drag,
+    openSignal,
+    past,
+    turn,
+    reset,
+  } = useAIModal();
+  const panel = useRef<HTMLDivElement>(null);
+  const lastTurn = useRef(0);
+  useLayoutEffect(() => {
+    if (docked && turn !== lastTurn.current) {
+      lastTurn.current = turn;
+      const box = panel.current;
+      if (box) box.scrollTop = box.scrollHeight;
+    }
+  }, [turn, docked]);
   const chatScrollRef = useRef<HTMLDialogElement>(null);
   const [detail, D] = useState<Signal | null>(null);
   const [zoom, Z] = useState(false);
@@ -163,6 +282,10 @@ export function AIAssistantDrawer() {
   const storageKey = "thl_ai_reading";
   const closing = useRef(false);
   function inspect(s: Signal) {
+    if (desktop) {
+      openSignal.current(s);
+      return;
+    }
     const chat = chatScrollRef.current;
     if (!chat || sheet.current?.open) return;
     reading.current = { scrollTop: chat.scrollTop, scrollY: window.scrollY };
@@ -189,7 +312,7 @@ export function AIAssistantDrawer() {
     const onBack = (event: PopStateEvent) => {
       closing.current = false;
       const next = data.find((s) => s.id === event.state?.aiQuickView);
-      if (next && opened) {
+      if (next && opened && !desktop) {
         D(next);
         return;
       }
@@ -200,16 +323,16 @@ export function AIAssistantDrawer() {
     };
     window.addEventListener("popstate", onBack);
     return () => window.removeEventListener("popstate", onBack);
-  }, [opened]);
+  }, [opened, desktop]);
   useLayoutEffect(() => {
     const el = chatScrollRef.current;
-    if (opened) el?.showModal();
+    if (opened && !desktop) el?.showModal();
     else el?.close();
-  }, [opened]);
+  }, [opened, desktop]);
   useLayoutEffect(() => {
     const modal = sheet.current;
     if (!modal) return;
-    if (detail) {
+    if (detail && !desktop) {
       modal.showModal();
       return;
     }
@@ -231,9 +354,148 @@ export function AIAssistantDrawer() {
       }
     });
     return () => cancelAnimationFrame(frame);
-  }, [detail]);
+  }, [detail, desktop]);
+  function answer(reply: string, pending = false) {
+    return (
+      <div className="answer" aria-live="polite">
+        {pending && !reply
+          ? "Đang tra cứu…"
+          : reply
+              .replace(/\*\*|__|^#{1,6}\s+|`/gm, "")
+              .replace(/^\s*[-*] /gm, "• ")
+              .replace(/\b([TDAX]\d\d)\b(?!\])/g, "[$1]")
+              .split(/(\[[TDAX]\d\d\])/)
+              .map((x, i) => {
+                const s = data.find((y) => "[" + y.id + "]" === x);
+                return s ? (
+                  <button key={i} onClick={() => inspect(s)}>
+                    {x}
+                  </button>
+                ) : (
+                  x
+                );
+              })}
+      </div>
+    );
+  }
+  const promptsList = (
+    <div className="prompts">
+      {prompts.map((x) => (
+        <button key={x} disabled={busy} onClick={() => chat(x)}>
+          {x}
+          <ArrowRight />
+        </button>
+      ))}
+    </div>
+  );
+  const form = (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        chat();
+      }}
+    >
+      <label>
+        <input
+          placeholder="Nhập câu hỏi…"
+          maxLength={1200}
+          value={ask}
+          onChange={(e) => A(e.target.value)}
+        />
+        <button disabled={busy} aria-label="Gửi">
+          <Send />
+        </button>
+      </label>
+    </form>
+  );
+  const transcript = (
+    <>
+      {past.map((item, i) => (
+        <div key={i}>
+          <b className="question">{item.question}</b>
+          {answer(item.reply)}
+        </div>
+      ))}
+      {error && (
+        <aside role="alert">
+          {error}
+          <button onClick={() => chat(question)}>
+            <RotateCw />
+            Thử lại
+          </button>
+        </aside>
+      )}
+      {question && <b className="question">{question}</b>}
+      {answer(reply, busy)}
+    </>
+  );
   return (
     <>
+      {desktop && (
+        <div
+          role="complementary"
+          aria-label="Trợ lý AI"
+          className="aiDock"
+          hidden={!opened}
+        >
+          <div
+            className="resizeEdge"
+            role="separator"
+            aria-label="Độ rộng trợ lý"
+            aria-orientation="vertical"
+            tabIndex={0}
+            aria-valuemin={340}
+            aria-valuemax={560}
+            aria-valuenow={width}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+                e.preventDefault();
+                resize(width + (e.key === "ArrowLeft" ? 10 : -10));
+              }
+            }}
+            onPointerDown={(e) => {
+              if (e.button !== 0) return;
+              e.currentTarget.setPointerCapture(e.pointerId);
+              drag(true);
+            }}
+            onPointerMove={(e) => {
+              if (e.currentTarget.hasPointerCapture(e.pointerId))
+                resize(document.documentElement.clientWidth - e.clientX);
+            }}
+            onLostPointerCapture={() => drag(false)}
+            onDoubleClick={() => resize(400)}
+          />
+          <div className="dockBar">
+            <Sparkles />
+            <b>Trợ lý AI</b>
+            <button
+              title="Cuộc trò chuyện mới"
+              aria-label="Cuộc trò chuyện mới"
+              onClick={reset}
+            >
+              <MessageSquarePlus />
+              Mới
+            </button>
+            <button
+              title="Đóng trợ lý (Ctrl + I)"
+              aria-label="Đóng trợ lý"
+              onClick={() => show(false)}
+            >
+              <PanelRightClose />
+            </button>
+          </div>
+          <div className="dockScroll" ref={panel}>
+            {!question && (
+              <>
+                <h2>Bạn muốn tra cứu gì?</h2>
+                {promptsList}
+              </>
+            )}
+            {transcript}
+          </div>
+          {form}
+        </div>
+      )}
       <dialog
         aria-label="Trợ lý AI"
         ref={chatScrollRef}
@@ -257,61 +519,13 @@ export function AIAssistantDrawer() {
           <article className="chat">
             <Sparkles />
             <h2>Trợ lý AI Tín Hiệu Lặn</h2>
-            <div className="prompts">
-              {prompts.map((x) => (
-                <button key={x} disabled={busy} onClick={() => chat(x)}>
-                  {x}
-                  <ArrowRight />
-                </button>
-              ))}
-            </div>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                chat();
-              }}
-            >
-              <label>
-                <input
-                  placeholder="Nhập câu hỏi…"
-                  maxLength={1200}
-                  value={ask}
-                  onChange={(e) => A(e.target.value)}
-                />
-                <button disabled={busy} aria-label="Gửi">
-                  <Send />
-                </button>
-              </label>
-            </form>
-            {error && (
-              <aside role="alert">
-                {error}
-                <button onClick={() => chat(question)}>
-                  <RotateCw />
-                  Thử lại
-                </button>
-              </aside>
+            {!desktop && (
+              <>
+                {promptsList}
+                {form}
+                {transcript}
+              </>
             )}
-            {question && <b className="question">{question}</b>}
-            <div className="answer" aria-live="polite">
-              {busy && !reply
-                ? "Đang tra cứu…"
-                : reply
-                    .replace(/\*\*|__|^#{1,6}\s+|`/gm, "")
-                    .replace(/^\s*[-*] /gm, "• ")
-                    .replace(/\b([TDAX]\d\d)\b(?!\])/g, "[$1]")
-                    .split(/(\[[TDAX]\d\d\])/)
-                    .map((x, i) => {
-                      const s = data.find((y) => "[" + y.id + "]" === x);
-                      return s ? (
-                        <button key={i} onClick={() => inspect(s)}>
-                          {x}
-                        </button>
-                      ) : (
-                        x
-                      );
-                    })}
-            </div>
           </article>
         </div>
       </dialog>

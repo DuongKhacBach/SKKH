@@ -32,7 +32,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <html lang="vi" className={sans.variable + " " + mono.variable}>
       <body>
         <AIProvider>
-          {children}
+          <div className="webPane">{children}</div>
           <MobileBottomNav />
           <AIAssistantDrawer />
           <InstallAppPrompt />

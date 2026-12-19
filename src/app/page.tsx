@@ -121,18 +121,43 @@ export default function Home() {
 }
 function Library() {
   const availability = useOffline();
-  const { show, ask, A, busy, chat, tab, T, navigate, light, L } = useAIModal();
+  const {
+    docked,
+    openSignal,
+    show,
+    ask,
+    A,
+    busy,
+    chat,
+    tab,
+    T,
+    navigate,
+    light,
+    L,
+  } = useAIModal();
   useEffect(() => {
     navigate.current = go;
+    openSignal.current = (s) => {
+      K(null);
+      compare(null);
+      Z(false);
+      setMenu(false);
+      if (detail) {
+        history.replaceState(history.state, "", "#" + s.id);
+        setDetail(s);
+      } else D(s);
+    };
   });
   const aiButton = (
     <button
       className="aiTrigger"
+      aria-pressed={docked}
+      aria-keyshortcuts="Control+I Meta+I"
       aria-label="Mở Trợ lý AI"
       title="Hỏi Trợ lý AI"
       onClick={() => {
         setMenu(false);
-        show(true);
+        show(!docked);
       }}
     >
       <Sparkles />
@@ -205,6 +230,18 @@ function Library() {
     if (t === 2) {
       show(true);
       return;
+    }
+    if (docked) {
+      setDetail(null);
+      K(null);
+      compare(null);
+      Z(false);
+      if (location.hash)
+        history.replaceState(
+          { ...history.state, signalSheet: false },
+          "",
+          location.pathname + location.search,
+        );
     }
     setReview(false);
     T(t);
@@ -296,10 +333,16 @@ function Library() {
   }, [L]);
   useEffect(() => {
     if (detail || quick !== null || comparison !== null) {
-      dialog.current?.showModal();
+      const el = dialog.current;
+      if (!el) return;
+      if (el.open && el.matches(":modal") === docked) el.close();
+      if (!el.open) {
+        if (docked) el.show();
+        else el.showModal();
+      }
       if (!detail) dialog.current?.querySelector("input")?.focus();
     } else dialog.current?.close();
-  }, [detail, quick, comparison]);
+  }, [detail, quick, comparison, docked]);
   useEffect(() => {
     dialog.current?.scrollTo(0, 0);
   }, [detail, zoom]);
@@ -1038,14 +1081,18 @@ function Library() {
       </main>{" "}
       <dialog
         ref={dialog}
+        onKeyDown={(e) => {
+          if (docked && e.key === "Escape") close();
+        }}
         className={
-          zoom
+          "webSheet " +
+          (zoom
             ? "zoom"
             : detail
               ? "drawer"
               : comparison !== null
                 ? "compareModal"
-                : ""
+                : "")
         }
         onCancel={(e) => {
           e.preventDefault();
