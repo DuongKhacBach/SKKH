@@ -4,6 +4,9 @@ import { categories, CategoryFilter, Pagination } from "./catalog";
 import Image from "next/image";
 import {
   Waves,
+  ArrowDown,
+  Radio,
+  CloudCheck,
   Menu,
   ArrowLeft,
   ArrowRight,
@@ -194,6 +197,13 @@ export default function Home() {
   const total = group
     ? data.filter((s) => s.group === group).length
     : data.length;
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY >= 40);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
   const active = useRef<AbortController | null>(null);
   useEffect(() => () => active.current?.abort(), []);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -442,11 +452,34 @@ export default function Home() {
   }
   return (
     <div className={twMerge(clsx("shell min-h-screen", light && "day"))}>
-      <header>
+      <header
+        className={clsx(
+          tab === -1 && "overlay",
+          tab === -1 && !scrolled && !menu && "transparent",
+        )}
+      >
         <div className="wrap flex items-center justify-between">
           <button className="logo" onClick={() => go(-1)}>
             <Brand />
           </button>
+          <div
+            className="primaryNav"
+            role="navigation"
+            aria-label="Điều hướng chính"
+          >
+            {["Tra cứu", "Trợ lý AI", "Luyện tập", "Quy ước"].map((name, i) => {
+              const dest = [0, 2, 1, 3][i];
+              return (
+                <button
+                  key={name}
+                  aria-current={tab === dest ? "page" : undefined}
+                  onClick={() => go(dest)}
+                >
+                  {name}
+                </button>
+              );
+            })}
+          </div>
           <section>
             <button
               aria-label="Tìm nhanh"
@@ -469,6 +502,7 @@ export default function Home() {
             </button>
             <button
               aria-expanded={menu}
+              className="mobileMenu"
               aria-label="Menu"
               onClick={() => setMenu(!menu)}
             >
@@ -501,104 +535,178 @@ export default function Home() {
           )}
         </div>
       </header>
-      <main className="wrap">
-        <motion.div key={tab} initial={{ y: 6 }} animate={{ y: 0 }}>
+      <main className={tab === -1 ? "landing" : "wrap"}>
+        <motion.div
+          key={tab}
+          initial={{ y: tab === -1 ? 0 : 6 }}
+          animate={{ y: 0 }}
+        >
           {tab === -1 ? (
             <>
               <div className="ocean">
-                <div className="pill">HỌC LIỆU NGHIỆP VỤ • PCCC & CNCH</div>
-                <h1>
-                  <span>TÍN HIỆU LẶN</span> CHO LỰC LƯỢNG
-                  <br /> CẢNH SÁT PCCC VÀ CNCH
-                </h1>
-                <p>
-                  Hệ thống tín hiệu liên lạc dưới nước chuẩn hóa — Ngắn gọn, dễ
-                  hiểu, đặt an toàn lên hàng đầu.
-                </p>
-                <div className="actions">
-                  <label>
-                    <Search />
-                    <input
-                      type="search"
-                      aria-label="Tra cứu tín hiệu"
-                      placeholder="Tìm mã, tên hoặc tình huống…"
-                      value={q}
-                      onChange={(e) => Q(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" && list[0]) D(list[0]);
-                        if (e.key === "Escape") Q("");
-                      }}
-                    />
-                  </label>
-                  <button className="cta" onClick={() => go(2)}>
-                    <Sparkles />
-                    Hỏi Trợ lý AI
-                  </button>
+                <Image
+                  alt=""
+                  className="divePhoto"
+                  src="/images/hero-divers.webp"
+                  fill
+                  unoptimized
+                  preload
+                  onError={(e) => {
+                    e.currentTarget.style.visibility = "hidden";
+                  }}
+                />
+                <div className="wrap">
+                  <div className="glass">
+                    <div className="pill">HỌC LIỆU NGHIỆP VỤ • PCCC & CNCH</div>
+                    <h1>
+                      <span>TÍN HIỆU LẶN</span> CHO LỰC LƯỢNG CẢNH SÁT PCCC VÀ
+                      CNCH
+                    </h1>
+                    <p>
+                      Hệ thống 63 ký hiệu liên lạc dưới nước chuẩn hóa — Ngắn
+                      gọn, chính xác, đặt an toàn lên hàng đầu.
+                    </p>
+                    <div className="meta">
+                      63 ký hiệu chuẩn hóa • 4 phương thức liên lạc • Hỗ trợ tra
+                      cứu AI & Offline
+                    </div>
+                    <div className="actions">
+                      <label>
+                        <Search />
+                        <input
+                          type="search"
+                          aria-label="Tra cứu tín hiệu"
+                          placeholder="Tìm mã, tên hoặc tình huống…"
+                          value={q}
+                          onChange={(e) => Q(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" && list[0]) D(list[0]);
+                            if (e.key === "Escape") Q("");
+                          }}
+                        />
+                        <kbd>Ctrl + K</kbd>
+                      </label>
+                      <div className="heroButtons">
+                        <button className="cta" onClick={() => go(2)}>
+                          <Sparkles />
+                          Hỏi Trợ lý AI
+                        </button>
+                        <button
+                          className="explore"
+                          onClick={() => {
+                            Q("");
+                            requestAnimationFrame(() =>
+                              document
+                                .getElementById("collections")
+                                ?.scrollIntoView({ behavior: "smooth" }),
+                            );
+                          }}
+                        >
+                          Khám phá 4 bộ ký hiệu
+                          <ArrowDown />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
-              {q.trim() ? (
-                !list.length ? (
-                  <Empty
-                    query={q}
-                    clear={() => Q("")}
-                    ask={() => askAbout(q)}
-                  />
-                ) : (
-                  <article className="results">
-                    <button onClick={() => Q("")}>
-                      <ArrowLeft />
-                      Quay lại · {list.length} kết quả
-                    </button>
-                    {list.map((s) => (
-                      <button key={s.id} onClick={() => D(s)}>
-                        <code>{s.id}</code>
-                        {s.name}
-                        <ArrowUpRight />
+              <div className="wrap landingBody">
+                {q.trim() ? (
+                  !list.length ? (
+                    <Empty
+                      query={q}
+                      clear={() => Q("")}
+                      ask={() => askAbout(q)}
+                    />
+                  ) : (
+                    <article className="results">
+                      <button onClick={() => Q("")}>
+                        <ArrowLeft />
+                        Quay lại · {list.length} kết quả
                       </button>
-                    ))}
-                  </article>
-                )
-              ) : (
-                <>
-                  <h2 className="choose">Chọn một bộ ký hiệu để bắt đầu</h2>
-                  <div className="sets">
-                    {sets.map(({ g, icon: Icon, title, text }) => (
-                      <button key={g} onClick={() => go(0, g)}>
-                        <div>
-                          <Icon />
-                          <small>
-                            {data.filter((s) => s.group === g).length} ký hiệu
-                          </small>
-                        </div>
-                        <h3>{title}</h3>
-                        <p>{text}</p>
-                        <ArrowUpRight />
+                      {list.map((s) => (
+                        <button key={s.id} onClick={() => D(s)}>
+                          <code>{s.id}</code>
+                          {s.name}
+                          <ArrowUpRight />
+                        </button>
+                      ))}
+                    </article>
+                  )
+                ) : (
+                  <>
+                    <h2 id="collections" className="choose">
+                      Chọn một bộ ký hiệu để bắt đầu
+                    </h2>
+                    <div className="sets">
+                      {sets.map(({ g, icon: Icon, title, text }) => (
+                        <button key={g} onClick={() => go(0, g)}>
+                          <div>
+                            <Icon />
+                            <small>
+                              {data.filter((s) => s.group === g).length} ký hiệu
+                            </small>
+                          </div>
+                          <h3>{title}</h3>
+                          <code>
+                            {text.split(" • ")[0].replace(" – ", "–")}
+                          </code>
+                          <p>{text.split(" • ")[1]}</p>
+                          <span>
+                            Xem chi tiết <ArrowRight />
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
+                <div className="trust">
+                  <div>
+                    <Radio />
+                    <div>
+                      <b>Chuẩn hóa 4 kênh liên lạc</b>
+                      <p>Tay – Dây – Ánh sáng – Tiếp xúc</p>
+                    </div>
+                  </div>
+                  <div>
+                    <TriangleAlert />
+                    <div>
+                      <b>Cảnh báo cặp dễ nhầm</b>
+                      <p>T24 · D10 · A07/A08 · X03</p>
+                    </div>
+                  </div>
+                  <div>
+                    <CloudCheck />
+                    <div>
+                      <b>Trợ lý AI & hoạt động offline</b>
+                      <p>
+                        Tra cứu ngoại tuyến tại bể tập, dùng AI khi có mạng.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <article className="helper">
+                  <h2>
+                    <Sparkles />
+                    Trợ lý AI Tín Hiệu Lặn
+                  </h2>
+                  <div className="prompts">
+                    {prompts.map((x) => (
+                      <button
+                        key={x}
+                        disabled={busy}
+                        onClick={() => {
+                          go(2);
+                          chat(x);
+                        }}
+                      >
+                        {x}
+                        <ArrowRight />
                       </button>
                     ))}
                   </div>
-                </>
-              )}
-              <article className="helper">
-                <h2>
-                  <Sparkles />
-                  Trợ lý AI Tín Hiệu Lặn
-                </h2>
-                <div className="prompts">
-                  {prompts.map((x) => (
-                    <button
-                      key={x}
-                      disabled={busy}
-                      onClick={() => {
-                        go(2);
-                        chat(x);
-                      }}
-                    >
-                      {x}
-                      <ArrowRight />
-                    </button>
-                  ))}
-                </div>
-              </article>
+                </article>
+              </div>
             </>
           ) : (
             <>
@@ -950,7 +1058,7 @@ export default function Home() {
               )}
             </>
           )}
-          <footer>
+          <footer className={tab === -1 ? "wrap" : ""}>
             <div>
               <button className="logo" onClick={() => go(-1)}>
                 <Brand />
