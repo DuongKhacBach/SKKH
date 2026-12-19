@@ -1,4 +1,4 @@
-const version = "lan-2026-v7";
+const version = "lan-2026-v8";
 self.addEventListener("install", (e) =>
   e.waitUntil(
     (async () => {
@@ -10,10 +10,10 @@ self.addEventListener("install", (e) =>
         "/",
         "/manifest.json",
 
-        "/icons/icon-192x192.png",
-        "/icons/icon-512x512.png",
-        "/icons/apple-touch-icon.png",
-        "/icons/maskable-icon-512x512.png",
+        "/icons/icon-192x192.png?v=white",
+        "/icons/icon-512x512.png?v=white",
+        "/icons/apple-touch-icon.png?v=white",
+        "/icons/maskable-icon-512x512.png?v=white",
         "/icon.svg",
         ...new Set(signals.map((s) => s.imageUrl)),
       ]);

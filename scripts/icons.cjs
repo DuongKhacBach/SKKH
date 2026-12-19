@@ -17,6 +17,7 @@ export function BrandLogo({size=44}:{size?:number}){
 const uid=useId().replace(/[^a-zA-Z0-9]/g,"")
 return <svg className="emblem" style={{width:size,height:size}} aria-hidden="true" viewBox="0 0 128 128">${body}</svg>}`,
 );
+const installSvg = svg.replace("url(#sea)", "#FFFFFF");
 async function generate() {
   for (const [file, size, inner] of [
     ["icon-192x192", 192, 192],
@@ -24,7 +25,10 @@ async function generate() {
     ["maskable-icon-512x512", 512, 358],
     ["apple-touch-icon", 180, 180],
   ]) {
-    const image = await sharp(Buffer.from(svg)).resize(inner).png().toBuffer();
+    const image = await sharp(Buffer.from(installSvg))
+      .resize(inner)
+      .png()
+      .toBuffer();
     const pad = (size - inner) / 2;
     await sharp(image)
       .extend({
@@ -32,9 +36,9 @@ async function generate() {
         left: pad,
         right: pad,
         bottom: pad,
-        background: "#0B1120",
+        background: "#FFFFFF",
       })
-      .flatten({ background: "#0B1120" })
+      .flatten({ background: "#FFFFFF" })
       .png()
       .toFile("public/icons/" + file + ".png");
   }

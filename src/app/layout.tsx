@@ -19,10 +19,10 @@ export const metadata = {
     statusBarStyle: "black-translucent",
   },
   icons: {
-    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+    apple: [{ url: "/icons/apple-touch-icon.png?v=white", sizes: "180x180" }],
     icon: [
-      { url: "/icons/icon-192x192.png", sizes: "192x192" },
-      { url: "/icons/icon-512x512.png", sizes: "512x512" },
+      { url: "/icons/icon-192x192.png?v=white", sizes: "192x192" },
+      { url: "/icons/icon-512x512.png?v=white", sizes: "512x512" },
     ],
   },
   manifest: "/manifest.json",
