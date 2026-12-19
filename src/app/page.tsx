@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
+import { categories, CategoryFilter, Pagination } from "./catalog";
 import Image from "next/image";
 import {
   Waves,
@@ -185,6 +186,14 @@ export default function Home() {
     [reply, R] = useState(""),
     [busy, U] = useState(false),
     [error, setError] = useState("");
+  const [selected, setSelected] = useState<string[]>([]);
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(9);
+  const top = useRef<HTMLDivElement>(null);
+  const groupTitle = sets.find((s) => s.g === group)?.title || "Tất cả ký hiệu";
+  const total = group
+    ? data.filter((s) => s.group === group).length
+    : data.length;
   const active = useRef<AbortController | null>(null);
   useEffect(() => () => active.current?.abort(), []);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -210,6 +219,10 @@ export default function Home() {
     setMenu(false);
     T(t);
     G(g);
+    setSelected([]);
+    setPage(1);
+    if (t !== 0 && location.search)
+      history.replaceState(history.state, "", location.pathname);
     Q("");
     setEnv("");
     setUrgent(false);
@@ -219,6 +232,32 @@ export default function Home() {
     window.scrollTo(0, 0);
   }
   useEffect(() => {
+    const restore = () => {
+      const params = new URLSearchParams(location.search);
+      if (!params.has("group")) return;
+      const g = params.get("group") || "";
+      const valid = sets.some((s) => s.g === g) ? g : "";
+      const ids = params.get("sub")?.split(",") || [];
+      T(0);
+      G(valid);
+      setSelected(
+        categories
+          .filter((c) => (!valid || c.group === valid) && ids.includes(c.id))
+          .map((c) => c.id),
+      );
+      Q(params.get("q") || "");
+      setEnv(
+        Object.keys(environments).find((v) => v === params.get("env")) || "",
+      );
+      setUrgent(params.has("urgent"));
+      setOnlySaved(params.has("saved"));
+      setPage(Math.max(1, parseInt(params.get("page") || "1", 10) || 1));
+      setSize(
+        params.get("size") === "all" ? 0 : params.get("size") === "12" ? 12 : 9,
+      );
+    };
+    queueMicrotask(restore);
+    window.addEventListener("popstate", restore);
     const sync = () => {
       setDetail(
         data.find((s) => s.id === location.hash.slice(1).toUpperCase()) || null,
@@ -229,6 +268,7 @@ export default function Home() {
     window.addEventListener("hashchange", sync);
     window.addEventListener("popstate", sync);
     return () => {
+      window.removeEventListener("popstate", restore);
       window.removeEventListener("hashchange", sync);
       window.removeEventListener("popstate", sync);
     };
@@ -279,7 +319,38 @@ export default function Home() {
         (!urgent || s.isEmergency) &&
         (!onlySaved || saved.includes(s.id)),
     )
-    .filter((s) => !group || s.group === group);
+    .filter((s) => !group || s.group === group)
+    .filter(
+      (s) =>
+        !selected.length ||
+        categories.some(
+          (c) => selected.includes(c.id) && c.name === s.subGroup,
+        ),
+    );
+  const limit = size || list.length || 1;
+  const current = Math.min(page, Math.max(1, Math.ceil(list.length / limit)));
+  const start = (current - 1) * limit;
+  useEffect(() => {
+    if (tab !== 0) return;
+    const params = new URLSearchParams({ group: group || "all" });
+    if (selected.length) params.set("sub", selected.join(","));
+    if (q) params.set("q", q);
+    if (env) params.set("env", env);
+    if (urgent) params.set("urgent", "1");
+    if (onlySaved) params.set("saved", "1");
+    if (size !== 9) params.set("size", size === 0 ? "all" : "12");
+    params.set("page", String(current));
+    const next = "?" + params.toString();
+    if (location.search !== next)
+      history.replaceState(history.state, "", next + location.hash);
+  }, [tab, group, selected, q, env, urgent, onlySaved, size, current]);
+  function changePage(n: number) {
+    setPage(n);
+    requestAnimationFrame(() =>
+      top.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    );
+  }
+
   const card = list[index % list.length];
   function close() {
     if (zoom) Z(false);
@@ -533,10 +604,14 @@ export default function Home() {
             <>
               <button className="home" onClick={() => go(-1)}>
                 <ArrowLeft />
-                Trang chủ
+                Về trang chủ
               </button>
               <h1>
-                {
+                {tab === 0 ? (
+                  <>
+                    {groupTitle} – Có {total} ký hiệu
+                  </>
+                ) : (
                   [
                     "Tra cứu tín hiệu",
                     "Luyện tập Flashcard",
@@ -544,8 +619,9 @@ export default function Home() {
                     "Quy ước & Giới thiệu",
                     "Tài liệu đối chiếu",
                   ][tab]
-                }
+                )}
               </h1>
+              {tab === 0 && <p className="updated">[Cập nhật 14/10/2026]</p>}
               {tab >= 3 ? (
                 <article className="info">
                   {tab === 3 ? (
@@ -591,6 +667,7 @@ export default function Home() {
                       onChange={(e) => {
                         Q(e.target.value);
                         I(0);
+                        setPage(1);
                         B(false);
                       }}
                     />
@@ -605,7 +682,9 @@ export default function Home() {
                             className={group === g ? "on" : ""}
                             onClick={() => {
                               G(g);
+                              setSelected([]);
                               I(0);
+                              setPage(1);
                               B(false);
                             }}
                           >
@@ -625,6 +704,7 @@ export default function Home() {
                       onChange={(e) => {
                         setEnv(e.target.value);
                         I(0);
+                        setPage(1);
                         B(false);
                       }}
                     >
@@ -641,17 +721,19 @@ export default function Home() {
                       onClick={() => {
                         setUrgent(!urgent);
                         I(0);
+                        setPage(1);
                         B(false);
                       }}
                     >
                       <TriangleAlert />
-                      Khẩn cấp
+                      Chỉ hiện Khẩn cấp
                     </button>
                     <button
                       className={onlySaved ? "on" : ""}
                       onClick={() => {
                         setOnlySaved(!onlySaved);
                         I(0);
+                        setPage(1);
                         B(false);
                       }}
                     >
@@ -659,110 +741,151 @@ export default function Home() {
                       Đã lưu
                     </button>
                   </div>
-                  {!card ? (
-                    <Empty
-                      query={q || "bộ lọc hiện tại"}
-                      clear={() => go(tab)}
-                      ask={() => askAbout(q)}
-                    />
-                  ) : tab === 0 ? (
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5">
-                      {list.map((s, i) => (
-                        <motion.article
-                          key={s.id}
-                          initial={{ y: 6 }}
-                          animate={{ y: 0 }}
-                          transition={{ delay: Math.min(i, 8) * 0.025 }}
-                        >
-                          <button className="tile" onClick={() => D(s)}>
-                            <div className="art">
-                              <Art s={s} />
-                              <code className={s.isEmergency ? "danger" : ""}>
-                                {s.id}
-                              </code>
-                            </div>
-                            <div className="caption">
-                              <small>{s.groupName}</small>
-                              <ArrowUpRight />
-                              <h3>{s.name}</h3>
-                              {s.status === "proposed" && (
-                                <strong>Đề xuất cần thẩm định</strong>
-                              )}
-                              {s.isEmergency && (
-                                <small className="danger">Khẩn cấp</small>
-                              )}
-                            </div>
-                          </button>
-                          <button
-                            className="save"
-                            aria-label={"Lưu " + s.id}
-                            aria-pressed={saved.includes(s.id)}
-                            onClick={() => {
-                              const v = saved.includes(s.id)
-                                ? saved.filter((x) => x !== s.id)
-                                : [...saved, s.id];
-                              S(v);
-                              localStorage.saved = JSON.stringify(v);
-                            }}
-                          >
-                            <Bookmark
-                              fill={
-                                saved.includes(s.id) ? "currentColor" : "none"
-                              }
-                            />
-                          </button>
-                        </motion.article>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="deck">
-                      <section>
-                        {[-1, 0, 1].map((i) => (
-                          <button
-                            key={i}
-                            onClick={() => {
-                              if (i) {
-                                I((index + i + list.length) % list.length);
-                                B(false);
-                              } else B(!back);
-                            }}
-                          >
-                            {i < 0 ? (
-                              <ChevronLeft />
-                            ) : i ? (
-                              <ChevronRight />
-                            ) : (
-                              <>
-                                <RotateCw />
-                                Lật thẻ · {(index % list.length) + 1}/
-                                {list.length}
-                              </>
-                            )}
-                          </button>
-                        ))}
-                      </section>
-                      <motion.article
-                        key={card.id}
-                        animate={{ rotateY: back ? 180 : 0 }}
-                        transition={{ duration: 0.45 }}
-                      >
-                        <div
-                          className="face"
-                          style={{
-                            transform: back ? "rotateY(180deg)" : "none",
-                          }}
-                        >
-                          {back ? (
-                            <Info s={card} />
-                          ) : (
-                            <button onClick={() => B(true)}>
-                              <Art s={card} />
-                            </button>
-                          )}
+                  <div className={tab === 0 ? "catalog" : ""}>
+                    {tab === 0 && (
+                      <CategoryFilter
+                        key={group}
+                        title={groupTitle}
+                        group={group}
+                        selected={selected}
+                        onChange={(values) => {
+                          setSelected(values);
+                          setPage(1);
+                        }}
+                      />
+                    )}
+                    <div className="items" ref={top}>
+                      {tab === 0 && (
+                        <p className="matchCount" aria-live="polite">
+                          Đang hiển thị{" "}
+                          <b>
+                            {list.length} / {total}
+                          </b>{" "}
+                          ký hiệu
+                        </p>
+                      )}
+                      {!card ? (
+                        <Empty
+                          query={q || "bộ lọc hiện tại"}
+                          clear={() => go(tab, group)}
+                          ask={() => askAbout(q)}
+                        />
+                      ) : tab === 0 ? (
+                        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
+                          {list.slice(start, start + limit).map((s, i) => (
+                            <motion.article
+                              key={s.id}
+                              initial={{ y: 6 }}
+                              animate={{ y: 0 }}
+                              transition={{ delay: Math.min(i, 8) * 0.025 }}
+                            >
+                              <button className="tile" onClick={() => D(s)}>
+                                <div className="art">
+                                  <Art s={s} />
+                                  <code
+                                    className={s.isEmergency ? "danger" : ""}
+                                  >
+                                    {s.id}
+                                  </code>
+                                </div>
+                                <div className="caption">
+                                  <small>{s.groupName}</small>
+                                  <ArrowUpRight />
+                                  <h3>{s.name}</h3>
+                                  {s.status === "proposed" && (
+                                    <strong>Đề xuất cần thẩm định</strong>
+                                  )}
+                                  {s.isEmergency && (
+                                    <small className="danger">Khẩn cấp</small>
+                                  )}
+                                </div>
+                              </button>
+                              <button
+                                className="save"
+                                aria-label={"Lưu " + s.id}
+                                aria-pressed={saved.includes(s.id)}
+                                onClick={() => {
+                                  const v = saved.includes(s.id)
+                                    ? saved.filter((x) => x !== s.id)
+                                    : [...saved, s.id];
+                                  S(v);
+                                  localStorage.saved = JSON.stringify(v);
+                                }}
+                              >
+                                <Bookmark
+                                  fill={
+                                    saved.includes(s.id)
+                                      ? "currentColor"
+                                      : "none"
+                                  }
+                                />
+                              </button>
+                            </motion.article>
+                          ))}
                         </div>
-                      </motion.article>
+                      ) : (
+                        <div className="deck">
+                          <section>
+                            {[-1, 0, 1].map((i) => (
+                              <button
+                                key={i}
+                                onClick={() => {
+                                  if (i) {
+                                    I((index + i + list.length) % list.length);
+                                    B(false);
+                                  } else B(!back);
+                                }}
+                              >
+                                {i < 0 ? (
+                                  <ChevronLeft />
+                                ) : i ? (
+                                  <ChevronRight />
+                                ) : (
+                                  <>
+                                    <RotateCw />
+                                    Lật thẻ · {(index % list.length) + 1}/
+                                    {list.length}
+                                  </>
+                                )}
+                              </button>
+                            ))}
+                          </section>
+                          <motion.article
+                            key={card.id}
+                            animate={{ rotateY: back ? 180 : 0 }}
+                            transition={{ duration: 0.45 }}
+                          >
+                            <div
+                              className="face"
+                              style={{
+                                transform: back ? "rotateY(180deg)" : "none",
+                              }}
+                            >
+                              {back ? (
+                                <Info s={card} />
+                              ) : (
+                                <button onClick={() => B(true)}>
+                                  <Art s={card} />
+                                </button>
+                              )}
+                            </div>
+                          </motion.article>
+                        </div>
+                      )}
+                      {tab === 0 && list.length > 0 && (
+                        <Pagination
+                          total={list.length}
+                          page={current}
+                          size={size}
+                          onPage={changePage}
+                          onSize={(n) => {
+                            setSize(n);
+                            setPage(1);
+                          }}
+                        />
+                      )}
                     </div>
-                  )}
+                  </div>
                 </>
               ) : (
                 <article className="chat">
