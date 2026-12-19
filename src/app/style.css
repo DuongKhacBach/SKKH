@@ -889,22 +889,14 @@ header kbd {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background:
-    linear-gradient(90deg, #020617bf, #02061759 48%, transparent 78%),
-    linear-gradient(
-      0deg,
-      var(--bg),
-      transparent 24%,
-      transparent 78%,
-      #02061766
-    );
+  background: linear-gradient(to top, var(--bg), transparent 15%);
 }
 .glass {
   width: min(52%, 620px);
   padding: 32px;
   border: 1px solid #ffffff29;
   box-shadow: 0 25px 65px #01081754;
-  background: #02061791;
+  background: rgb(2 6 23 / 50%);
   backdrop-filter: blur(14px);
   border-radius: 18px;
 }
@@ -1214,27 +1206,19 @@ header kbd {
     min-height: 520px;
     align-items: flex-end;
     padding: clamp(234px, 55vw, 338px) 0 6px;
-    background-color: #0b1120;
+    background: linear-gradient(#064864, #0b1120 62%, var(--bg));
   }
   .ocean .divePhoto {
     height: clamp(330px, 80vw, 530px) !important;
     object-position: 87% 25%;
-    mask-image: linear-gradient(black 62%, transparent);
+    mask-image: linear-gradient(black 85%, transparent);
   }
   .ocean:after {
-    background: linear-gradient(
-      180deg,
-      #02061775,
-      transparent 16%,
-      transparent 28%,
-      #0b1120 72%,
-      var(--bg)
-    );
+    display: none;
   }
   .glass {
     width: 100%;
     padding: 22px 18px;
-    background: #020617bf;
   }
   .pill {
     font-size: 10px;
@@ -1368,9 +1352,6 @@ header kbd {
 }
 .sets button:hover {
   border-color: var(--stripe);
-}
-.shell .ocean:after {
-  background: linear-gradient(180deg, #020617d9, #020617b3, #020617e6);
 }
 .glass h1,
 .glass h1 span,
