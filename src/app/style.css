@@ -1881,3 +1881,74 @@ header .aiTrigger {
     font-size: 10px;
   }
 }
+.listSummary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.listSummary .matchCount {
+  margin: 0;
+}
+.listSummary select {
+  padding: 8px;
+  font-size: 13px;
+}
+.paging.top {
+  border-top: 0;
+  margin: 0 0 18px;
+  padding: 0;
+}
+.paging > div {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.paging section {
+  gap: 6px;
+}
+.paging button {
+  min-height: 36px;
+  min-width: 36px;
+  touch-action: manipulation;
+}
+.paging select {
+  min-height: 36px;
+}
+.aiSheet {
+  z-index: 60;
+  overscroll-behavior: contain;
+}
+.aiSheet .backToChat {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  border-radius: 0;
+  background: var(--card);
+  color: var(--ink);
+  padding: 14px;
+  border-bottom: 1px solid var(--edge);
+  z-index: 1;
+}
+.assistant {
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+}
+@media (max-width: 580px) {
+  .paging section {
+    gap: 4px;
+  }
+  .paging button {
+    padding: 6px 4px;
+  }
+  .paging > div > span {
+    flex: 1 1 165px;
+  }
+  .listSummary {
+    font-size: 12px;
+  }
+  .listSummary .matchCount {
+    font-size: 12px;
+  }
+}

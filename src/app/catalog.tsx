@@ -72,59 +72,77 @@ export function CategoryFilter({
     </div>
   );
 }
+export function PageSize({
+  size,
+  onSize,
+}: {
+  size: number;
+  onSize: (n: number) => void;
+}) {
+  return (
+    <select
+      aria-label="Số ký hiệu mỗi trang"
+      value={size}
+      onChange={(e) => onSize(Number(e.target.value))}
+    >
+      <option value={9}>9 / trang</option>
+      <option value={12}>12 / trang</option>
+      <option value={0}>Tất cả</option>
+    </select>
+  );
+}
 export function Pagination({
+  position,
   total,
   page,
   size,
   onPage,
   onSize,
 }: {
+  position: "top" | "bottom";
   total: number;
   page: number;
   size: number;
   onPage: (p: number) => void;
   onSize: (n: number) => void;
 }) {
-  const limit = size || total;
+  const limit = size || total || 1;
   const pages = Math.ceil(total / limit);
+  if (pages <= 1) return null;
   return (
-    <div className="paging">
+    <div className={"paging " + position}>
       <div>
         <span>
           Hiển thị {(page - 1) * limit + 1}–{Math.min(page * limit, total)}{" "}
           trong tổng số {total} ký hiệu
         </span>
-        <select
-          aria-label="Số ký hiệu mỗi trang"
-          value={size}
-          onChange={(e) => onSize(Number(e.target.value))}
-        >
-          <option value={9}>9 / trang</option>
-          <option value={12}>12 / trang</option>
-          <option value={0}>Tất cả</option>
-        </select>
+        <PageSize size={size} onSize={onSize} />
       </div>
-      {pages > 1 && (
-        <section aria-label="Phân trang">
-          <button disabled={page === 1} onClick={() => onPage(page - 1)}>
-            <ChevronLeft />
-            Trước
+      <section
+        aria-label={
+          position === "top"
+            ? "Phân trang đầu danh sách"
+            : "Phân trang cuối danh sách"
+        }
+      >
+        <button disabled={page === 1} onClick={() => onPage(page - 1)}>
+          <ChevronLeft />
+          Trước
+        </button>
+        {Array.from({ length: pages }, (_, i) => (
+          <button
+            key={i}
+            aria-current={page === i + 1 ? "page" : undefined}
+            onClick={() => onPage(i + 1)}
+          >
+            {i + 1}
           </button>
-          {Array.from({ length: pages }, (_, i) => (
-            <button
-              key={i}
-              aria-current={page === i + 1 ? "page" : undefined}
-              onClick={() => onPage(i + 1)}
-            >
-              {i + 1}
-            </button>
-          ))}
-          <button disabled={page === pages} onClick={() => onPage(page + 1)}>
-            Sau
-            <ChevronRight />
-          </button>
-        </section>
-      )}
+        ))}
+        <button disabled={page === pages} onClick={() => onPage(page + 1)}>
+          Sau
+          <ChevronRight />
+        </button>
+      </section>
     </div>
   );
 }

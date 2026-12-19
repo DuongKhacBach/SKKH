@@ -1,5 +1,12 @@
 "use client";
-import { createContext, useContext, useRef, useState, useEffect } from "react";
+import {
+  createContext,
+  useContext,
+  useRef,
+  useState,
+  useEffect,
+  useLayoutEffect,
+} from "react";
 import {
   ArrowRight,
   Sparkles,
@@ -147,114 +154,194 @@ export function AIProvider({ children }: { children: React.ReactNode }) {
 export function AIAssistantDrawer() {
   const { opened, show, ask, A, chat, busy, error, reply, question } =
     useAIModal();
-  const dialog = useRef<HTMLDialogElement>(null);
+  const chatScrollRef = useRef<HTMLDialogElement>(null);
   const [detail, D] = useState<Signal | null>(null);
   const [zoom, Z] = useState(false);
-  function close() {
-    if (zoom) Z(false);
-    else if (detail) D(null);
-    else show(false);
+
+  const sheet = useRef<HTMLDialogElement>(null);
+  const reading = useRef<{ scrollTop: number; scrollY: number } | null>(null);
+  const storageKey = "thl_ai_reading";
+  const closing = useRef(false);
+  function inspect(s: Signal) {
+    const chat = chatScrollRef.current;
+    if (!chat || sheet.current?.open) return;
+    reading.current = { scrollTop: chat.scrollTop, scrollY: window.scrollY };
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify(reading.current));
+    } catch {
+      /* Private browsing can disable storage. */
+    }
+    history.pushState(
+      { ...history.state, aiQuickView: s.id },
+      "",
+      location.href,
+    );
+    D(s);
+  }
+  function dismiss() {
+    if (closing.current) return;
+    if (history.state?.aiQuickView) {
+      closing.current = true;
+      history.back();
+    } else D(null);
   }
   useEffect(() => {
-    const el = dialog.current;
-    if (opened) {
-      el?.showModal();
-      el?.scrollTo(0, 0);
-    } else el?.close();
-  }, [opened, detail]);
+    const onBack = (event: PopStateEvent) => {
+      closing.current = false;
+      const next = data.find((s) => s.id === event.state?.aiQuickView);
+      if (next && opened) {
+        D(next);
+        return;
+      }
+      if (sheet.current?.open) {
+        Z(false);
+        D(null);
+      }
+    };
+    window.addEventListener("popstate", onBack);
+    return () => window.removeEventListener("popstate", onBack);
+  }, [opened]);
+  useLayoutEffect(() => {
+    const el = chatScrollRef.current;
+    if (opened) el?.showModal();
+    else el?.close();
+  }, [opened]);
+  useLayoutEffect(() => {
+    const modal = sheet.current;
+    if (!modal) return;
+    if (detail) {
+      modal.showModal();
+      return;
+    }
+    if (!modal.open) return;
+    modal.close();
+    const frame = requestAnimationFrame(() => {
+      let position = reading.current;
+      try {
+        if (!position)
+          position = JSON.parse(sessionStorage.getItem(storageKey) || "null");
+        sessionStorage.removeItem(storageKey);
+      } catch {
+        /* In-memory position remains available. */
+      }
+      const chat = chatScrollRef.current;
+      if (position && chat?.open) {
+        chat.scrollTop = position.scrollTop;
+        window.scrollTo({ top: position.scrollY, behavior: "instant" });
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [detail]);
   return (
-    <dialog
-      aria-label="Trợ lý AI"
-      ref={dialog}
-      className={zoom ? "zoom assistant" : "drawer assistant"}
-      onCancel={(e) => {
-        e.preventDefault();
-        close();
-      }}
-      onClick={(e) => {
-        if (e.target === dialog.current) close();
-      }}
-    >
-      <div>
-        <button
-          className="exit"
-          aria-label={detail ? "Quay lại" : "Đóng trợ lý"}
-          onClick={close}
-        >
-          <X />
-        </button>
-        {detail ? (
-          <>
+    <>
+      <dialog
+        aria-label="Trợ lý AI"
+        ref={chatScrollRef}
+        className="drawer assistant"
+        onCancel={(e) => {
+          e.preventDefault();
+          show(false);
+        }}
+        onClick={(e) => {
+          if (e.target === chatScrollRef.current) show(false);
+        }}
+      >
+        <div>
+          <button
+            className="exit"
+            aria-label="Đóng trợ lý"
+            onClick={() => show(false)}
+          >
+            <X />
+          </button>
+          <article className="chat">
+            <Sparkles />
+            <h2>Trợ lý AI Tín Hiệu Lặn</h2>
+            <div className="prompts">
+              {prompts.map((x) => (
+                <button key={x} disabled={busy} onClick={() => chat(x)}>
+                  {x}
+                  <ArrowRight />
+                </button>
+              ))}
+            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                chat();
+              }}
+            >
+              <label>
+                <input
+                  placeholder="Nhập câu hỏi…"
+                  maxLength={1200}
+                  value={ask}
+                  onChange={(e) => A(e.target.value)}
+                />
+                <button disabled={busy} aria-label="Gửi">
+                  <Send />
+                </button>
+              </label>
+            </form>
+            {error && (
+              <aside role="alert">
+                {error}
+                <button onClick={() => chat(question)}>
+                  <RotateCw />
+                  Thử lại
+                </button>
+              </aside>
+            )}
+            {question && <b className="question">{question}</b>}
+            <div className="answer" aria-live="polite">
+              {busy && !reply
+                ? "Đang tra cứu…"
+                : reply
+                    .replace(/\*\*|__|^#{1,6}\s+|`/gm, "")
+                    .replace(/^\s*[-*] /gm, "• ")
+                    .replace(/\b([TDAX]\d\d)\b(?!\])/g, "[$1]")
+                    .split(/(\[[TDAX]\d\d\])/)
+                    .map((x, i) => {
+                      const s = data.find((y) => "[" + y.id + "]" === x);
+                      return s ? (
+                        <button key={i} onClick={() => inspect(s)}>
+                          {x}
+                        </button>
+                      ) : (
+                        x
+                      );
+                    })}
+            </div>
+          </article>
+        </div>
+      </dialog>
+      <dialog
+        className={zoom ? "zoom aiSheet" : "drawer aiSheet"}
+        aria-label="Phiếu xem nhanh"
+        ref={sheet}
+        onClick={(e) => {
+          if (e.target === sheet.current) dismiss();
+        }}
+        onCancel={(e) => {
+          e.preventDefault();
+          if (zoom) Z(false);
+          else dismiss();
+        }}
+      >
+        {detail && (
+          <div>
+            <button className="backToChat" onClick={dismiss}>
+              <X />
+              Quay lại câu trả lời
+            </button>
             <button className="preview" onClick={() => Z(!zoom)}>
               <Art s={detail} />
               <Maximize2 />
             </button>
             {!zoom && <Info s={detail} />}
-          </>
-        ) : (
-          <>
-            <article className="chat">
-              <Sparkles />
-              <h2>Trợ lý AI Tín Hiệu Lặn</h2>
-              <div className="prompts">
-                {prompts.map((x) => (
-                  <button key={x} disabled={busy} onClick={() => chat(x)}>
-                    {x}
-                    <ArrowRight />
-                  </button>
-                ))}
-              </div>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  chat();
-                }}
-              >
-                <label>
-                  <input
-                    placeholder="Nhập câu hỏi…"
-                    maxLength={1200}
-                    value={ask}
-                    onChange={(e) => A(e.target.value)}
-                  />
-                  <button disabled={busy} aria-label="Gửi">
-                    <Send />
-                  </button>
-                </label>
-              </form>
-              {error && (
-                <aside role="alert">
-                  {error}
-                  <button onClick={() => chat(question)}>
-                    <RotateCw />
-                    Thử lại
-                  </button>
-                </aside>
-              )}
-              {question && <b className="question">{question}</b>}
-              <div className="answer" aria-live="polite">
-                {busy && !reply
-                  ? "Đang tra cứu…"
-                  : reply
-                      .replace(/\*\*|__|^#{1,6}\s+|`/gm, "")
-                      .replace(/^\s*[-*] /gm, "• ")
-                      .replace(/\b([TDAX]\d\d)\b(?!\])/g, "[$1]")
-                      .split(/(\[[TDAX]\d\d\])/)
-                      .map((x, i) => {
-                        const s = data.find((y) => "[" + y.id + "]" === x);
-                        return s ? (
-                          <button key={i} onClick={() => D(s)}>
-                            {x}
-                          </button>
-                        ) : (
-                          x
-                        );
-                      })}
-              </div>
-            </article>
-          </>
+          </div>
         )}
-      </div>
-    </dialog>
+      </dialog>
+    </>
   );
 }

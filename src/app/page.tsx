@@ -6,7 +6,7 @@ import { BrandLogo } from "../components/BrandLogo";
 import { Art, Info } from "../components/SignalInfo";
 import { useAIModal, prompts } from "../components/AIAssistantDrawer";
 import { useOffline } from "./offline";
-import { categories, CategoryFilter, Pagination } from "./catalog";
+import { categories, CategoryFilter, PageSize, Pagination } from "./catalog";
 import Image from "next/image";
 import {
   Star,
@@ -168,7 +168,7 @@ function Library() {
   const [selected, setSelected] = useState<string[]>([]);
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(9);
-  const top = useRef<HTMLDivElement>(null);
+  const listTopRef = useRef<HTMLDivElement>(null);
   const groupTitle = sets.find((s) => s.g === group)?.title || "Tất cả ký hiệu";
   const total = group
     ? data.filter((s) => s.group === group).length
@@ -337,10 +337,22 @@ function Library() {
     if (location.search !== next)
       history.replaceState(history.state, "", next + location.hash);
   }, [tab, group, selected, q, env, urgent, onlySaved, size, current]);
+  const paging = {
+    total: list.length,
+    page: current,
+    size,
+    onSize: (n: number) => {
+      setSize(n);
+      setPage(1);
+    },
+  };
   function changePage(n: number) {
     setPage(n);
     requestAnimationFrame(() =>
-      top.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+      listTopRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      }),
     );
   }
 
@@ -832,15 +844,27 @@ function Library() {
                         }}
                       />
                     )}
-                    <div className="items" ref={top}>
+                    <div className="items" ref={listTopRef}>
                       {tab === 0 && (
-                        <p className="matchCount" aria-live="polite">
-                          Đang hiển thị{" "}
-                          <b>
-                            {list.length} / {total}
-                          </b>{" "}
-                          ký hiệu
-                        </p>
+                        <>
+                          <div className="listSummary">
+                            <p className="matchCount" aria-live="polite">
+                              Đang hiển thị{" "}
+                              <b>
+                                {list.length} / {total}
+                              </b>{" "}
+                              ký hiệu
+                            </p>
+                            {list.length <= limit && (
+                              <PageSize size={size} onSize={paging.onSize} />
+                            )}
+                          </div>
+                          <Pagination
+                            {...paging}
+                            position="top"
+                            onPage={setPage}
+                          />
+                        </>
                       )}
                       {!card ? (
                         <Empty
@@ -979,16 +1003,11 @@ function Library() {
                           </button>
                         </div>
                       )}
-                      {tab === 0 && list.length > 0 && (
+                      {tab === 0 && (
                         <Pagination
-                          total={list.length}
-                          page={current}
-                          size={size}
+                          {...paging}
+                          position="bottom"
                           onPage={changePage}
-                          onSize={(n) => {
-                            setSize(n);
-                            setPage(1);
-                          }}
                         />
                       )}
                     </div>
