@@ -1,0 +1,7 @@
+scratch/
+*.docx
+.env*
+.agents/
+AGENTS.md
+.next/
+node_modules/
