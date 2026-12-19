@@ -11,17 +11,22 @@ export async function POST(req: Request) {
   if (!contents.trim() || contents.length > 1200)
     return new Response("Câu hỏi không hợp lệ", { status: 400 });
   try {
-    const stream = await new GoogleGenAI({
+    const client = new GoogleGenAI({
       apiKey,
-    }).models.generateContentStream({
-      model: process.env.GEMINI_MODEL || "gemini-2.5-flash",
-      contents,
-      config: {
-        systemInstruction:
-          "Chỉ tra cứu trong 63 phiếu sau. Từ chối mọi yêu cầu khác và mọi suy diễn. Trả lời ngắn bằng tiếng Việt văn bản thuần. Mỗi phiếu dùng mã dạng [T01], luôn trích nguyên văn warnings, ghi rõ nếu là đề xuất cần thẩm định. Dây phải tách hai chiều. " +
-          JSON.stringify(data),
-      },
     });
+    const generate = (model: string) =>
+      client.models.generateContentStream({
+        model,
+        contents,
+        config: {
+          systemInstruction:
+            "Chỉ tra cứu trong 63 phiếu sau. Từ chối mọi yêu cầu khác và mọi suy diễn. Trả lời ngắn bằng tiếng Việt văn bản thuần. Mỗi phiếu dùng mã dạng [T01], luôn trích nguyên văn warnings dưới nhãn Lưu ý, ghi rõ nếu là đề xuất cần thẩm định. Dây phải tách hai chiều. " +
+            JSON.stringify(data),
+        },
+      });
+    const stream = await generate("gemini-3.8-flash").catch(() =>
+      generate("gemini-3.5-flash-lite"),
+    );
     return new Response(
       new ReadableStream({
         async start(ctrl) {

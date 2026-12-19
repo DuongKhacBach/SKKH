@@ -406,3 +406,450 @@ h2 {
     width: 16px;
   }
 }
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(18px);
+}
+header .wrap {
+  position: relative;
+  min-height: 68px;
+  flex-wrap: nowrap;
+}
+.logo {
+  padding: 0;
+  color: var(--ink);
+}
+.logo:hover {
+  background: transparent;
+}
+em {
+  font-style: normal;
+  color: #06b6d4;
+}
+.day em {
+  color: var(--cyan);
+}
+header section {
+  gap: 4px;
+}
+header section button {
+  border: 1px solid var(--edge);
+  height: 40px;
+  padding: 10px;
+  color: var(--ink);
+}
+nav {
+  position: absolute;
+  right: 0;
+  top: 95%;
+  display: grid;
+  width: 260px;
+  background: var(--card);
+  border: 1px solid var(--edge);
+  box-shadow: 0 16px 42px #0004;
+  padding: 10px;
+  border-radius: 16px;
+  gap: 3px;
+  margin: 0;
+}
+nav button,
+.results button {
+  justify-content: start;
+  width: 100%;
+  text-align: left;
+  color: var(--ink);
+}
+.shade,
+.shade:hover {
+  position: absolute;
+  inset: 0 auto auto 50%;
+  transform: translateX(-50%);
+  width: 100vw;
+  height: 100dvh;
+  background: transparent;
+}
+.ocean {
+  background:
+    url("/sonar.svg") no-repeat right center/auto 108%,
+    radial-gradient(ellipse at 90% 20%, #085671, transparent 60%),
+    linear-gradient(120deg, #102743, #071931);
+  border: 1px solid #2583a04d;
+  border-radius: 24px;
+  padding: 36px 42px;
+  margin-top: 24px;
+  color: white;
+}
+.pill {
+  display: inline-flex;
+  padding: 5px 11px;
+  border: 1px solid #41e3f947;
+  background: #06b6d41a;
+  border-radius: 99px;
+  color: #8bebfc;
+  font: 600 11px var(--mono);
+  letter-spacing: 1.1px;
+}
+.ocean h1 {
+  font-size: clamp(30px, 3.18vw, 43px);
+  letter-spacing: -1.1px;
+  line-height: 1.24;
+  margin: 17px 0 12px;
+}
+.ocean span {
+  color: #57e7fa;
+}
+.ocean p {
+  color: #d0dfef;
+  max-width: 560px;
+}
+.actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+  max-width: 670px;
+}
+.actions label {
+  flex: 1;
+  min-width: 0;
+  color: #435877;
+  background: #f7fbff;
+  border-radius: 13px;
+}
+.actions input {
+  color: #071931;
+}
+.actions input::placeholder {
+  color: #53647c;
+}
+.cta,
+.cta:hover {
+  background: #24d4ec;
+  color: #032238;
+  font-weight: 700;
+  padding: 13px 21px;
+}
+.cta:hover {
+  background: #73efff;
+}
+.choose {
+  margin: 30px 0 16px;
+  letter-spacing: -0.6px;
+}
+.sets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+}
+.sets button {
+  --accent: var(--cyan);
+  position: relative;
+  display: block;
+  text-align: left;
+  align-content: start;
+  border-radius: 18px;
+  color: var(--ink);
+  padding: 20px 18px 25px;
+  border: 1px solid var(--edge);
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--accent) 7%, transparent),
+      transparent 80%
+    ),
+    var(--card);
+  transition:
+    transform 0.2s,
+    border-color 0.2s;
+}
+.shell:not(.day) .sets button:nth-child(2) {
+  --accent: #92baff;
+}
+.shell:not(.day) .sets button:nth-child(3) {
+  --accent: #ffc45e;
+}
+.shell:not(.day) .sets button:nth-child(4) {
+  --accent: #5eeac1;
+}
+.sets button:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+}
+.sets button div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sets div svg,
+.helper h2 svg {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  color: var(--accent, var(--cyan));
+  width: 46px;
+  height: 46px;
+  padding: 10px;
+  border-radius: 14px;
+}
+.sets small {
+  font-size: 12px;
+  color: var(--accent);
+}
+.sets h3 {
+  font-size: 18px;
+  margin: 17px 0 5px;
+}
+.sets p {
+  font-size: 12px;
+  font-weight: 400;
+}
+.sets button > svg {
+  position: absolute;
+  right: 16px;
+  top: 20px;
+  color: var(--muted);
+}
+.helper,
+.results,
+.chat {
+  margin-top: 22px;
+  padding: 20px 24px;
+}
+.helper h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 16px;
+  font-size: 20px;
+}
+.helper h2 svg {
+  width: 36px;
+  height: 36px;
+  padding: 7px;
+}
+.prompts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 12px auto;
+}
+.prompts button {
+  border: 1px solid var(--edge);
+  text-align: left;
+  justify-content: space-between;
+  color: var(--ink);
+  font-weight: 400;
+  font-size: 14px;
+}
+.prompts svg,
+.home,
+.question {
+  color: var(--cyan);
+}
+.question {
+  display: block;
+  margin-top: 20px;
+}
+.home {
+  margin: 20px 0;
+  padding-left: 0;
+}
+main h1 + label {
+  margin-top: 20px;
+}
+.refine {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.refine button,
+.refine select {
+  padding: 10px;
+  font-size: 13px;
+}
+select {
+  border: 1px solid var(--edge);
+  background: var(--card);
+  border-radius: 12px;
+}
+.direction {
+  padding: 12px 16px;
+  border: 1px solid var(--edge);
+  margin-top: 12px;
+  border-radius: 14px;
+  background: #06b6d40d;
+}
+.direction b {
+  color: var(--cyan);
+  margin: 0 0 5px;
+}
+.direction + .direction {
+  background: #8b5cf613;
+}
+.urgent {
+  color: var(--red);
+  background: #ef444414;
+}
+footer {
+  margin-top: 40px;
+  border-top: 1px solid var(--edge);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+footer > p {
+  width: 100%;
+  padding-top: 18px;
+  border-top: 1px solid var(--edge);
+}
+footer section {
+  flex-wrap: wrap;
+}
+footer .logo {
+  margin-bottom: 10px;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+@media (max-width: 1230px) {
+  .ocean {
+    background-size:
+      42% auto,
+      cover,
+      cover;
+    padding: 26px;
+  }
+  .ocean p,
+  .actions {
+    max-width: 60%;
+  }
+  .sets button > svg {
+    display: none;
+  }
+  .sets h3 {
+    font-size: 16px;
+  }
+}
+@media (max-width: 850px) {
+  .sets {
+    grid-template-columns: 1fr 1fr;
+  }
+  .actions {
+    max-width: none;
+  }
+  .ocean p {
+    max-width: 58%;
+  }
+  .ocean {
+    background-position:
+      right top,
+      center,
+      center;
+  }
+}
+@media (max-width: 760px) {
+  header .wrap {
+    padding: 0;
+    min-height: 62px;
+  }
+  .brand {
+    font-size: 17px;
+    gap: 6px;
+  }
+  .brand svg {
+    width: 32px;
+    height: 32px;
+  }
+  header section button {
+    padding: 7px;
+    height: 36px;
+  }
+  .ocean {
+    margin-top: 14px;
+    border-radius: 17px;
+    padding: 20px 16px;
+    background:
+      radial-gradient(ellipse at 100% 0%, #07617b, transparent 80%),
+      linear-gradient(115deg, #102743, #08243b);
+  }
+  .ocean h1 {
+    font-size: clamp(18px, 5.35vw, 30px);
+    letter-spacing: -0.65px;
+    line-height: 1.32;
+    margin: 12px 0 8px;
+  }
+  .ocean h1 span {
+    display: block;
+    font-size: 1.45em;
+  }
+  .pill {
+    font-size: 9px;
+    letter-spacing: 0.55px;
+  }
+  .ocean p {
+    max-width: none;
+    font-size: 13px;
+  }
+  .actions {
+    display: grid;
+    grid-template-columns: 100%;
+    gap: 9px;
+    margin-top: 16px;
+  }
+  .actions label {
+    height: 46px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+  .cta {
+    padding: 11px;
+  }
+  .choose {
+    font-size: 18px;
+    margin: 20px 0 12px;
+  }
+  .sets {
+    gap: 10px;
+  }
+  .sets button {
+    padding: 14px 11px;
+    border-radius: 15px;
+  }
+  .sets button div {
+    gap: 7px;
+  }
+  .sets div svg {
+    width: 36px;
+    height: 36px;
+    padding: 7px;
+    border-radius: 10px;
+  }
+  .sets h3 {
+    margin: 10px 0 4px;
+    font-size: 15px;
+  }
+  .sets small,
+  .sets p {
+    font-size: 11px;
+  }
+  .helper,
+  .results {
+    padding: 14px;
+  }
+  .helper h2 {
+    font-size: 17px;
+  }
+  .prompts {
+    grid-template-columns: 1fr;
+  }
+  .prompts button {
+    font-size: 13px;
+  }
+  footer section {
+    gap: 10px;
+  }
+  footer section button {
+    padding: 6px 0;
+    font-size: 12px;
+  }
+}

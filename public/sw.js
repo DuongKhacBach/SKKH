@@ -1,4 +1,4 @@
-const version = "lan-2026-v1";
+const version = "lan-2026-v2";
 self.addEventListener("install", (e) =>
   e.waitUntil(
     (async () => {
@@ -9,6 +9,7 @@ self.addEventListener("install", (e) =>
       await c.addAll([
         "/",
         "/manifest.json",
+        "/sonar.svg",
         "/icon192.png",
         "/icon512.png",
         ...new Set(signals.map((s) => s.imageUrl)),

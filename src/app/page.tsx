@@ -3,6 +3,10 @@ import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import {
   Waves,
+  Menu,
+  ArrowLeft,
+  ArrowRight,
+  LifeBuoy,
   Sun,
   Moon,
   Search,
@@ -10,7 +14,6 @@ import {
   Flashlight,
   Handshake,
   LayoutGrid,
-  Cable,
   X,
   Layers,
   BookOpen,
@@ -46,6 +49,13 @@ const fuse = new Fuse(
     body: norm(
       [
         s.groupName,
+        s.group === "D"
+          ? "giật dây lắc dây kéo dây"
+          : s.group === "A"
+            ? "nước tối đèn lặn"
+            : s.group === "X"
+              ? "vỗ vai bóp tay"
+              : "",
         s.subGroup,
         s.meaning,
         s.howTo,
@@ -57,8 +67,58 @@ const fuse = new Fuse(
   { keys: ["id", "name", "body"], ignoreLocation: true, threshold: 0.27 },
 );
 const find = (q: string) =>
-  norm(q) ? fuse.search(norm(q)).map((v) => v.item.s) : data;
-const groups = ["", "T", "D", "A", "X"];
+  /^[tdax]\d\d$/.test(norm(q))
+    ? data.filter((s) => s.id === norm(q).toUpperCase())
+    : norm(q)
+      ? fuse.search(norm(q)).map((v) => v.item.s)
+      : data;
+const sets = [
+  {
+    g: "T",
+    icon: Hand,
+    title: "Bộ ký hiệu tay",
+    text: "T01 – T35 • Kiểm tra & Di chuyển",
+  },
+  {
+    g: "D",
+    icon: LifeBuoy,
+    title: "Bộ ký hiệu dây",
+    text: "D01 – D13 • Giật – Lắc – Kéo (2 chiều)",
+  },
+  {
+    g: "A",
+    icon: Flashlight,
+    title: "Bộ ký hiệu ánh sáng",
+    text: "A01 – A10 • Nước tối & Chiếu sáng tay",
+  },
+  {
+    g: "X",
+    icon: Handshake,
+    title: "Vỗ vai và bóp tay",
+    text: "X01 – X05 • Tiếp xúc trực tiếp",
+  },
+];
+const prompts = [
+  "Dưới nước tối báo quay lại dùng đèn thế nào?",
+  "Phân biệt T23 (50 bar) và T24 (100 bar)",
+  "Dây giật 2 lần rồi lắc 1 lần nghĩa là gì?",
+  "Khi nào dùng tín hiệu bóp tay X03?",
+];
+const environments = {
+  good_visibility: "Tầm nhìn tốt",
+  low_visibility: "Tầm nhìn hạn chế",
+  surface: "Mặt nước",
+};
+function Brand() {
+  return (
+    <span className="brand">
+      <Waves />
+      <span>
+        Tín Hiệu <em>Lặn</em>
+      </span>
+    </span>
+  );
+}
 function Art({ s }: { s: Signal }) {
   const [failed, fail] = useState("");
   return failed === s.id ? (
@@ -90,10 +150,14 @@ function Info({ s }: { s: Signal }) {
       {s.status === "proposed" && <strong>Đề xuất cần thẩm định</strong>}
       {s.direction ? (
         <>
-          <b>↓ Gửi xuống</b>
-          {s.direction.surfaceToDiver}
-          <b>↑ Gửi lên</b>
-          {s.direction.diverToSurface}
+          <div className="direction">
+            <b>↓ Gửi xuống</b>
+            {s.direction.surfaceToDiver}
+          </div>
+          <div className="direction">
+            <b>↑ Gửi lên</b>
+            {s.direction.diverToSurface}
+          </div>
         </>
       ) : (
         <>
@@ -105,8 +169,8 @@ function Info({ s }: { s: Signal }) {
       )}
       <b>Phản hồi</b>
       {s.response}
-      <aside>
-        <b>⚠ Lưu ý & điểm dễ nhầm</b>
+      <aside className={s.isEmergency ? "urgent" : ""}>
+        <b>⚠ Lưu ý & Điểm dễ nhầm</b>
         {s.warnings}
       </aside>
       <small>{s.source}</small>
@@ -115,11 +179,16 @@ function Info({ s }: { s: Signal }) {
 }
 export default function Home() {
   const [light, L] = useState(false),
-    [tab, T] = useState(0),
+    [tab, T] = useState(-1),
+    [menu, setMenu] = useState(false),
+    [env, setEnv] = useState(""),
+    [urgent, setUrgent] = useState(false),
+    [onlySaved, setOnlySaved] = useState(false),
+    [question, setQuestion] = useState(""),
     [group, G] = useState(""),
     [q, Q] = useState(""),
     [quick, K] = useState<string | null>(null),
-    [detail, D] = useState<Signal | null>(null),
+    [detail, setDetail] = useState<Signal | null>(null),
     [zoom, Z] = useState(false),
     [index, I] = useState(0),
     [back, B] = useState(false),
@@ -128,12 +197,59 @@ export default function Home() {
     [reply, R] = useState(""),
     [busy, U] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
+  function D(s: Signal | null) {
+    if (s) {
+      history.pushState(
+        { ...history.state, signalSheet: true },
+        "",
+        "#" + s.id,
+      );
+      setDetail(s);
+    } else if (history.state?.signalSheet) history.back();
+    else {
+      history.replaceState(
+        history.state,
+        "",
+        location.pathname + location.search,
+      );
+      setDetail(null);
+    }
+  }
+  function go(t: number, g = "") {
+    setMenu(false);
+    T(t);
+    G(g);
+    Q("");
+    setEnv("");
+    setUrgent(false);
+    setOnlySaved(false);
+    I(0);
+    B(false);
+    window.scrollTo(0, 0);
+  }
+  useEffect(() => {
+    const sync = () => {
+      setDetail(
+        data.find((s) => s.id === location.hash.slice(1).toUpperCase()) || null,
+      );
+      Z(false);
+    };
+    queueMicrotask(sync);
+    window.addEventListener("hashchange", sync);
+    window.addEventListener("popstate", sync);
+    return () => {
+      window.removeEventListener("hashchange", sync);
+      window.removeEventListener("popstate", sync);
+    };
+  }, []);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenu(false);
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         Z(false);
-        D(null);
+        if (location.hash) D(null);
+        setMenu(false);
         K("");
       }
     };
@@ -157,30 +273,36 @@ export default function Home() {
     return () => window.removeEventListener("keydown", key);
   }, []);
   useEffect(() => {
-    if (detail || quick !== null) dialog.current?.showModal();
-    else dialog.current?.close();
+    if (detail || quick !== null) {
+      dialog.current?.showModal();
+      if (!detail) dialog.current?.querySelector("input")?.focus();
+    } else dialog.current?.close();
   }, [detail, quick]);
-  const list = find(q).filter(
-    (s) =>
-      !group ||
-      (group === "!"
-        ? s.isEmergency
-        : group === "*"
-          ? saved.includes(s.id)
-          : s.group === group),
-  );
+  useEffect(() => {
+    dialog.current?.scrollTo(0, 0);
+  }, [detail, zoom]);
+  const list = find(q)
+    .filter(
+      (s) =>
+        (!env || s.environment.some((v) => v === env)) &&
+        (!urgent || s.isEmergency) &&
+        (!onlySaved || saved.includes(s.id)),
+    )
+    .filter((s) => !group || s.group === group);
   const card = list[index % list.length];
   function close() {
     if (zoom) Z(false);
     else if (detail) D(null);
     else K(null);
   }
-  async function chat() {
-    if (!ask.trim() || busy) return;
+  async function chat(message = ask) {
+    if (!message.trim() || busy) return;
+    setQuestion(message);
+    A("");
     U(true);
     R("");
     try {
-      const res = await fetch("/api/chat", { method: "POST", body: ask });
+      const res = await fetch("/api/chat", { method: "POST", body: message });
       const reader = res.body!.pipeThrough(new TextDecoderStream()).getReader();
       while (true) {
         const { done, value } = await reader.read();
@@ -197,27 +319,17 @@ export default function Home() {
     <div className={twMerge(clsx("shell min-h-screen", light && "day"))}>
       <header>
         <div className="wrap flex items-center justify-between">
-          <div className="brand">
-            <Waves />
-            Tín hiệu lặn
-          </div>
-          <nav>
-            {[BookOpen, Layers, Sparkles].map((Icon, i) => (
-              <button
-                key={i}
-                className={tab === i ? "on" : ""}
-                onClick={() => {
-                  T(i);
-                  B(false);
-                }}
-              >
-                <Icon />
-                {["Thư viện", "Flashcard", "Trợ lý AI"][i]}
-              </button>
-            ))}
-          </nav>
+          <button className="logo" onClick={() => go(-1)}>
+            <Brand />
+          </button>
           <section>
-            <button aria-label="Tìm nhanh" onClick={() => K("")}>
+            <button
+              aria-label="Tìm nhanh"
+              onClick={() => {
+                setMenu(false);
+                K("");
+              }}
+            >
               <Search />
               <kbd>Ctrl K</kbd>
             </button>
@@ -230,248 +342,439 @@ export default function Home() {
             >
               {light ? <Moon /> : <Sun />}
             </button>
+            <button
+              aria-expanded={menu}
+              aria-label="Menu"
+              onClick={() => setMenu(!menu)}
+            >
+              {menu ? <X /> : <Menu />}
+            </button>
           </section>
+          {menu && (
+            <>
+              <button
+                className="shade"
+                aria-label="Đóng menu"
+                onClick={() => setMenu(false)}
+              />
+              <nav>
+                {[Search, Sparkles, Layers, BookOpen].map((Icon, i) => (
+                  <button key={i} onClick={() => go([0, 2, 1, 3][i])}>
+                    <Icon />
+                    {
+                      [
+                        "Tra cứu",
+                        "Trợ lý AI",
+                        "Luyện tập Flashcard",
+                        "Quy ước & Giới thiệu",
+                      ][i]
+                    }
+                  </button>
+                ))}
+              </nav>
+            </>
+          )}
         </div>
       </header>
       <main className="wrap">
-        <motion.div
-          key={tab}
-          initial={{ opacity: 0.6, y: 5 }}
-          animate={{ opacity: 1, y: 0 }}
-        >
-          <div className="hero">
-            <code> PCCC & CNCH　 /　 HUẤN LUYỆN LẶN</code>
-            <h1>
-              {["Thư viện tín hiệu", "Ôn tập Flashcard", "Trợ lý AI"][tab]}
-            </h1>
-            <p>
-              {
-                [
-                  "Tra cứu 63 tín hiệu lặn theo mã, thao tác hoặc tình huống.",
-                  "Chọn nhóm, quan sát hình và lật thẻ để đối chiếu.",
-                  "Hỏi về 63 phiếu trong thư viện. Bấm vào mã để xem bản gốc.",
-                ][tab]
-              }
-            </p>
-          </div>
-          {tab !== 2 ? (
+        <motion.div key={tab} initial={{ y: 6 }} animate={{ y: 0 }}>
+          {tab === -1 ? (
             <>
-              <label>
-                <Search />
-                <input
-                  value={q}
-                  onChange={(e) => {
-                    Q(e.target.value);
-                    I(0);
-                    B(false);
-                  }}
-                  placeholder="Tìm mã, tên hoặc tình huống…"
-                />
-                {q && (
-                  <button onClick={() => Q("")}>
-                    <X />
+              <div className="ocean">
+                <div className="pill">HỌC LIỆU NGHIỆP VỤ • PCCC & CNCH</div>
+                <h1>
+                  <span>TÍN HIỆU LẶN</span> CHO LỰC LƯỢNG
+                  <br /> CẢNH SÁT PCCC VÀ CNCH
+                </h1>
+                <p>
+                  Hệ thống tín hiệu liên lạc dưới nước chuẩn hóa — Ngắn gọn, dễ
+                  hiểu, đặt an toàn lên hàng đầu.
+                </p>
+                <div className="actions">
+                  <label>
+                    <Search />
+                    <input
+                      type="search"
+                      aria-label="Tra cứu tín hiệu"
+                      placeholder="Tìm mã, tên hoặc tình huống…"
+                      value={q}
+                      onChange={(e) => Q(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" && list[0]) D(list[0]);
+                        if (e.key === "Escape") Q("");
+                      }}
+                    />
+                  </label>
+                  <button className="cta" onClick={() => go(2)}>
+                    <Sparkles />
+                    Hỏi Trợ lý AI
                   </button>
-                )}
-              </label>
-              <div className="filters">
-                {[
-                  LayoutGrid,
-                  Hand,
-                  Cable,
-                  Flashlight,
-                  Handshake,
-                  TriangleAlert,
-                  Bookmark,
-                ].map((Icon, i) => {
-                  const g = [...groups, "!", "*"][i];
-                  return (
+                </div>
+              </div>
+              {q.trim() ? (
+                <article className="results">
+                  <button onClick={() => Q("")}>
+                    <ArrowLeft />
+                    Quay lại · {list.length} kết quả
+                  </button>
+                  {list.map((s) => (
+                    <button key={s.id} onClick={() => D(s)}>
+                      <code>{s.id}</code>
+                      {s.name}
+                      <ArrowUpRight />
+                    </button>
+                  ))}
+                </article>
+              ) : (
+                <>
+                  <h2 className="choose">Chọn một bộ ký hiệu để bắt đầu</h2>
+                  <div className="sets">
+                    {sets.map(({ g, icon: Icon, title, text }) => (
+                      <button key={g} onClick={() => go(0, g)}>
+                        <div>
+                          <Icon />
+                          <small>
+                            {data.filter((s) => s.group === g).length} ký hiệu
+                          </small>
+                        </div>
+                        <h3>{title}</h3>
+                        <p>{text}</p>
+                        <ArrowUpRight />
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+              <article className="helper">
+                <h2>
+                  <Sparkles />
+                  Trợ lý AI Tín Hiệu Lặn
+                </h2>
+                <div className="prompts">
+                  {prompts.map((x) => (
                     <button
-                      key={i}
-                      className={clsx(group === g && "on", i === 5 && "danger")}
+                      key={x}
+                      disabled={busy}
                       onClick={() => {
-                        G(g);
+                        go(2);
+                        chat(x);
+                      }}
+                    >
+                      {x}
+                      <ArrowRight />
+                    </button>
+                  ))}
+                </div>
+              </article>
+            </>
+          ) : (
+            <>
+              <button className="home" onClick={() => go(-1)}>
+                <ArrowLeft />
+                Trang chủ
+              </button>
+              <h1>
+                {
+                  [
+                    "Tra cứu tín hiệu",
+                    "Luyện tập Flashcard",
+                    "Trợ lý AI Tín Hiệu Lặn",
+                    "Quy ước & Giới thiệu",
+                    "Tài liệu đối chiếu",
+                  ][tab]
+                }
+              </h1>
+              {tab >= 3 ? (
+                <article className="info">
+                  {tab === 3 ? (
+                    <>
+                      <p>
+                        Học liệu dành cho lực lượng Cảnh sát PCCC và CNCH. Mỗi
+                        mã gồm một chữ chỉ nhóm và hai chữ số chỉ phiếu.
+                      </p>
+                      {sets.map((s) => (
+                        <button key={s.g} onClick={() => go(0, s.g)}>
+                          <code>{s.g}</code>
+                          {s.title}
+                        </button>
+                      ))}
+                      <aside>
+                        Màu đỏ đánh dấu tình huống khẩn cấp. Màu hổ phách nêu
+                        điểm dễ nhầm và đề xuất cần thẩm định.
+                      </aside>
+                    </>
+                  ) : (
+                    <>
+                      <h2>Sáng kiến 2026 · Bản rà soát</h2>
+                      <p>
+                        63 phiếu được trích từ bản Word đã đánh dấu sửa chữa.
+                        Xem nguồn ở cuối từng phiếu.
+                      </p>
+                      <b>Hệ tín hiệu dây 922н</b>Đọc riêng chiều gửi xuống và
+                      gửi lên. Không ghép với quy ước dây của ERDI hoặc Hải quân
+                      Mỹ.<b>Ánh sáng và tiếp xúc</b>Các phiếu A02, A03 tham
+                      chiếu PADI [3]. X02 và X03 tham chiếu ERDI [5] theo số thứ
+                      tự trong bản thảo.
+                    </>
+                  )}
+                </article>
+              ) : tab !== 2 ? (
+                <>
+                  <label>
+                    <Search />
+                    <input
+                      type="search"
+                      placeholder="Tìm trong thư viện…"
+                      value={q}
+                      onChange={(e) => {
+                        Q(e.target.value);
+                        I(0);
+                        B(false);
+                      }}
+                    />
+                  </label>
+                  <div className="filters refine">
+                    {[LayoutGrid, Hand, LifeBuoy, Flashlight, Handshake].map(
+                      (Icon, i) => {
+                        const g = sets[i - 1]?.g || "";
+                        return (
+                          <button
+                            key={i}
+                            className={group === g ? "on" : ""}
+                            onClick={() => {
+                              G(g);
+                              I(0);
+                              B(false);
+                            }}
+                          >
+                            <Icon />
+                            {
+                              ["Tất cả", "Tay", "Dây", "Ánh sáng", "Tiếp xúc"][
+                                i
+                              ]
+                            }
+                          </button>
+                        );
+                      },
+                    )}
+                    <select
+                      aria-label="Môi trường"
+                      value={env}
+                      onChange={(e) => {
+                        setEnv(e.target.value);
                         I(0);
                         B(false);
                       }}
                     >
-                      <Icon />
-                      {
-                        [
-                          "Tất cả",
-                          "Tay",
-                          "Dây",
-                          "Ánh sáng",
-                          "Tiếp xúc",
-                          "Khẩn cấp",
-                          "Đã lưu",
-                        ][i]
-                      }
-                      {i < 5 && <small>{[63, 35, 13, 10, 5][i]}</small>}
-                    </button>
-                  );
-                })}
-              </div>
-              {!card ? (
-                <p>
-                  Không có thẻ phù hợp.{" "}
-                  <button
-                    onClick={() => {
-                      G("");
-                      Q("");
-                    }}
-                  >
-                    Xem tất cả
-                  </button>
-                </p>
-              ) : tab === 0 ? (
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5">
-                  {list.map((s, i) => (
-                    <motion.article
-                      key={s.id}
-                      initial={{ y: 6 }}
-                      animate={{ y: 0 }}
-                      transition={{ delay: Math.min(i, 8) * 0.025 }}
+                      <option value="">Mọi môi trường</option>
+                      {Object.entries(environments).map(([v, t]) => (
+                        <option key={v} value={v}>
+                          {t}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      className={clsx("danger", urgent && "on")}
+                      aria-pressed={urgent}
+                      onClick={() => {
+                        setUrgent(!urgent);
+                        I(0);
+                        B(false);
+                      }}
                     >
-                      <button className="tile" onClick={() => D(s)}>
-                        <div className="art">
-                          <Art s={s} />
-                          <code className={s.isEmergency ? "danger" : ""}>
-                            {s.id}
-                          </code>
-                        </div>
-                        <div className="caption">
-                          <small>{s.groupName}</small>
-                          <ArrowUpRight />
-                          <h3>{s.name}</h3>
-                          {s.status === "proposed" && (
-                            <strong>Đề xuất cần thẩm định</strong>
-                          )}
-                          {s.isEmergency && (
-                            <small className="danger">Khẩn cấp</small>
-                          )}
-                        </div>
-                      </button>
+                      <TriangleAlert />
+                      Khẩn cấp
+                    </button>
+                    <button
+                      className={onlySaved ? "on" : ""}
+                      onClick={() => {
+                        setOnlySaved(!onlySaved);
+                        I(0);
+                        B(false);
+                      }}
+                    >
+                      <Bookmark />
+                      Đã lưu
+                    </button>
+                  </div>
+                  {!card ? (
+                    <p>
+                      Không có thẻ phù hợp.{" "}
                       <button
-                        className="save"
-                        aria-label={"Lưu " + s.id}
-                        aria-pressed={saved.includes(s.id)}
                         onClick={() => {
-                          const v = saved.includes(s.id)
-                            ? saved.filter((x) => x !== s.id)
-                            : [...saved, s.id];
-                          S(v);
-                          localStorage.saved = JSON.stringify(v);
+                          go(tab);
                         }}
                       >
-                        <Bookmark
-                          fill={saved.includes(s.id) ? "currentColor" : "none"}
-                        />
+                        Xem tất cả
                       </button>
-                    </motion.article>
-                  ))}
-                </div>
+                    </p>
+                  ) : tab === 0 ? (
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5">
+                      {list.map((s, i) => (
+                        <motion.article
+                          key={s.id}
+                          initial={{ y: 6 }}
+                          animate={{ y: 0 }}
+                          transition={{ delay: Math.min(i, 8) * 0.025 }}
+                        >
+                          <button className="tile" onClick={() => D(s)}>
+                            <div className="art">
+                              <Art s={s} />
+                              <code className={s.isEmergency ? "danger" : ""}>
+                                {s.id}
+                              </code>
+                            </div>
+                            <div className="caption">
+                              <small>{s.groupName}</small>
+                              <ArrowUpRight />
+                              <h3>{s.name}</h3>
+                              {s.status === "proposed" && (
+                                <strong>Đề xuất cần thẩm định</strong>
+                              )}
+                              {s.isEmergency && (
+                                <small className="danger">Khẩn cấp</small>
+                              )}
+                            </div>
+                          </button>
+                          <button
+                            className="save"
+                            aria-label={"Lưu " + s.id}
+                            aria-pressed={saved.includes(s.id)}
+                            onClick={() => {
+                              const v = saved.includes(s.id)
+                                ? saved.filter((x) => x !== s.id)
+                                : [...saved, s.id];
+                              S(v);
+                              localStorage.saved = JSON.stringify(v);
+                            }}
+                          >
+                            <Bookmark
+                              fill={
+                                saved.includes(s.id) ? "currentColor" : "none"
+                              }
+                            />
+                          </button>
+                        </motion.article>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="deck">
+                      <section>
+                        {[-1, 0, 1].map((i) => (
+                          <button
+                            key={i}
+                            onClick={() => {
+                              if (i) {
+                                I((index + i + list.length) % list.length);
+                                B(false);
+                              } else B(!back);
+                            }}
+                          >
+                            {i < 0 ? (
+                              <ChevronLeft />
+                            ) : i ? (
+                              <ChevronRight />
+                            ) : (
+                              <>
+                                <RotateCw />
+                                Lật thẻ · {(index % list.length) + 1}/
+                                {list.length}
+                              </>
+                            )}
+                          </button>
+                        ))}
+                      </section>
+                      <motion.article
+                        key={card.id}
+                        animate={{ rotateY: back ? 180 : 0 }}
+                        transition={{ duration: 0.45 }}
+                      >
+                        <div
+                          className="face"
+                          style={{
+                            transform: back ? "rotateY(180deg)" : "none",
+                          }}
+                        >
+                          {back ? (
+                            <Info s={card} />
+                          ) : (
+                            <button onClick={() => B(true)}>
+                              <Art s={card} />
+                            </button>
+                          )}
+                        </div>
+                      </motion.article>
+                    </div>
+                  )}
+                </>
               ) : (
-                <div className="deck">
-                  <section>
-                    {[-1, 0, 1].map((i) => (
-                      <button
-                        key={i}
-                        onClick={() => {
-                          if (i) {
-                            I((index + i + list.length) % list.length);
-                            B(false);
-                          } else B(!back);
-                        }}
-                      >
-                        {i < 0 ? (
-                          <ChevronLeft />
-                        ) : i ? (
-                          <ChevronRight />
-                        ) : (
-                          <>
-                            <RotateCw />
-                            Lật thẻ · {(index % list.length) + 1}/{list.length}
-                          </>
-                        )}
+                <article className="chat">
+                  <Sparkles />
+                  <h2>Bạn muốn tra cứu tín hiệu nào?</h2>
+                  <div className="prompts">
+                    {prompts.map((x) => (
+                      <button key={x} disabled={busy} onClick={() => chat(x)}>
+                        {x}
+                        <ArrowRight />
                       </button>
                     ))}
-                  </section>
-                  <motion.article
-                    key={card.id}
-                    animate={{ rotateY: back ? 180 : 0 }}
-                    transition={{ duration: 0.45 }}
+                  </div>
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      chat();
+                    }}
                   >
-                    <div
-                      className="face"
-                      style={{ transform: back ? "rotateY(180deg)" : "none" }}
-                    >
-                      {back ? (
-                        <Info s={card} />
-                      ) : (
-                        <button onClick={() => B(true)}>
-                          <Art s={card} />
-                        </button>
-                      )}
-                    </div>
-                  </motion.article>
-                </div>
+                    <label>
+                      <input
+                        placeholder="Nhập câu hỏi…"
+                        maxLength={1200}
+                        value={ask}
+                        onChange={(e) => A(e.target.value)}
+                      />
+                      <button disabled={busy} aria-label="Gửi">
+                        <Send />
+                      </button>
+                    </label>
+                  </form>
+                  {question && <b className="question">{question}</b>}
+                  <div className="answer" aria-live="polite">
+                    {busy && !reply
+                      ? "Đang tra cứu…"
+                      : reply.split(/(\[[TDAX]\d\d\])/).map((x, i) => {
+                          const s = data.find((y) => "[" + y.id + "]" === x);
+                          return s ? (
+                            <button key={i} onClick={() => D(s)}>
+                              {x}
+                            </button>
+                          ) : (
+                            x
+                          );
+                        })}
+                  </div>
+                </article>
               )}
             </>
-          ) : (
-            <article className="chat">
-              <Sparkles />
-              <h2>Bạn muốn tra cứu tín hiệu nào?</h2>
-              <div className="filters">
-                {[
-                  "D10 gửi xuống nghĩa là gì?",
-                  "Phân biệt T18 và T24",
-                  "Lưu ý khi dùng X03",
-                ].map((x) => (
-                  <button key={x} onClick={() => A(x)}>
-                    {x}
-                  </button>
-                ))}
-              </div>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  chat();
-                }}
-              >
-                <label>
-                  <input
-                    placeholder="Nhập câu hỏi…"
-                    maxLength={1200}
-                    value={ask}
-                    onChange={(e) => A(e.target.value)}
-                  />
-                  <button disabled={busy} aria-label="Gửi">
-                    <Send />
-                  </button>
-                </label>
-              </form>
-              <div className="answer" aria-live="polite">
-                {busy && !reply
-                  ? "Đang tra cứu…"
-                  : reply.split(/(\[[TDAX]\d\d\])/).map((x, i) => {
-                      const s = data.find((y) => "[" + y.id + "]" === x);
-                      return s ? (
-                        <button key={i} onClick={() => D(s)}>
-                          {x}
-                        </button>
-                      ) : (
-                        x
-                      );
-                    })}
-              </div>
-            </article>
           )}
           <footer>
-            Tài liệu huấn luyện · Bản rà soát 2026. Đối chiếu quy ước của tổ lặn
-            trước khi thực hành.
+            <div>
+              <button className="logo" onClick={() => go(-1)}>
+                <Brand />
+              </button>
+              <p>Học liệu liên lạc dưới nước cho lực lượng PCCC và CNCH.</p>
+            </div>
+            <section>
+              <button onClick={() => go(3)}>Quy ước mã</button>
+              <button onClick={() => go(4)}>Tài liệu đối chiếu</button>
+              <button onClick={() => go(1)}>Luyện tập</button>
+            </section>
+            <p>
+              Phục vụ học tập, tra cứu nội bộ; không thay thế quy trình liên lạc
+              và phương án bảo đảm an toàn thực tế.
+            </p>
           </footer>
         </motion.div>
-      </main>
+      </main>{" "}
       <dialog
         ref={dialog}
         className={zoom ? "zoom" : detail ? "drawer" : ""}
