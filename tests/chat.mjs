@@ -1,3 +1,9 @@
+import {
+  scenarioRules,
+  scenario,
+  refusal,
+  procedures,
+} from "../src/data/divingProcedures.ts";
 import assert from "node:assert/strict";
 import { knowledgeBase, directAnswer } from "../src/data/knowledgeBase.ts";
 import { readFileSync } from "node:fs";
@@ -7,8 +13,8 @@ assert.match(
   directAnswer("D10"),
   /Gửi xuống: Di chuyển sang trái\.\n↑ Gửi lên/,
 );
-for (const q of ["G01", "D13", "Bóp tay mấy lần báo nạn nhân?"])
-  assert.match(directAnswer(q), /^Chưa có quy ước/);
+for (const q of ["G01", "D13", "B05", "T99", "X09", "D13 có nghĩa là gì?"])
+  assert.equal(directAnswer(q), refusal);
 const source = readFileSync("src/app/api/chat/route.ts", "utf8");
 const code = ts.transpileModule(source, {
   compilerOptions: {
@@ -20,7 +26,13 @@ const calls = [];
 let mode = "success";
 class GoogleGenAI {
   models = {
-    async generateContentStream({ model }) {
+    async generateContent() {
+      return { text: "Trả lời dự phòng" };
+    },
+    async generateContentStream({ model, config }) {
+      assert(config.systemInstruction.includes("VÙNG 3"));
+      if (typeof mode === "number")
+        throw Object.assign(Error(), { status: mode });
       calls.push(model);
       if (calls.length === 1)
         throw Object.assign(new Error("model not found"), { status: 404 });
@@ -30,7 +42,7 @@ class GoogleGenAI {
         if (mode === "empty") return;
         yield { text: "Một " };
         if (mode === "interrupt") throw Error();
-        yield { text: "hai" };
+        yield { text: "hai", candidates: [{ finishReason: "STOP" }] };
       })();
     },
   };
@@ -40,14 +52,16 @@ const route = {},
 new Function("exports", "require", "process", code)(
   route,
   (mod) =>
-    mod === "@google/genai" ? { GoogleGenAI } : { knowledgeBase, directAnswer },
+    mod === "@google/genai"
+      ? { GoogleGenAI }
+      : { knowledgeBase, directAnswer, scenarioRules, scenario, refusal },
   { env },
 );
-const post = () =>
+const post = (body = "So sánh tay và dây") =>
   route.POST(
     new Request("http://localhost/api/chat", {
       method: "POST",
-      body: "So sánh tay và dây",
+      body,
     }),
   );
 const missing = await post();
@@ -61,8 +75,42 @@ assert.deepEqual(calls, [
   "gemini-3.5-flash-lite",
   "gemini-3.8-flash",
 ]);
+
 mode = "empty";
-assert.match(await (await post()).text(), /CHAT_ERROR/);
+assert.equal(await (await post()).text(), "Trả lời dự phòng");
 mode = "interrupt";
-assert.match(await (await post()).text(), /CHAT_ERROR/);
-console.log("Chat fallback, missing key, empty and interrupted responses OK");
+assert.match(await (await post()).text(), /CHAT_RESET.*Trả lời dự phòng/);
+for (const n of [403, 429, 404]) {
+  mode = n;
+  const r = await post();
+  assert.equal(r.status, n);
+  assert((await r.json()).error);
+}
+for (const [q, id] of [
+  ["Gặp nguy hiểm dưới nước cần làm gì?", "T06"],
+  ["Tôi bị chuột rút dưới nước phải xử lý và báo hiệu thế nào?", "T05"],
+  ["Dưới nước tối muốn báo quay lại dùng đèn thế nào?", "A08"],
+  ["Bị mắc kẹt dưới nước báo dây thế nào?", "D08"],
+  ["hết khí", "T31"],
+  ["đau tai", "T28"],
+  ["tôi bị lạnh", "T29"],
+  ["hỗ trợ trên mặt nước", "T35"],
+  ["bóp tay mấy lần báo nạn nhân", "X03"],
+  ["nước tối không thấy đường", "A04"],
+]) {
+  const text = await (await post(q)).text();
+  assert(
+    text.includes("[" + id + "]") &&
+      text.includes("3. Lưu ý") &&
+      text.includes("đơn vị."),
+    q + text,
+  );
+}
+assert.equal(await (await post("G01")).text(), refusal);
+assert.match(await (await post("dạy tôi nấu ăn")).text(), /chỉ hỗ trợ/);
+const signals = JSON.parse(readFileSync("src/data/signals.json"));
+for (const [, id] of JSON.stringify(procedures).matchAll(/\[([A-Z]\d+)\]/g))
+  assert(signals.some((s) => s.id === id));
+console.log(
+  "All scenarios, refusals, model fallback, auth, quota and stream recovery passed",
+);

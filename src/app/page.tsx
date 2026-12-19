@@ -87,10 +87,10 @@ const sets = [
   },
 ];
 const prompts = [
-  "Dưới nước tối báo quay lại dùng đèn thế nào?",
-  "Phân biệt T23 (50 bar) và T24 (100 bar)",
-  "Dây giật 2 lần rồi lắc 1 lần nghĩa là gì?",
-  "Khi nào dùng tín hiệu bóp tay X03?",
+  "Gặp nguy hiểm dưới nước cần làm gì?",
+  "Tôi bị chuột rút dưới nước phải xử lý và báo hiệu thế nào?",
+  "Dưới nước tối muốn báo quay lại dùng đèn thế nào?",
+  "Bị mắc kẹt dưới nước báo dây thế nào?",
 ];
 const environments = {
   good_visibility: "Tầm nhìn tốt",
@@ -302,34 +302,60 @@ export default function Home() {
     R("");
     setError("");
     try {
-      const res = await fetch("/api/chat", {
-        method: "POST",
-        body: message,
-        signal: controller.signal,
-      });
-      if (!res.ok) {
-        const problem = await res.json().catch(() => null);
-        setError(problem?.error || "Máy chủ trả lỗi HTTP " + res.status);
-        return;
+      for (const mode of ["stream", "plain"]) {
+        try {
+          const res = await fetch("/api/chat", {
+            method: "POST",
+            body: message,
+            signal: controller.signal,
+            headers: { "x-chat-mode": mode },
+          });
+          if (!res.ok) {
+            const problem = await res.json().catch(() => null);
+            if (!problem?.error && mode === "stream" && res.status >= 500)
+              continue;
+            setError(problem?.error || "Máy chủ trả lỗi HTTP " + res.status);
+            return;
+          }
+          if (!res.body) throw Error("Empty");
+          const reader = res.body.getReader(),
+            decoder = new TextDecoder();
+          let result = "";
+          while (true) {
+            const { done, value } = await reader.read();
+            result += decoder.decode(value, { stream: !done });
+            const current = result.split("[CHAT_RESET]").at(-1) || "";
+            R(
+              current.split("[CHAT_ERROR]")[0].replace(/\[CHAT_[A-Z]*\]?$/, ""),
+            );
+            if (done) break;
+          }
+          if (
+            !result.trim() ||
+            (res.headers.get("x-chat-stream") === "1" &&
+              !result.endsWith("[CHAT_DONE]"))
+          )
+            throw Error("Incomplete");
+          if (result.includes("[CHAT_ERROR]")) {
+            R("");
+            setError(
+              result
+                .split("[CHAT_ERROR]")[1]
+                .replace("[CHAT_DONE]", "")
+                .trim() || "Phản hồi bị ngắt.",
+            );
+          }
+          return;
+        } catch (e) {
+          R("");
+          if (
+            mode === "plain" ||
+            controller.signal.aborted ||
+            !navigator.onLine
+          )
+            throw e;
+        }
       }
-      if (!res.body) {
-        setError("Máy chủ trả về phản hồi trống.");
-        return;
-      }
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let result = "";
-      while (true) {
-        const { done, value } = await reader.read();
-        result += decoder.decode(value, { stream: !done });
-        R(result.split("[CHAT_ERROR]")[0]);
-        if (done) break;
-      }
-      if (result.includes("[CHAT_ERROR]")) {
-        R("");
-        setError(result.split("[CHAT_ERROR]")[1] || "Phản hồi bị ngắt.");
-      } else if (!result.trim())
-        setError("Trợ lý chưa trả lời. Vui lòng thử lại.");
     } catch {
       R("");
       setError(
@@ -782,6 +808,8 @@ export default function Home() {
                     {busy && !reply
                       ? "Đang tra cứu…"
                       : reply
+                          .replace(/\*\*|__|^#{1,6}\s+|`/gm, "")
+                          .replace(/^\s*[-*] /gm, "• ")
                           .replace(/\b([TDAX]\d\d)\b(?!\])/g, "[$1]")
                           .split(/(\[[TDAX]\d\d\])/)
                           .map((x, i) => {
