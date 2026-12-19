@@ -1,4 +1,5 @@
 "use client";
+import { sources } from "../data/publicSafety";
 import {
   createContext,
   useContext,
@@ -364,8 +365,25 @@ export function AIAssistantDrawer() {
               .replace(/\*\*|__|^#{1,6}\s+|`/gm, "")
               .replace(/^\s*[-*] /gm, "• ")
               .replace(/\b([TDAX]\d\d)\b(?!\])/g, "[$1]")
-              .split(/(\[[TDAX]\d\d\])/)
+              .split(/(https:\/\/[^\s)]+|\[[TDAX]\d\d\])/)
               .map((x, i) => {
+                const source = Object.values(sources).find(
+                  ([, url]) => url === x,
+                );
+                if (source)
+                  return (
+                    <a
+                      key={i}
+                      className="underline"
+                      style={{ color: "var(--cyan)" }}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      href={source[1]}
+                      aria-label={"Đọc nguồn " + source[0]}
+                    >
+                      Đọc tài liệu ↗
+                    </a>
+                  );
                 const s = data.find((y) => "[" + y.id + "]" === x);
                 return s ? (
                   <button key={i} onClick={() => inspect(s)}>

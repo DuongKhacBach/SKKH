@@ -680,8 +680,8 @@ function Library() {
                       </button>
                     </label>
                     <small>
-                      Tra cứu khép kín trong 63 ký hiệu chuẩn hóa — Tự động
-                      trích dẫn mã phiếu.
+                      Tra cứu 63 ký hiệu lặn và hướng dẫn PCCC, CNCH có nguồn
+                      đối chiếu.
                     </small>
                   </form>
                   <div className="prompts">

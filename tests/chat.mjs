@@ -1,3 +1,4 @@
+import { publicSafety, safetyContext } from "../src/data/publicSafety.ts";
 import {
   scenarioRules,
   scenario,
@@ -54,7 +55,15 @@ new Function("exports", "require", "process", code)(
   (mod) =>
     mod === "@google/genai"
       ? { GoogleGenAI }
-      : { knowledgeBase, directAnswer, scenarioRules, scenario, refusal },
+      : {
+          publicSafety,
+          safetyContext,
+          knowledgeBase,
+          directAnswer,
+          scenarioRules,
+          scenario,
+          refusal,
+        },
   { env },
 );
 const post = (body = "So sánh tay và dây") =>
@@ -113,4 +122,24 @@ for (const [, id] of JSON.stringify(procedures).matchAll(/\[([A-Z]\d+)\]/g))
   assert(signals.some((s) => s.id === id));
 console.log(
   "All scenarios, refusals, model fallback, auth, quota and stream recovery passed",
+);
+for (const [question, expected] of [
+  ["bị đuối nước thì sao", /114.*115/s],
+  ["bi duoi nuoc thi sao", /phao/],
+  ["phòng chống đuối nước", /Giám sát/],
+  ["Nấu ăn bị cháy nhà", /114/],
+  ["kẹt thang máy", /Không cạy/],
+  ["điện giật", /ngắt điện/],
+  ["bình chữa cháy", /PASS/],
+  ["rò rỉ gas", /tia lửa/],
+  ["lũ quét", /114/],
+]) {
+  const body = await (await post(question)).text();
+  assert.match(body, expected);
+  assert.match(body, /https:\/\//);
+}
+assert.equal(publicSafety("dưới nước", "duoi nuoc"), undefined);
+assert.equal(
+  publicSafety("gặp nguy hiểm dưới nước", "gap nguy hiem duoi nuoc"),
+  undefined,
 );
