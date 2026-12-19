@@ -14,7 +14,7 @@ export async function POST(req: Request) {
     const stream = await new GoogleGenAI({
       apiKey,
     }).models.generateContentStream({
-      model: "gemini-2.5-flash",
+      model: process.env.GEMINI_MODEL || "gemini-2.5-flash",
       contents,
       config: {
         systemInstruction:
