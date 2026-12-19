@@ -1318,3 +1318,358 @@ header kbd {
     padding: 12px;
   }
 }
+.shell {
+  --cyan: #52e4fb;
+  --amber: #f59e0b;
+  --crimson: #ef4444;
+  --electric: #06b6d4;
+  --toneT: #67e8f9;
+  --toneD: #ffbf54;
+  --toneA: #7dd3fc;
+  --toneX: #6ee7b7;
+}
+.day {
+  --bg: #f8fafc;
+  --card: #fff;
+  --edge: #cbd5e1;
+  --ink: #0f172a;
+  --muted: #334155;
+  --cyan: #004b5c;
+  --warn: #693700;
+  --red: #8c101a;
+  --toneT: #004b5c;
+  --toneD: #703500;
+  --toneA: #003e70;
+  --toneX: #00482f;
+  background: var(--bg);
+}
+[data-group="T"],
+.shell .sets button:first-child {
+  --tone: var(--toneT);
+  --stripe: #06b6d4;
+}
+[data-group="D"],
+.shell .sets button:nth-child(2) {
+  --tone: var(--toneD);
+  --stripe: #f59e0b;
+}
+[data-group="A"],
+.shell .sets button:nth-child(3) {
+  --tone: var(--toneA);
+  --stripe: #0ea5e9;
+}
+[data-group="X"],
+.shell .sets button:nth-child(4) {
+  --tone: var(--toneX);
+  --stripe: #10b981;
+}
+.shell .sets button:nth-child(n) {
+  --accent: var(--tone);
+}
+.sets button:hover {
+  border-color: var(--stripe);
+}
+.shell .ocean:after {
+  background: linear-gradient(180deg, #020617d9, #020617b3, #020617e6);
+}
+.glass h1,
+.glass h1 span,
+.glass p {
+  color: white;
+}
+.actions kbd {
+  display: inline-flex;
+  white-space: nowrap;
+}
+.heroButtons .cta {
+  background: var(--electric);
+  color: #020617;
+}
+.heroButtons .cta:hover {
+  background: #67e8f9;
+}
+@media (max-width: 767px) {
+  .actions kbd {
+    display: none;
+  }
+}
+.day header {
+  --cyan: #67e8f9;
+}
+.day .actions input::placeholder {
+  color: var(--muted);
+}
+.day .sets button {
+  background: #fff;
+}
+.filters [data-group].on,
+.filters [data-group]:hover,
+.flashTools code,
+.info > code,
+code[data-group],
+.pair button {
+  color: var(--tone, var(--cyan));
+}
+.filters [data-group].on {
+  background: color-mix(
+    in srgb,
+    var(--stripe, var(--electric)) 10%,
+    transparent
+  );
+  border-color: var(--stripe, var(--electric));
+}
+.filters button.danger {
+  border-color: var(--crimson);
+  color: var(--red);
+}
+.filters button.danger.on {
+  background: #921625;
+  color: white;
+  border-color: var(--crimson);
+}
+.art code:not(.danger) {
+  color: var(--tone);
+  background: var(--card);
+  border: 1px solid var(--stripe);
+}
+.art code.danger {
+  border: 1px solid var(--crimson);
+  background: #900f21;
+}
+.info aside:not(.urgent) {
+  border-left: 3px solid var(--amber);
+}
+.info .urgent {
+  border-left: 3px solid var(--crimson);
+}
+.info strong,
+.caption strong {
+  display: inline-block;
+  border-radius: 7px;
+  background: #f59e0b12;
+  padding: 4px 7px;
+}
+.directions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.direction {
+  padding: 12px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.direction b {
+  color: var(--tone);
+}
+.rhythm {
+  margin: 10px 0;
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  color: var(--toneD);
+}
+.rhythm span {
+  display: inline-block;
+  background: #f59e0b13;
+  border-radius: 9px;
+  border: 1px solid #f59e0b66;
+  font:
+    600 16px/1.4 "Segoe UI Symbol",
+    sans-serif;
+  padding: 5px 10px;
+  word-spacing: 2px;
+}
+.rhythm small {
+  font-size: 12px;
+}
+.rhythm[data-id="D13"] span {
+  background: var(--bg);
+  color: var(--muted);
+  border-color: var(--edge);
+  font: 500 13px var(--sans);
+}
+.rhythm[data-id="D05"] span {
+  color: var(--red);
+  background: #ef444414;
+  border-color: var(--crimson);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rhythm[data-id="D05"] span {
+    animation: alarmGlow 2s ease-in-out 3;
+  }
+}
+@keyframes alarmGlow {
+  50% {
+    box-shadow: 0 0 0 4px #ef44441f;
+  }
+}
+.compareBtn {
+  color: var(--warn);
+  background: #f59e0b0d;
+  border: 1px solid #f59e0b55;
+  width: fit-content;
+  margin: 10px 0 18px;
+}
+.compareBtn:hover {
+  background: #f59e0b1c;
+  color: var(--warn);
+}
+.trust .compareBtn {
+  margin: 6px 0 0;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+.compareBtn svg,
+.trust > div:nth-child(2) svg {
+  color: var(--warn);
+}
+.compareModal {
+  width: min(94vw, 850px);
+}
+.compareModal .exit {
+  position: sticky;
+  top: 10px;
+  float: right;
+  margin: 0 10px;
+}
+.comparison {
+  padding: 24px;
+}
+.comparison h2 {
+  margin: 0 38px 22px 0;
+}
+.pair {
+  margin: 18px 0;
+}
+.pair h3 {
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+.pair > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.pair > div > div {
+  padding: 14px;
+  border-radius: 13px;
+  border: 1px solid var(--edge);
+  background: var(--bg);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.pair > div > div + div {
+  border-color: #f59e0b55;
+  background: #f59e0b09;
+}
+.pair button {
+  display: inline-flex;
+  font: 600 14px var(--mono);
+  background: color-mix(in srgb, var(--stripe) 12%, transparent);
+  padding: 4px 7px;
+  border-radius: 6px;
+}
+.pair p {
+  margin-top: 8px;
+}
+.quickAsk {
+  margin: 12px auto 22px;
+}
+.quickAsk small {
+  display: block;
+  margin-top: 8px;
+}
+.quickAsk button {
+  padding: 9px;
+}
+.quickAsk button:disabled,
+.review button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+.availability {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.availability span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.availability span:before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #10b981;
+  flex: none;
+}
+.availability .offline:before {
+  background: var(--amber);
+}
+nav .availability:not(:empty) {
+  padding: 10px;
+  border-top: 1px solid var(--edge);
+}
+.availability button,
+.repeat,
+.flashTools button[aria-pressed="true"] {
+  color: var(--cyan);
+  background: #06b6d412;
+}
+footer .availability {
+  width: 100%;
+}
+.review {
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.review button,
+.flashTools button,
+.repeat {
+  border: 1px solid var(--edge);
+}
+.repeat {
+  margin: 14px auto;
+}
+@media (max-width: 580px) {
+  .comparison {
+    padding: 14px 10px;
+  }
+  .comparison h2 {
+    font-size: 18px;
+  }
+  .pair > div {
+    gap: 6px;
+  }
+  .pair > div > div,
+  .direction {
+    padding: 9px;
+    font-size: 13px;
+  }
+  .pair button {
+    font-size: 12px;
+  }
+  .rhythm span {
+    font-size: 14px;
+    padding: 4px;
+  }
+  .rhythm small {
+    font-size: 11px;
+  }
+  .quickAsk label {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+  .quickAsk button {
+    padding: 7px;
+  }
+  .flashTools {
+    flex-wrap: wrap;
+  }
+}

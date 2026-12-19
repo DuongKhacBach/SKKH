@@ -1,4 +1,4 @@
-const version = "lan-2026-v5";
+const version = "lan-2026-v6";
 self.addEventListener("install", (e) =>
   e.waitUntil(
     (async () => {
@@ -21,7 +21,22 @@ self.addEventListener("install", (e) =>
 );
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener("message", (e) =>
-  e.waitUntil(caches.open(version).then((c) => c.addAll([...new Set(e.data)]))),
+  e.waitUntil(
+    (async () => {
+      const cache = await caches.open(version);
+      const urls = [...new Set(e.data)].filter((url) =>
+        url.startsWith(self.location.origin + "/_next/static/"),
+      );
+      if (!urls.length) return;
+      const missing = (
+        await Promise.all(
+          urls.map(async (url) => ((await cache.match(url)) ? null : url)),
+        )
+      ).filter(Boolean);
+      if (missing.length) await cache.addAll(missing);
+      e.ports[0]?.postMessage("cached");
+    })(),
+  ),
 );
 self.addEventListener("fetch", (e) => {
   const u = new URL(e.request.url);

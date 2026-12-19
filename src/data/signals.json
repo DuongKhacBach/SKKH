@@ -2,7 +2,7 @@
   {
     "id": "T01",
     "group": "T",
-    "groupName": "Ký hiệu tay",
+    "groupName": "Bộ ký hiệu tay",
     "subGroup": "Thiết lập liên lạc và xác nhận",
     "name": "Nhìn / Chú ý",
     "environment": ["good_visibility"],
@@ -19,7 +19,7 @@
   {
     "id": "T02",
     "group": "T",
-    "groupName": "Ký hiệu tay",
+    "groupName": "Bộ ký hiệu tay",
     "subGroup": "Thiết lập liên lạc và xác nhận",
     "name": "Ổn không / Tôi ổn",
     "environment": ["good_visibility"],
@@ -36,7 +36,7 @@
   {
     "id": "T03",
     "group": "T",
-    "groupName": "Ký hiệu tay",
+    "groupName": "Bộ ký hiệu tay",
     "subGroup": "Thiết lập liên lạc và xác nhận",
     "name": "Ổn không / Tôi ổn — biến thể khi đeo găng tay dày",
     "environment": ["good_visibility"],
@@ -56,7 +56,7 @@
   {
     "id": "T04",
     "group": "T",
-    "groupName": "Ký hiệu tay",
+    "groupName": "Bộ ký hiệu tay",
     "subGroup": "Thiết lập liên lạc và xác nhận",
     "name": "Tôi không hiểu",
     "environment": ["good_visibility"],
@@ -73,7 +73,7 @@
   {
     "id": "T05",
     "group": "T",
-    "groupName": "Ký hiệu tay",
+    "groupName": "Bộ ký hiệu tay",
     "subGroup": "Thiết lập liên lạc và xác nhận",
     "name": "Có sự cố / Có vấn đề",
     "environment": ["good_visibility"],
@@ -90,7 +90,7 @@
   {
     "id": "T06",
     "group": "T",
-    "groupName": "Ký hiệu tay",
+    "groupName": "Bộ ký hiệu tay",
     "subGroup": "Điều khiển di chuyển",
     "name": "Dừng lại",
     "environment": ["good_visibility"],
@@ -107,7 +107,7 @@
   {
     "id": "T07",
     "group": "T",
-    "groupName": "Ký hiệu tay",
+    "groupName": "Bộ ký hiệu tay",
     "subGroup": "Điều khiển di chuyển",
     "name": "Chậm lại / Bình tĩnh",
     "environment": ["good_visibility"],
@@ -124,7 +124,7 @@
   {
     "id": "T08",
     "group": "T",
-    "groupName": "Ký hiệu tay",
+    "groupName": "Bộ ký hiệu tay",
     "subGroup": "Điều khiển di chuyển",
     "name": "Đi lên / Tôi đi lên",
     "environment": ["good_visibility"],
@@ -141,7 +141,7 @@
   {
     "id": "T09",
     "group": "T",
-    "groupName": "Ký hiệu tay",
+    "groupName": "Bộ ký hiệu tay",
     "subGroup": "Điều khiển di chuyển",
     "name": "Đi xuống / Tôi đi xuống",
     "environment": ["good_visibility"],
@@ -158,7 +158,7 @@
   {
     "id": "T10",
     "group": "T",
-    "groupName": "Ký hiệu tay",
+    "groupName": "Bộ ký hiệu tay",
     "subGroup": "Điều khiển di chuyển",
     "name": "Giữ độ sâu",
     "environment": ["good_visibility"],
@@ -175,7 +175,7 @@
   {
     "id": "T11",
     "group": "T",
-    "groupName": "Ký hiệu tay",
+    "groupName": "Bộ ký hiệu tay",
     "subGroup": "Điều khiển di chuyển",
     "name": "Di chuyển theo hướng chỉ",
     "environment": ["good_visibility"],
@@ -192,7 +192,7 @@
   {
     "id": "T12",
     "group": "T",
-    "groupName": "Ký hiệu tay",
+    "groupName": "Bộ ký hiệu tay",
     "subGroup": "Điều khiển di chuyển",
     "name": "Quay lại",
     "environment": ["good_visibility"],
@@ -209,7 +209,7 @@
   {
     "id": "T13",
     "group": "T",
-    "groupName": "Ký hiệu tay",
+    "groupName": "Bộ ký hiệu tay",
     "subGroup": "Phối hợp với đồng đội",
     "name": "Đến gần/Lại gần tôi",
     "environment": ["good_visibility"],
@@ -226,7 +226,7 @@
   {
     "id": "T14",
     "group": "T",
-    "groupName": "Ký hiệu tay",
+    "groupName": "Bộ ký hiệu tay",
     "subGroup": "Phối hợp với đồng đội",
     "name": "Ghép đôi / Đi theo cặp",
     "environment": ["good_visibility"],
@@ -243,7 +243,7 @@
   {
     "id": "T15",
     "group": "T",
-    "groupName": "Ký hiệu tay",
+    "groupName": "Bộ ký hiệu tay",
     "subGroup": "Phối hợp với đồng đội",
     "name": "Giãn cách một chút",
     "environment": ["good_visibility"],
@@ -260,7 +260,7 @@
   {
     "id": "T16",
     "group": "T",
-    "groupName": "Ký hiệu tay",
+    "groupName": "Bộ ký hiệu tay",
     "subGroup": "Phối hợp với đồng đội",
     "name": "Nắm tay nhau",
     "environment": ["good_visibility"],
@@ -277,7 +277,7 @@
   {
     "id": "T17",
     "group": "T",
-    "groupName": "Ký hiệu tay",
+    "groupName": "Bộ ký hiệu tay",
     "subGroup": "Theo dõi thời gian và điều hành nhiệm vụ",
     "name": "Thời gian / Kiểm tra thời gian",
     "environment": ["good_visibility"],
@@ -294,7 +294,7 @@
   {
     "id": "T18",
     "group": "T",
-    "groupName": "Ký hiệu tay",
+    "groupName": "Bộ ký hiệu tay",
     "subGroup": "Theo dõi thời gian và điều hành nhiệm vụ",
     "name": "Tạm dừng / Chờ — ký hiệu chữ T",
     "environment": ["good_visibility"],
@@ -311,7 +311,7 @@
   {
     "id": "T19",
     "group": "T",
-    "groupName": "Ký hiệu tay",
+    "groupName": "Bộ ký hiệu tay",
     "subGroup": "Theo dõi thời gian và điều hành nhiệm vụ",
     "name": "Dừng 3 phút",
     "environment": ["good_visibility"],
@@ -328,7 +328,7 @@
   {
     "id": "T20",
     "group": "T",
-    "groupName": "Ký hiệu tay",
+    "groupName": "Bộ ký hiệu tay",
     "subGroup": "Theo dõi thời gian và điều hành nhiệm vụ",
     "name": "Hoàn thành/Kết thúc nhiệm vụ",
     "environment": ["good_visibility"],
@@ -345,7 +345,7 @@
   {
     "id": "T21",
     "group": "T",
-    "groupName": "Ký hiệu tay",
+    "groupName": "Bộ ký hiệu tay",
     "subGroup": "Theo dõi thời gian và điều hành nhiệm vụ",
     "name": "Tàu / Thuyền",
     "environment": ["good_visibility"],
@@ -362,7 +362,7 @@
   {
     "id": "T22",
     "group": "T",
-    "groupName": "Ký hiệu tay",
+    "groupName": "Bộ ký hiệu tay",
     "subGroup": "Kiểm tra và thông báo áp suất khí",
     "name": "Hỏi lượng khí còn lại",
     "environment": ["good_visibility"],
@@ -379,7 +379,7 @@
   {
     "id": "T23",
     "group": "T",
-    "groupName": "Ký hiệu tay",
+    "groupName": "Bộ ký hiệu tay",
     "subGroup": "Kiểm tra và thông báo áp suất khí",
     "name": "Áp suất khí còn 50 bar",
     "environment": ["good_visibility"],
@@ -396,7 +396,7 @@
   {
     "id": "T24",
     "group": "T",
-    "groupName": "Ký hiệu tay",
+    "groupName": "Bộ ký hiệu tay",
     "subGroup": "Kiểm tra và thông báo áp suất khí",
     "name": "Áp suất khí còn 100 bar — lặp tín hiệu 50 bar",
     "environment": ["good_visibility"],
@@ -413,7 +413,7 @@
   {
     "id": "T25",
     "group": "T",
-    "groupName": "Ký hiệu tay",
+    "groupName": "Bộ ký hiệu tay",
     "subGroup": "Kiểm tra và thông báo áp suất khí",
     "name": "Áp suất khí còn 70 bar",
     "environment": ["good_visibility"],
@@ -430,7 +430,7 @@
   {
     "id": "T26",
     "group": "T",
-    "groupName": "Ký hiệu tay",
+    "groupName": "Bộ ký hiệu tay",
     "subGroup": "Kiểm tra và thông báo áp suất khí",
     "name": "Áp suất khí còn 130 bar",
     "environment": ["good_visibility"],
@@ -447,7 +447,7 @@
   {
     "id": "T27",
     "group": "T",
-    "groupName": "Ký hiệu tay",
+    "groupName": "Bộ ký hiệu tay",
     "subGroup": "Tình trạng cơ thể và cân bằng áp suất",
     "name": "Cân bằng áp suất tai",
     "environment": ["good_visibility"],
@@ -464,7 +464,7 @@
   {
     "id": "T28",
     "group": "T",
-    "groupName": "Ký hiệu tay",
+    "groupName": "Bộ ký hiệu tay",
     "subGroup": "Tình trạng cơ thể và cân bằng áp suất",
     "name": "Gặp vấn đề ở tai",
     "environment": ["good_visibility"],
@@ -481,7 +481,7 @@
   {
     "id": "T29",
     "group": "T",
-    "groupName": "Ký hiệu tay",
+    "groupName": "Bộ ký hiệu tay",
     "subGroup": "Tình trạng cơ thể và cân bằng áp suất",
     "name": "Tôi bị lạnh",
     "environment": ["good_visibility"],
@@ -498,7 +498,7 @@
   {
     "id": "T30",
     "group": "T",
-    "groupName": "Ký hiệu tay",
+    "groupName": "Bộ ký hiệu tay",
     "subGroup": "Cảnh báo nguy hiểm và sự cố khí thở",
     "name": "Nguy hiểm theo hướng chỉ",
     "environment": ["good_visibility"],
@@ -515,7 +515,7 @@
   {
     "id": "T31",
     "group": "T",
-    "groupName": "Ký hiệu tay",
+    "groupName": "Bộ ký hiệu tay",
     "subGroup": "Cảnh báo nguy hiểm và sự cố khí thở",
     "name": "Hết khí",
     "environment": ["good_visibility"],
@@ -532,7 +532,7 @@
   {
     "id": "T32",
     "group": "T",
-    "groupName": "Ký hiệu tay",
+    "groupName": "Bộ ký hiệu tay",
     "subGroup": "Cảnh báo nguy hiểm và sự cố khí thở",
     "name": "Yêu cầu chia sẻ khí",
     "environment": ["good_visibility"],
@@ -549,7 +549,7 @@
   {
     "id": "T33",
     "group": "T",
-    "groupName": "Ký hiệu tay",
+    "groupName": "Bộ ký hiệu tay",
     "subGroup": "Liên lạc trên mặt nước",
     "name": "Tôi ổn trên mặt nước bằng một tay",
     "environment": ["surface"],
@@ -566,7 +566,7 @@
   {
     "id": "T34",
     "group": "T",
-    "groupName": "Ký hiệu tay",
+    "groupName": "Bộ ký hiệu tay",
     "subGroup": "Liên lạc trên mặt nước",
     "name": "Tôi ổn trên mặt nước bằng hai tay",
     "environment": ["surface"],
@@ -583,7 +583,7 @@
   {
     "id": "T35",
     "group": "T",
-    "groupName": "Ký hiệu tay",
+    "groupName": "Bộ ký hiệu tay",
     "subGroup": "Liên lạc trên mặt nước",
     "name": "Cần hỗ trợ trên mặt nước",
     "environment": ["surface"],
@@ -600,7 +600,7 @@
   {
     "id": "D01",
     "group": "D",
-    "groupName": "Ký hiệu dây",
+    "groupName": "Bộ ký hiệu dây",
     "subGroup": "Tín hiệu giật cơ bản",
     "name": "Một lần giật",
     "environment": ["surface", "low_visibility"],
@@ -627,7 +627,7 @@
   {
     "id": "D02",
     "group": "D",
-    "groupName": "Ký hiệu dây",
+    "groupName": "Bộ ký hiệu dây",
     "subGroup": "Tín hiệu giật cơ bản",
     "name": "Hai lần giật",
     "environment": ["surface", "low_visibility"],
@@ -654,7 +654,7 @@
   {
     "id": "D03",
     "group": "D",
-    "groupName": "Ký hiệu dây",
+    "groupName": "Bộ ký hiệu dây",
     "subGroup": "Tín hiệu giật cơ bản",
     "name": "Ba lần giật",
     "environment": ["surface", "low_visibility"],
@@ -675,7 +675,7 @@
   {
     "id": "D04",
     "group": "D",
-    "groupName": "Ký hiệu dây",
+    "groupName": "Bộ ký hiệu dây",
     "subGroup": "Tín hiệu giật cơ bản",
     "name": "Bốn lần giật",
     "environment": ["surface", "low_visibility"],
@@ -702,7 +702,7 @@
   {
     "id": "D05",
     "group": "D",
-    "groupName": "Ký hiệu dây",
+    "groupName": "Bộ ký hiệu dây",
     "subGroup": "Báo động khẩn cấp",
     "name": "Giật nhanh liên tiếp trên bốn lần",
     "environment": ["surface", "low_visibility"],
@@ -729,7 +729,7 @@
   {
     "id": "D06",
     "group": "D",
-    "groupName": "Ký hiệu dây",
+    "groupName": "Bộ ký hiệu dây",
     "subGroup": "Tín hiệu lắc",
     "name": "Một lần lắc",
     "environment": ["surface", "low_visibility"],
@@ -750,7 +750,7 @@
   {
     "id": "D07",
     "group": "D",
-    "groupName": "Ký hiệu dây",
+    "groupName": "Bộ ký hiệu dây",
     "subGroup": "Tín hiệu lắc",
     "name": "Hai lần lắc",
     "environment": ["surface", "low_visibility"],
@@ -771,7 +771,7 @@
   {
     "id": "D08",
     "group": "D",
-    "groupName": "Ký hiệu dây",
+    "groupName": "Bộ ký hiệu dây",
     "subGroup": "Tín hiệu lắc",
     "name": "Ba lần lắc",
     "environment": ["surface", "low_visibility"],
@@ -792,7 +792,7 @@
   {
     "id": "D09",
     "group": "D",
-    "groupName": "Ký hiệu dây",
+    "groupName": "Bộ ký hiệu dây",
     "subGroup": "Tổ hợp giật – lắc (chuyển hướng)",
     "name": "Một giật rồi một lắc",
     "environment": ["surface", "low_visibility"],
@@ -819,7 +819,7 @@
   {
     "id": "D10",
     "group": "D",
-    "groupName": "Ký hiệu dây",
+    "groupName": "Bộ ký hiệu dây",
     "subGroup": "Tổ hợp giật – lắc (chuyển hướng)",
     "name": "Hai giật rồi một lắc",
     "environment": ["surface", "low_visibility"],
@@ -846,7 +846,7 @@
   {
     "id": "D11",
     "group": "D",
-    "groupName": "Ký hiệu dây",
+    "groupName": "Bộ ký hiệu dây",
     "subGroup": "Tổ hợp giật – kéo và mục dự phòng",
     "name": "Một giật rồi kéo",
     "environment": ["surface", "low_visibility"],
@@ -873,7 +873,7 @@
   {
     "id": "D12",
     "group": "D",
-    "groupName": "Ký hiệu dây",
+    "groupName": "Bộ ký hiệu dây",
     "subGroup": "Tổ hợp giật – kéo và mục dự phòng",
     "name": "Hai giật rồi kéo",
     "environment": ["surface", "low_visibility"],
@@ -900,7 +900,7 @@
   {
     "id": "D13",
     "group": "D",
-    "groupName": "Ký hiệu dây",
+    "groupName": "Bộ ký hiệu dây",
     "subGroup": "Tổ hợp giật – kéo và mục dự phòng",
     "name": "Giật rồi lắc rồi giật",
     "environment": ["surface", "low_visibility"],
@@ -927,7 +927,7 @@
   {
     "id": "A01",
     "group": "A",
-    "groupName": "Ánh sáng",
+    "groupName": "Bộ ký hiệu ánh sáng",
     "subGroup": "Liên lạc cơ bản và cảnh báo bằng vệt sáng",
     "name": "Thu hút chú ý",
     "environment": ["low_visibility"],
@@ -944,7 +944,7 @@
   {
     "id": "A02",
     "group": "A",
-    "groupName": "Ánh sáng",
+    "groupName": "Bộ ký hiệu ánh sáng",
     "subGroup": "Liên lạc cơ bản và cảnh báo bằng vệt sáng",
     "name": "Tôi ổn / Ổn không",
     "environment": ["low_visibility"],
@@ -961,7 +961,7 @@
   {
     "id": "A03",
     "group": "A",
-    "groupName": "Ánh sáng",
+    "groupName": "Bộ ký hiệu ánh sáng",
     "subGroup": "Liên lạc cơ bản và cảnh báo bằng vệt sáng",
     "name": "Có vấn đề cần hỗ trợ",
     "environment": ["low_visibility"],
@@ -978,7 +978,7 @@
   {
     "id": "A04",
     "group": "A",
-    "groupName": "Ánh sáng",
+    "groupName": "Bộ ký hiệu ánh sáng",
     "subGroup": "Chiếu sáng ký hiệu tay điều hướng",
     "name": "Đi lên bằng tay được chiếu sáng",
     "environment": ["low_visibility"],
@@ -1000,7 +1000,7 @@
   {
     "id": "A05",
     "group": "A",
-    "groupName": "Ánh sáng",
+    "groupName": "Bộ ký hiệu ánh sáng",
     "subGroup": "Chiếu sáng ký hiệu tay điều hướng",
     "name": "Đi xuống bằng tay được chiếu sáng",
     "environment": ["low_visibility"],
@@ -1022,7 +1022,7 @@
   {
     "id": "A06",
     "group": "A",
-    "groupName": "Ánh sáng",
+    "groupName": "Bộ ký hiệu ánh sáng",
     "subGroup": "Chiếu sáng ký hiệu tay điều hướng",
     "name": "Chỉ hướng di chuyển",
     "environment": ["low_visibility"],
@@ -1039,7 +1039,7 @@
   {
     "id": "A07",
     "group": "A",
-    "groupName": "Ánh sáng",
+    "groupName": "Bộ ký hiệu ánh sáng",
     "subGroup": "Chiếu sáng ký hiệu tay điều hướng",
     "name": "Tiếp tục di chuyển",
     "environment": ["low_visibility"],
@@ -1056,7 +1056,7 @@
   {
     "id": "A08",
     "group": "A",
-    "groupName": "Ánh sáng",
+    "groupName": "Bộ ký hiệu ánh sáng",
     "subGroup": "Chiếu sáng ký hiệu tay điều hướng",
     "name": "Quay lại",
     "environment": ["low_visibility"],
@@ -1073,7 +1073,7 @@
   {
     "id": "A09",
     "group": "A",
-    "groupName": "Ánh sáng",
+    "groupName": "Bộ ký hiệu ánh sáng",
     "subGroup": "Chiếu sáng chỉ đối tượng và trang bị",
     "name": "Chỉ vị trí trang bị cần kiểm tra",
     "environment": ["low_visibility"],
@@ -1095,7 +1095,7 @@
   {
     "id": "A10",
     "group": "A",
-    "groupName": "Ánh sáng",
+    "groupName": "Bộ ký hiệu ánh sáng",
     "subGroup": "Chiếu sáng chỉ đối tượng và trang bị",
     "name": "Duy trì dấu nhận biết vị trí",
     "environment": ["low_visibility"],
@@ -1117,7 +1117,7 @@
   {
     "id": "X01",
     "group": "X",
-    "groupName": "Tiếp xúc trực tiếp",
+    "groupName": "Bộ ký hiệu tiếp xúc",
     "subGroup": "Thiết lập liên lạc (Đề xuất)",
     "name": "Vỗ nhẹ vai để gọi chú ý",
     "environment": ["low_visibility"],
@@ -1134,7 +1134,7 @@
   {
     "id": "X02",
     "group": "X",
-    "groupName": "Tiếp xúc trực tiếp",
+    "groupName": "Bộ ký hiệu tiếp xúc",
     "subGroup": "Dừng và cảnh báo sự cố khí thở",
     "name": "Bóp để dừng",
     "environment": ["low_visibility"],
@@ -1151,7 +1151,7 @@
   {
     "id": "X03",
     "group": "X",
-    "groupName": "Tiếp xúc trực tiếp",
+    "groupName": "Bộ ký hiệu tiếp xúc",
     "subGroup": "Dừng và cảnh báo sự cố khí thở",
     "name": "Bóp nhanh liên tiếp báo vấn đề hết khí",
     "environment": ["low_visibility"],
@@ -1172,7 +1172,7 @@
   {
     "id": "X04",
     "group": "X",
-    "groupName": "Tiếp xúc trực tiếp",
+    "groupName": "Bộ ký hiệu tiếp xúc",
     "subGroup": "Truyền lực điều hướng",
     "name": "Đẩy nhẹ theo hướng tiến",
     "environment": ["low_visibility"],
@@ -1189,7 +1189,7 @@
   {
     "id": "X05",
     "group": "X",
-    "groupName": "Tiếp xúc trực tiếp",
+    "groupName": "Bộ ký hiệu tiếp xúc",
     "subGroup": "Truyền lực điều hướng",
     "name": "Kéo nhẹ theo hướng lùi",
     "environment": ["low_visibility"],

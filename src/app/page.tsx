@@ -1,10 +1,13 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
+import { Suspense } from "react";
+import { Comparison, RopeRhythmBadge } from "./study";
+import { useOffline } from "./offline";
 import { categories, CategoryFilter, Pagination } from "./catalog";
 import Image from "next/image";
 import {
   Waves,
-  ArrowDown,
+  Star,
   Radio,
   CloudCheck,
   Menu,
@@ -86,8 +89,8 @@ const sets = [
   {
     g: "X",
     icon: Handshake,
-    title: "Vỗ vai và bóp tay",
-    text: "X01 – X05 • Tiếp xúc trực tiếp",
+    title: "Bộ ký hiệu tiếp xúc",
+    text: "X01 – X05 • Vỗ vai & bóp tay — Tiếp xúc trực tiếp",
   },
 ];
 const prompts = [
@@ -134,14 +137,15 @@ function Art({ s }: { s: Signal }) {
 }
 function Info({ s }: { s: Signal }) {
   return (
-    <div className="info">
+    <div className="info" data-group={s.group}>
       <code>
         {s.id} · {s.groupName}
       </code>
       <h2>{s.name}</h2>
+      <RopeRhythmBadge signal={s} />
       {s.status === "proposed" && <strong>Đề xuất cần thẩm định</strong>}
       {s.direction ? (
-        <>
+        <div className="directions">
           <div className="direction">
             <b>↓ Gửi xuống</b>
             {s.direction.surfaceToDiver}
@@ -150,7 +154,7 @@ function Info({ s }: { s: Signal }) {
             <b>↑ Gửi lên</b>
             {s.direction.diverToSurface}
           </div>
-        </>
+        </div>
       ) : (
         <>
           <b>Cách thực hiện</b>
@@ -170,6 +174,28 @@ function Info({ s }: { s: Signal }) {
   );
 }
 export default function Home() {
+  return (
+    <Suspense fallback={<p>Đang tải thư viện…</p>}>
+      <Library />
+    </Suspense>
+  );
+}
+function Library() {
+  const availability = useOffline();
+  const [comparison, compare] = useState<number | null>(null);
+  const [starred, setStarred] = useState<string[]>([]);
+  const [review, setReview] = useState(false);
+  function saveStars(ids: string[]) {
+    setStarred(ids);
+    localStorage.setItem("thl_starred_signals", JSON.stringify(ids));
+    if (!ids.length) setReview(false);
+  }
+  const compareButton = (
+    <button className="compareBtn" onClick={() => compare(0)}>
+      <TriangleAlert />
+      Xem bảng so sánh
+    </button>
+  );
   const [light, L] = useState(false),
     [tab, T] = useState(-1),
     [menu, setMenu] = useState(false),
@@ -227,6 +253,7 @@ export default function Home() {
   }
   function go(t: number, g = "") {
     setMenu(false);
+    setReview(false);
     T(t);
     G(g);
     setSelected([]);
@@ -291,6 +318,7 @@ export default function Home() {
         Z(false);
         if (location.hash) D(null);
         setMenu(false);
+        compare(null);
         K("");
       }
     };
@@ -298,35 +326,33 @@ export default function Home() {
     queueMicrotask(() => {
       L(localStorage.mode === "day");
       S(JSON.parse(localStorage.saved || "[]"));
-    });
-    if ("serviceWorker" in navigator && process.env.NODE_ENV === "production")
-      navigator.serviceWorker
-        .register("/sw.js")
-        .then(() => navigator.serviceWorker.ready)
-        .then((r) =>
-          r.active?.postMessage(
-            performance
-              .getEntriesByType("resource")
-              .map((e) => e.name)
-              .filter((x) => x.startsWith(location.origin + "/_next/static/")),
-          ),
+      try {
+        const ids = JSON.parse(
+          localStorage.getItem("thl_starred_signals") || "[]",
         );
+        if (Array.isArray(ids))
+          setStarred(data.filter((s) => ids.includes(s.id)).map((s) => s.id));
+      } catch {
+        setStarred([]);
+      }
+    });
+
     return () => window.removeEventListener("keydown", key);
   }, []);
   useEffect(() => {
-    if (detail || quick !== null) {
+    if (detail || quick !== null || comparison !== null) {
       dialog.current?.showModal();
       if (!detail) dialog.current?.querySelector("input")?.focus();
     } else dialog.current?.close();
-  }, [detail, quick]);
+  }, [detail, quick, comparison]);
   useEffect(() => {
     dialog.current?.scrollTo(0, 0);
   }, [detail, zoom]);
-  const list = find(q)
+  const matches = find(q)
     .filter(
       (s) =>
         (!env || s.environment.some((v) => v === env)) &&
-        (!urgent || s.isEmergency) &&
+        (!review || starred.includes(s.id)) &&
         (!onlySaved || saved.includes(s.id)),
     )
     .filter((s) => !group || s.group === group)
@@ -337,6 +363,8 @@ export default function Home() {
           (c) => selected.includes(c.id) && c.name === s.subGroup,
         ),
     );
+  const emergencyCount = matches.filter((s) => s.isEmergency).length;
+  const list = urgent ? matches.filter((s) => s.isEmergency) : matches;
   const limit = size || list.length || 1;
   const current = Math.min(page, Math.max(1, Math.ceil(list.length / limit)));
   const start = (current - 1) * limit;
@@ -362,9 +390,28 @@ export default function Home() {
   }
 
   const card = list[index % list.length];
+  function markCard(advance: boolean) {
+    if (!card) return;
+    const exists = starred.includes(card.id);
+    saveStars(
+      exists && !advance
+        ? starred.filter((id) => id !== card.id)
+        : exists
+          ? starred
+          : [...starred, card.id],
+    );
+    if (advance) {
+      I((index + 1) % list.length);
+      B(false);
+    } else if (review && exists) {
+      I(0);
+      B(false);
+    }
+  }
   function close() {
     if (zoom) Z(false);
     else if (detail) D(null);
+    else if (comparison !== null) compare(null);
     else K(null);
   }
   function askAbout(query: string) {
@@ -489,7 +536,6 @@ export default function Home() {
               }}
             >
               <Search />
-              <kbd>Ctrl K</kbd>
             </button>
             <button
               aria-label="Đổi giao diện"
@@ -530,6 +576,7 @@ export default function Home() {
                     }
                   </button>
                 ))}
+                {availability}
               </nav>
             </>
           )}
@@ -563,13 +610,10 @@ export default function Home() {
                       CNCH
                     </h1>
                     <p>
-                      Hệ thống 63 ký hiệu liên lạc dưới nước chuẩn hóa — Ngắn
-                      gọn, chính xác, đặt an toàn lên hàng đầu.
+                      Tra cứu tín hiệu dưới nước và luyện cách phối hợp an toàn
+                      cùng đồng đội.
                     </p>
-                    <div className="meta">
-                      63 ký hiệu chuẩn hóa • 4 phương thức liên lạc • Hỗ trợ tra
-                      cứu AI & Offline
-                    </div>
+
                     <div className="actions">
                       <label>
                         <Search />
@@ -590,20 +634,6 @@ export default function Home() {
                         <button className="cta" onClick={() => go(2)}>
                           <Sparkles />
                           Hỏi Trợ lý AI
-                        </button>
-                        <button
-                          className="explore"
-                          onClick={() => {
-                            Q("");
-                            requestAnimationFrame(() =>
-                              document
-                                .getElementById("collections")
-                                ?.scrollIntoView({ behavior: "smooth" }),
-                            );
-                          }}
-                        >
-                          Khám phá 4 bộ ký hiệu
-                          <ArrowDown />
                         </button>
                       </div>
                     </div>
@@ -626,7 +656,7 @@ export default function Home() {
                       </button>
                       {list.map((s) => (
                         <button key={s.id} onClick={() => D(s)}>
-                          <code>{s.id}</code>
+                          <code data-group={s.group}>{s.id}</code>
                           {s.name}
                           <ArrowUpRight />
                         </button>
@@ -672,7 +702,7 @@ export default function Home() {
                     <TriangleAlert />
                     <div>
                       <b>Cảnh báo cặp dễ nhầm</b>
-                      <p>T24 · D10 · A07/A08 · X03</p>
+                      {compareButton}
                     </div>
                   </div>
                   <div>
@@ -690,6 +720,36 @@ export default function Home() {
                     <Sparkles />
                     Trợ lý AI Tín Hiệu Lặn
                   </h2>
+                  <form
+                    className="quickAsk"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (!busy && ask.trim()) {
+                        go(2);
+                        chat(ask);
+                      }
+                    }}
+                  >
+                    <label>
+                      <input
+                        aria-label="Câu hỏi nhanh"
+                        placeholder="Nhập tình huống hoặc mã ký hiệu…"
+                        value={ask}
+                        onChange={(e) => A(e.target.value)}
+                        maxLength={1200}
+                      />
+                      <button
+                        aria-label="Gửi câu hỏi"
+                        disabled={busy || !ask.trim()}
+                      >
+                        <Send />
+                      </button>
+                    </label>
+                    <small>
+                      Tra cứu khép kín trong 63 ký hiệu chuẩn hóa — Tự động
+                      trích dẫn mã phiếu.
+                    </small>
+                  </form>
                   <div className="prompts">
                     {prompts.map((x) => (
                       <button
@@ -730,6 +790,7 @@ export default function Home() {
                 )}
               </h1>
               {tab === 0 && <p className="updated">[Cập nhật 14/10/2026]</p>}
+              {(tab === 0 || tab === 3) && compareButton}
               {tab >= 3 ? (
                 <article className="info">
                   {tab === 3 ? (
@@ -787,6 +848,8 @@ export default function Home() {
                         return (
                           <button
                             key={i}
+                            data-group={g}
+                            aria-label={sets[i - 1]?.title || "Tất cả"}
                             className={group === g ? "on" : ""}
                             onClick={() => {
                               G(g);
@@ -834,7 +897,7 @@ export default function Home() {
                       }}
                     >
                       <TriangleAlert />
-                      Chỉ hiện Khẩn cấp
+                      Tình huống khẩn cấp ({emergencyCount})
                     </button>
                     <button
                       className={onlySaved ? "on" : ""}
@@ -849,6 +912,34 @@ export default function Home() {
                       Đã lưu
                     </button>
                   </div>
+                  {tab === 1 && (
+                    <section className="review">
+                      <button
+                        disabled={!starred.length}
+                        aria-pressed={review}
+                        className={review ? "on" : ""}
+                        onClick={() => {
+                          setReview(!review);
+                          I(0);
+                          B(false);
+                        }}
+                      >
+                        <Star />
+                        Ôn thẻ hay quên ({starred.length})
+                      </button>
+                      {starred.length > 0 && (
+                        <button
+                          onClick={() => {
+                            saveStars([]);
+                            I(0);
+                            B(false);
+                          }}
+                        >
+                          Xóa danh sách đã thuộc
+                        </button>
+                      )}
+                    </section>
+                  )}
                   <div className={tab === 0 ? "catalog" : ""}>
                     {tab === 0 && (
                       <CategoryFilter
@@ -882,6 +973,7 @@ export default function Home() {
                         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
                           {list.slice(start, start + limit).map((s, i) => (
                             <motion.article
+                              data-group={s.group}
                               key={s.id}
                               initial={{ y: 6 }}
                               animate={{ y: 0 }}
@@ -900,6 +992,7 @@ export default function Home() {
                                   <small>{s.groupName}</small>
                                   <ArrowUpRight />
                                   <h3>{s.name}</h3>
+                                  <RopeRhythmBadge signal={s} />
                                   {s.status === "proposed" && (
                                     <strong>Đề xuất cần thẩm định</strong>
                                   )}
@@ -933,6 +1026,27 @@ export default function Home() {
                         </div>
                       ) : (
                         <div className="deck">
+                          <section
+                            className="flashTools"
+                            data-group={card.group}
+                          >
+                            <code>
+                              {card.id} · {card.groupName}
+                            </code>
+                            <button
+                              aria-pressed={starred.includes(card.id)}
+                              onClick={() => markCard(false)}
+                            >
+                              <Star
+                                fill={
+                                  starred.includes(card.id)
+                                    ? "currentColor"
+                                    : "none"
+                                }
+                              />
+                              Hay quên
+                            </button>
+                          </section>
                           <section>
                             {[-1, 0, 1].map((i) => (
                               <button
@@ -978,6 +1092,12 @@ export default function Home() {
                               )}
                             </div>
                           </motion.article>
+                          <button
+                            className="repeat"
+                            onClick={() => markCard(true)}
+                          >
+                            Chưa nhớ / Cần ôn lại
+                          </button>
                         </div>
                       )}
                       {tab === 0 && list.length > 0 && (
@@ -1070,6 +1190,7 @@ export default function Home() {
               <button onClick={() => go(4)}>Tài liệu đối chiếu</button>
               <button onClick={() => go(1)}>Luyện tập</button>
             </section>
+            {availability}
             <p>
               Phục vụ học tập, tra cứu nội bộ; không thay thế quy trình liên lạc
               và phương án bảo đảm an toàn thực tế.
@@ -1079,7 +1200,15 @@ export default function Home() {
       </main>{" "}
       <dialog
         ref={dialog}
-        className={zoom ? "zoom" : detail ? "drawer" : ""}
+        className={
+          zoom
+            ? "zoom"
+            : detail
+              ? "drawer"
+              : comparison !== null
+                ? "compareModal"
+                : ""
+        }
         onCancel={(e) => {
           e.preventDefault();
           close();
@@ -1104,6 +1233,11 @@ export default function Home() {
               </button>
               {!zoom && <Info s={detail} />}
             </>
+          ) : comparison !== null ? (
+            <Comparison
+              focus={comparison}
+              open={(id) => D(data.find((s) => s.id === id) || null)}
+            />
           ) : quick !== null ? (
             <div className="palette">
               <label>
@@ -1120,7 +1254,7 @@ export default function Home() {
               </label>
               {find(quick).map((s) => (
                 <button key={s.id} onClick={() => D(s)}>
-                  <code>{s.id}</code>
+                  <code data-group={s.group}>{s.id}</code>
                   {s.name}
                 </button>
               ))}
