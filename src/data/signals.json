@@ -14,7 +14,7 @@
     "warnings": "Tránh chạm mạnh làm xê dịch mặt nạ.",
     "source": "Sáng kiến 2026 · Bản rà soát · T01",
     "imageUrl": "/images/signals/image1.jpeg",
-    "keywords": ["Nhìn / Chú ý"]
+    "keywords": ["Nhìn / Chú ý", "Ký hiệu tay"]
   },
   {
     "id": "T02",
@@ -31,7 +31,7 @@
     "warnings": "Không dùng ngón cái hướng lên để báo “Tôi ổn”.",
     "source": "Sáng kiến 2026 · Bản rà soát · T02",
     "imageUrl": "/images/signals/image2.jpeg",
-    "keywords": ["OK"]
+    "keywords": ["OK", "Ký hiệu tay"]
   },
   {
     "id": "T03",
@@ -48,7 +48,10 @@
     "warnings": "Cần thể hiện rõ vòng tròn giữa ngón cái và ngón trỏ, tránh nhầm với nắm tay kín. Không dùng ngón cái hướng lên để báo “Tôi ổn”.",
     "source": "Sáng kiến 2026 · Bản rà soát · T03",
     "imageUrl": "/images/signals/image3.jpeg",
-    "keywords": ["Ổn không / Tôi ổn — biến thể khi đeo găng tay dày"]
+    "keywords": [
+      "Ổn không / Tôi ổn — biến thể khi đeo găng tay dày",
+      "Ký hiệu tay"
+    ]
   },
   {
     "id": "T04",
@@ -65,7 +68,7 @@
     "warnings": "Không thực hiện lệnh khi chưa giải nghĩa được.",
     "source": "Sáng kiến 2026 · Bản rà soát · T04",
     "imageUrl": "/images/signals/image4.jpeg",
-    "keywords": ["Tôi không hiểu"]
+    "keywords": ["Tôi không hiểu", "Ký hiệu tay"]
   },
   {
     "id": "T05",
@@ -82,7 +85,7 @@
     "warnings": "Nghiêng bàn tay quanh trục cẳng tay, khác với chuyển cả bàn tay qua lại theo phương ngang của tín hiệu “giữ độ sâu”",
     "source": "Sáng kiến 2026 · Bản rà soát · T05",
     "imageUrl": "/images/signals/image5.jpeg",
-    "keywords": ["Có sự cố / Có vấn đề"]
+    "keywords": ["Có sự cố / Có vấn đề", "Ký hiệu tay"]
   },
   {
     "id": "T06",
@@ -99,7 +102,7 @@
     "warnings": "Chọn một dạng dừng này; không đưa đồng thời hai dạng dừng trong ảnh gốc vào bài kiểm tra.",
     "source": "Sáng kiến 2026 · Bản rà soát · T06",
     "imageUrl": "/images/signals/image6.jpeg",
-    "keywords": ["Dừng lại"]
+    "keywords": ["Dừng lại", "Ký hiệu tay"]
   },
   {
     "id": "T07",
@@ -116,7 +119,7 @@
     "warnings": "Khác với tín hiệu đi xuống bằng ngón cái.",
     "source": "Sáng kiến 2026 · Bản rà soát · T07",
     "imageUrl": "/images/signals/image7.jpeg",
-    "keywords": ["Chậm lại / Bình tĩnh"]
+    "keywords": ["Chậm lại / Bình tĩnh", "Ký hiệu tay"]
   },
   {
     "id": "T08",
@@ -133,7 +136,7 @@
     "warnings": "Không có nghĩa là nổi tự do hoặc bỏ qua kiểm soát quá trình nổi.",
     "source": "Sáng kiến 2026 · Bản rà soát · T08",
     "imageUrl": "/images/signals/image8.jpeg",
-    "keywords": ["Đi lên / Tôi đi lên"]
+    "keywords": ["Đi lên / Tôi đi lên", "Ký hiệu tay"]
   },
   {
     "id": "T09",
@@ -150,7 +153,7 @@
     "warnings": "Nếu có khó chịu hoặc vấn đề trang bị, báo sự cố thay vì xác nhận máy móc.",
     "source": "Sáng kiến 2026 · Bản rà soát · T09",
     "imageUrl": "/images/signals/image9.jpeg",
-    "keywords": ["Đi xuống / Tôi đi xuống"]
+    "keywords": ["Đi xuống / Tôi đi xuống", "Ký hiệu tay"]
   },
   {
     "id": "T10",
@@ -167,7 +170,7 @@
     "warnings": "Không nghiêng cổ tay như ký hiệu có sự cố.",
     "source": "Sáng kiến 2026 · Bản rà soát · T10",
     "imageUrl": "/images/signals/image10.jpeg",
-    "keywords": ["Giữ độ sâu"]
+    "keywords": ["Giữ độ sâu", "Ký hiệu tay"]
   },
   {
     "id": "T11",
@@ -184,7 +187,7 @@
     "warnings": "Nếu chỉ lên hoặc xuống, dùng đúng ký hiệu T08 hoặc T09.",
     "source": "Sáng kiến 2026 · Bản rà soát · T11",
     "imageUrl": "/images/signals/image11.jpeg",
-    "keywords": ["Di chuyển theo hướng chỉ"]
+    "keywords": ["Di chuyển theo hướng chỉ", "Ký hiệu tay"]
   },
   {
     "id": "T12",
@@ -201,7 +204,7 @@
     "warnings": "Vòng tròn do ngón trỏ khác vòng tròn OK tạo bằng ngón cái và ngón trỏ.",
     "source": "Sáng kiến 2026 · Bản rà soát · T12",
     "imageUrl": "/images/signals/image12.jpeg",
-    "keywords": ["Quay lại"]
+    "keywords": ["Quay lại", "Ký hiệu tay"]
   },
   {
     "id": "T13",
@@ -218,7 +221,7 @@
     "warnings": "Không phải lệnh kéo người phát hoặc kéo dây.",
     "source": "Sáng kiến 2026 · Bản rà soát · T13",
     "imageUrl": "/images/signals/image13.jpeg",
-    "keywords": ["Đến gần/Lại gần tôi"]
+    "keywords": ["Đến gần/Lại gần tôi", "Ký hiệu tay"]
   },
   {
     "id": "T14",
@@ -235,7 +238,7 @@
     "warnings": "Không diễn giải là số lượng nạn nhân hoặc số người cần hỗ trợ.",
     "source": "Sáng kiến 2026 · Bản rà soát · T14",
     "imageUrl": "/images/signals/image14.jpeg",
-    "keywords": ["Ghép đôi / Đi theo cặp"]
+    "keywords": ["Ghép đôi / Đi theo cặp", "Ký hiệu tay"]
   },
   {
     "id": "T15",
@@ -252,7 +255,7 @@
     "warnings": "Không diễn giải là tách nhóm hoặc di chuyển độc lập.",
     "source": "Sáng kiến 2026 · Bản rà soát · T15",
     "imageUrl": "/images/signals/image15.jpeg",
-    "keywords": ["Giãn cách một chút"]
+    "keywords": ["Giãn cách một chút", "Ký hiệu tay"]
   },
   {
     "id": "T16",
@@ -269,7 +272,7 @@
     "warnings": "Đây là ký hiệu thị giác; chưa phải tín hiệu bóp tay X02.",
     "source": "Sáng kiến 2026 · Bản rà soát · T16",
     "imageUrl": "/images/signals/image16.jpeg",
-    "keywords": ["Nắm tay nhau"]
+    "keywords": ["Nắm tay nhau", "Ký hiệu tay"]
   },
   {
     "id": "T17",
@@ -286,7 +289,7 @@
     "warnings": "Không tự diễn giải là hết thời gian hoặc phải kết thúc lượt lặn; cần kết hợp tín hiệu tiếp theo.",
     "source": "Sáng kiến 2026 · Bản rà soát · T17",
     "imageUrl": "/images/signals/image17.jpeg",
-    "keywords": ["Thời gian / Kiểm tra thời gian"]
+    "keywords": ["Thời gian / Kiểm tra thời gian", "Ký hiệu tay"]
   },
   {
     "id": "T18",
@@ -303,7 +306,7 @@
     "warnings": "Trong một số hệ ký hiệu, hình chữ T có thể được hiểu là báo mức áp suất khí. Vì vậy, phải thống nhất một nghĩa trước khi lặn; không dùng đồng thời ký hiệu này cho cả “tạm dừng” và “100 bar” trong cùng bộ quy ước.",
     "source": "Sáng kiến 2026 · Bản rà soát · T18",
     "imageUrl": "/images/signals/image18.jpeg",
-    "keywords": ["Tạm dừng / Chờ — ký hiệu chữ T"]
+    "keywords": ["Tạm dừng / Chờ — ký hiệu chữ T", "Ký hiệu tay"]
   },
   {
     "id": "T19",
@@ -320,7 +323,7 @@
     "warnings": "Ba ngón biểu thị thời gian 3 phút, không phải độ sâu 3 m. Tín hiệu này không tự xác định độ sâu dừng hoặc thay thế yêu cầu dừng giảm áp.",
     "source": "Sáng kiến 2026 · Bản rà soát · T19",
     "imageUrl": "/images/signals/image19.jpeg",
-    "keywords": ["Dừng 3 phút"]
+    "keywords": ["Dừng 3 phút", "Ký hiệu tay"]
   },
   {
     "id": "T20",
@@ -337,7 +340,7 @@
     "warnings": "Dấu X với hai bàn tay nắm lại được RSTC dùng để báo “nguy hiểm”. Vì vậy, cách dùng cho “kết thúc nhiệm vụ” phải được thống nhất trước khi lặn, không dùng dấu X đơn độc để tránh nhầm lẫn.",
     "source": "Sáng kiến 2026 · Bản rà soát · T20",
     "imageUrl": "/images/signals/image20.jpeg",
-    "keywords": ["Hoàn thành/Kết thúc nhiệm vụ"]
+    "keywords": ["Hoàn thành/Kết thúc nhiệm vụ", "Ký hiệu tay"]
   },
   {
     "id": "T21",
@@ -354,7 +357,7 @@
     "warnings": "Chỉ tên đối tượng; không tự mang nghĩa nổi lên hoặc kết thúc nhiệm vụ.",
     "source": "Sáng kiến 2026 · Bản rà soát · T21",
     "imageUrl": "/images/signals/image21.jpeg",
-    "keywords": ["Tàu / Thuyền"]
+    "keywords": ["Tàu / Thuyền", "Ký hiệu tay"]
   },
   {
     "id": "T22",
@@ -371,7 +374,7 @@
     "warnings": "Hình kế thừa tài liệu [1]; không tự coi mọi nhóm thợ lặn đều hiểu cùng quy ước số.",
     "source": "Sáng kiến 2026 · Bản rà soát · T22",
     "imageUrl": "/images/signals/image22.jpeg",
-    "keywords": ["Hỏi lượng khí còn lại"]
+    "keywords": ["Hỏi lượng khí còn lại", "Ký hiệu tay"]
   },
   {
     "id": "T23",
@@ -388,7 +391,7 @@
     "warnings": "Không nhầm với động tác đưa nắm tay vào ngực để báo “sắp hết khí”, hoặc duỗi cánh tay về phía nguy hiểm",
     "source": "Sáng kiến 2026 · Bản rà soát · T23",
     "imageUrl": "/images/signals/image23.jpeg",
-    "keywords": ["Áp suất khí còn 50 bar"]
+    "keywords": ["Áp suất khí còn 50 bar", "Ký hiệu tay"]
   },
   {
     "id": "T24",
@@ -405,7 +408,7 @@
     "warnings": "Hai lần phát là thành phần của giá trị số theo quy ước này, không phải chỉ lặp lại thông báo 50 bar. Dấu “×2” trên ảnh biểu thị số lần thực hiện. Không mặc định là nửa bình.",
     "source": "Sáng kiến 2026 · Bản rà soát · T24",
     "imageUrl": "/images/signals/image24.jpeg",
-    "keywords": ["Áp suất khí còn 100 bar — lặp tín hiệu 50 bar"]
+    "keywords": ["Áp suất khí còn 100 bar — lặp tín hiệu 50 bar", "Ký hiệu tay"]
   },
   {
     "id": "T25",
@@ -422,7 +425,7 @@
     "warnings": "Hai ngón duỗi biểu thị 20 bar trong chuỗi báo áp suất, không phải hai người hoặc hai phút.",
     "source": "Sáng kiến 2026 · Bản rà soát · T25",
     "imageUrl": "/images/signals/image25.jpeg",
-    "keywords": ["Áp suất khí còn 70 bar"]
+    "keywords": ["Áp suất khí còn 70 bar", "Ký hiệu tay"]
   },
   {
     "id": "T26",
@@ -439,7 +442,7 @@
     "warnings": "Phải thể hiện rõ hai lần phát tín hiệu 50 bar; nếu chỉ thực hiện một lần rồi thêm ba ngón, giá trị theo quy ước này là 80 bar.",
     "source": "Sáng kiến 2026 · Bản rà soát · T26",
     "imageUrl": "/images/signals/image26.jpeg",
-    "keywords": ["Áp suất khí còn 130 bar"]
+    "keywords": ["Áp suất khí còn 130 bar", "Ký hiệu tay"]
   },
   {
     "id": "T27",
@@ -456,7 +459,7 @@
     "warnings": "Không đồng nhất với tín hiệu “đau tai” hoặc “không cân bằng được áp suất”.",
     "source": "Sáng kiến 2026 · Bản rà soát · T27",
     "imageUrl": "/images/signals/image27.jpeg",
-    "keywords": ["Cân bằng áp suất tai"]
+    "keywords": ["Cân bằng áp suất tai", "Ký hiệu tay"]
   },
   {
     "id": "T28",
@@ -473,7 +476,7 @@
     "warnings": "Đây là thông báo vấn đề, không phải hướng dẫn cố tiếp tục lặn xuống.",
     "source": "Sáng kiến 2026 · Bản rà soát · T28",
     "imageUrl": "/images/signals/image28.jpeg",
-    "keywords": ["Gặp vấn đề ở tai"]
+    "keywords": ["Gặp vấn đề ở tai", "Ký hiệu tay"]
   },
   {
     "id": "T29",
@@ -490,7 +493,7 @@
     "warnings": "Không biến dấu hiệu này thành thang chẩn đoán mức hạ thân nhiệt.",
     "source": "Sáng kiến 2026 · Bản rà soát · T29",
     "imageUrl": "/images/signals/image29.jpeg",
-    "keywords": ["Tôi bị lạnh"]
+    "keywords": ["Tôi bị lạnh", "Ký hiệu tay"]
   },
   {
     "id": "T30",
@@ -507,7 +510,7 @@
     "warnings": "Cần phân biệt với chỉ hướng di chuyển bằng ngón cái.",
     "source": "Sáng kiến 2026 · Bản rà soát · T30",
     "imageUrl": "/images/signals/image30.jpeg",
-    "keywords": ["Nguy hiểm theo hướng chỉ"]
+    "keywords": ["Nguy hiểm theo hướng chỉ", "Ký hiệu tay"]
   },
   {
     "id": "T31",
@@ -524,7 +527,7 @@
     "warnings": "Không nhầm với ít khí; không tháo bộ phận thở chỉ để làm động tác.",
     "source": "Sáng kiến 2026 · Bản rà soát · T31",
     "imageUrl": "/images/signals/image31.jpeg",
-    "keywords": ["cạn bình"]
+    "keywords": ["cạn bình", "Ký hiệu tay"]
   },
   {
     "id": "T32",
@@ -541,7 +544,7 @@
     "warnings": "Hình chỉ biểu đạt thông điệp; không mô tả trình tự chuyển nguồn khí.",
     "source": "Sáng kiến 2026 · Bản rà soát · T32",
     "imageUrl": "/images/signals/image32.jpeg",
-    "keywords": ["Yêu cầu chia sẻ khí"]
+    "keywords": ["Yêu cầu chia sẻ khí", "Ký hiệu tay"]
   },
   {
     "id": "T33",
@@ -558,7 +561,7 @@
     "warnings": "Chỉ dùng trong ngữ cảnh mặt nước; không phải ký hiệu gọi cứu.",
     "source": "Sáng kiến 2026 · Bản rà soát · T33",
     "imageUrl": "/images/signals/image33.jpeg",
-    "keywords": ["Tôi ổn trên mặt nước bằng một tay"]
+    "keywords": ["Tôi ổn trên mặt nước bằng một tay", "Ký hiệu tay"]
   },
   {
     "id": "T34",
@@ -575,7 +578,7 @@
     "warnings": "Không dùng nếu phải buông phương tiện đang cần giữ để bảo đảm an toàn.",
     "source": "Sáng kiến 2026 · Bản rà soát · T34",
     "imageUrl": "/images/signals/image34.jpeg",
-    "keywords": ["Tôi ổn trên mặt nước bằng hai tay"]
+    "keywords": ["Tôi ổn trên mặt nước bằng hai tay", "Ký hiệu tay"]
   },
   {
     "id": "T35",
@@ -592,7 +595,7 @@
     "warnings": "Không nhầm với vòng tay trên đầu báo ổn; tín hiệu này không áp dụng như động tác dưới nước.",
     "source": "Sáng kiến 2026 · Bản rà soát · T35",
     "imageUrl": "/images/signals/image35.jpeg",
-    "keywords": ["Cần hỗ trợ trên mặt nước"]
+    "keywords": ["Cần hỗ trợ trên mặt nước", "Ký hiệu tay"]
   },
   {
     "id": "D01",
@@ -613,7 +616,13 @@
     "warnings": "D01 là tín hiệu đa nghĩa phụ thuộc giai đoạn lặn; bài tập phải nêu tình huống.",
     "source": "Sáng kiến 2026 · Bản rà soát · D01 · 922н",
     "imageUrl": "/images/signals/image36.png",
-    "keywords": ["Một lần giật"]
+    "keywords": [
+      "Một lần giật",
+      "Ký hiệu dây",
+      "giật dây",
+      "lắc dây",
+      "kéo dây"
+    ]
   },
   {
     "id": "D02",
@@ -634,7 +643,13 @@
     "warnings": "Không dùng hai lần giật với nghĩa cấp thêm dây trong hệ mã này.",
     "source": "Sáng kiến 2026 · Bản rà soát · D02 · 922н",
     "imageUrl": "/images/signals/image37.png",
-    "keywords": ["Hai lần giật"]
+    "keywords": [
+      "Hai lần giật",
+      "Ký hiệu dây",
+      "giật dây",
+      "lắc dây",
+      "kéo dây"
+    ]
   },
   {
     "id": "D03",
@@ -655,7 +670,7 @@
     "warnings": "Không có nghĩa là phát hiện nạn nhân; quản lý quá trình đi lên theo phương án lặn.",
     "source": "Sáng kiến 2026 · Bản rà soát · D03 · 922н",
     "imageUrl": "/images/signals/image38.png",
-    "keywords": ["Ba lần giật"]
+    "keywords": ["Ba lần giật", "Ký hiệu dây", "giật dây", "lắc dây", "kéo dây"]
   },
   {
     "id": "D04",
@@ -676,7 +691,13 @@
     "warnings": "Chỉ áp dụng phần chỉ báo nếu trang bị có chức năng tương ứng.",
     "source": "Sáng kiến 2026 · Bản rà soát · D04 · 922н",
     "imageUrl": "/images/signals/image39.png",
-    "keywords": ["Bốn lần giật"]
+    "keywords": [
+      "Bốn lần giật",
+      "Ký hiệu dây",
+      "giật dây",
+      "lắc dây",
+      "kéo dây"
+    ]
   },
   {
     "id": "D05",
@@ -694,10 +715,16 @@
       "diverToSurface": "Báo động; người lặn gặp nguy cấp, yêu cầu hỗ trợ đưa lên."
     },
     "response": "Xem đúng chiều liên lạc. Phiếu không quy định phản hồi riêng.",
-    "warnings": "Nhận biết là báo động và xử lý ngay; không chờ đếm đủ một số lần cố định lớn hơn năm.",
+    "warnings": "Báo động khẩn cấp. Xử lý ngay, không chờ đếm đủ nhịp.",
     "source": "Sáng kiến 2026 · Bản rà soát · D05 · 922н",
     "imageUrl": "/images/signals/image40.png",
-    "keywords": ["Giật nhanh liên tiếp trên bốn lần"]
+    "keywords": [
+      "Giật nhanh liên tiếp trên bốn lần",
+      "Ký hiệu dây",
+      "giật dây",
+      "lắc dây",
+      "kéo dây"
+    ]
   },
   {
     "id": "D06",
@@ -718,7 +745,7 @@
     "warnings": "Phải phân biệt cảm giác lắc và giật khi mang trang bị thực tế.",
     "source": "Sáng kiến 2026 · Bản rà soát · D06 · 922н",
     "imageUrl": "/images/signals/image41.png",
-    "keywords": ["Một lần lắc"]
+    "keywords": ["Một lần lắc", "Ký hiệu dây", "giật dây", "lắc dây", "kéo dây"]
   },
   {
     "id": "D07",
@@ -739,7 +766,7 @@
     "warnings": "Không tự bổ sung nghĩa tiếp tục nổi khi chưa được phương án xác định.",
     "source": "Sáng kiến 2026 · Bản rà soát · D07 · 922н",
     "imageUrl": "/images/signals/image42.png",
-    "keywords": ["Hai lần lắc"]
+    "keywords": ["Hai lần lắc", "Ký hiệu dây", "giật dây", "lắc dây", "kéo dây"]
   },
   {
     "id": "D08",
@@ -760,7 +787,7 @@
     "warnings": "Không kéo mạnh để giải thoát bằng dây; xử lý theo phương án người lặn bị mắc.",
     "source": "Sáng kiến 2026 · Bản rà soát · D08 · 922н",
     "imageUrl": "/images/signals/image43.png",
-    "keywords": ["Ba lần lắc"]
+    "keywords": ["Ba lần lắc", "Ký hiệu dây", "giật dây", "lắc dây", "kéo dây"]
   },
   {
     "id": "D09",
@@ -781,7 +808,13 @@
     "warnings": "Phải xác định hệ quy chiếu phải/trái trước khi lặn; xác nhận theo quy trình tổ.",
     "source": "Sáng kiến 2026 · Bản rà soát · D09 · 922н",
     "imageUrl": "/images/signals/image44.png",
-    "keywords": ["Một giật rồi một lắc"]
+    "keywords": [
+      "Một giật rồi một lắc",
+      "Ký hiệu dây",
+      "giật dây",
+      "lắc dây",
+      "kéo dây"
+    ]
   },
   {
     "id": "D10",
@@ -799,10 +832,16 @@
       "diverToSurface": "Không gán thông điệp độc lập từ dưới lên."
     },
     "response": "Xem đúng chiều liên lạc. Phiếu không quy định phản hồi riêng.",
-    "warnings": "Sửa dòng “giật + lắc 2 lần” trong bản gửi; trình tự chính xác là hai giật rồi một lắc.",
+    "warnings": "Đúng thứ tự hai giật rồi một lắc. Không đảo số lần giật và lắc.",
     "source": "Sáng kiến 2026 · Bản rà soát · D10 · 922н",
     "imageUrl": "/images/signals/image45.png",
-    "keywords": ["Hai giật rồi một lắc"]
+    "keywords": [
+      "Hai giật rồi một lắc",
+      "Ký hiệu dây",
+      "giật dây",
+      "lắc dây",
+      "kéo dây"
+    ]
   },
   {
     "id": "D11",
@@ -823,7 +862,13 @@
     "warnings": "“Dụng cụ” tương ứng инструмент; không diễn giải chung thành phương tiện.",
     "source": "Sáng kiến 2026 · Bản rà soát · D11 · 922н",
     "imageUrl": "/images/signals/image46.png",
-    "keywords": ["Một giật rồi kéo"]
+    "keywords": [
+      "Một giật rồi kéo",
+      "Ký hiệu dây",
+      "giật dây",
+      "lắc dây",
+      "kéo dây"
+    ]
   },
   {
     "id": "D12",
@@ -844,7 +889,13 @@
     "warnings": "Phân biệt kéo với lắc bằng thực hành; không suy ra thời lượng chuẩn từ độ dài nét hình.",
     "source": "Sáng kiến 2026 · Bản rà soát · D12 · 922н",
     "imageUrl": "/images/signals/image47.png",
-    "keywords": ["Hai giật rồi kéo"]
+    "keywords": [
+      "Hai giật rồi kéo",
+      "Ký hiệu dây",
+      "giật dây",
+      "lắc dây",
+      "kéo dây"
+    ]
   },
   {
     "id": "D13",
@@ -862,10 +913,16 @@
       "diverToSurface": "Tín hiệu dự phòng, chưa gán nội dung trong bản thảo."
     },
     "response": "Xem đúng chiều liên lạc. Phiếu không quy định phản hồi riêng.",
-    "warnings": "Không tự dùng để báo nạn nhân, báo nguy hoặc thay một lệnh hiện có.",
+    "warnings": "Mục dự phòng chưa gán nghĩa. Không tự gán cho nạn nhân, mắc kẹt hoặc lệnh khác.",
     "source": "Sáng kiến 2026 · Bản rà soát · D13 · 922н",
     "imageUrl": "/images/signals/image48.png",
-    "keywords": ["Giật rồi lắc rồi giật"]
+    "keywords": [
+      "Giật rồi lắc rồi giật",
+      "Ký hiệu dây",
+      "giật dây",
+      "lắc dây",
+      "kéo dây"
+    ]
   },
   {
     "id": "A01",
@@ -879,10 +936,10 @@
     "howTo": "Lia nhẹ vệt sáng vào vùng nền trong tầm quan sát của đồng đội, rồi phát ký hiệu tay đã chiếu sáng.",
     "meaning": "Yêu cầu quan sát người phát.",
     "response": "Quay sự chú ý về phía người phát.",
-    "warnings": "Đề xuất thao tác gọi chú ý; không coi số lần lia là mã quốc tế.",
+    "warnings": "Đề xuất thao tác gọi chú ý; không coi số lần lia là mã quốc tế. Chiếu vào nền hoặc bàn tay, tránh chiếu vào mắt.",
     "source": "Sáng kiến 2026 · Bản rà soát · A01",
     "imageUrl": "/images/signals/image49.png",
-    "keywords": ["Thu hút chú ý"]
+    "keywords": ["Thu hút chú ý", "Ánh sáng", "nước tối", "đèn lặn"]
   },
   {
     "id": "A02",
@@ -896,10 +953,10 @@
     "howTo": "Vẽ một vòng tròn lớn, rõ bằng vệt sáng trên nền nhìn thấy được.",
     "meaning": "Hỏi hoặc báo tình trạng ổn.",
     "response": "Phản hồi bằng vòng sáng hoặc ký hiệu OK nhìn rõ.",
-    "warnings": "Kế thừa hướng dẫn PADI [3]; không chiếu vòng sáng vào mắt.",
+    "warnings": "Kế thừa hướng dẫn PADI [3]; không chiếu vòng sáng vào mắt. Chiếu vào nền hoặc bàn tay, tránh chiếu vào mắt.",
     "source": "Sáng kiến 2026 · Bản rà soát · A02",
     "imageUrl": "/images/signals/image50.png",
-    "keywords": ["Tôi ổn / Ổn không"]
+    "keywords": ["Tôi ổn / Ổn không", "Ánh sáng", "nước tối", "đèn lặn"]
   },
   {
     "id": "A03",
@@ -913,10 +970,10 @@
     "howTo": "Lia vệt sáng nhanh, lặp qua lại theo phương ngang trong vùng người nhận quan sát được.",
     "meaning": "Báo có vấn đề, cần người nhận chú ý và hỗ trợ.",
     "response": "Chú ý ngay, tiếp cận phù hợp và xác định vấn đề.",
-    "warnings": "Kế thừa PADI [3]; không tách thành hai mã nguy hiểm và khẩn cấp chỉ bằng cảm nhận nhanh/chậm.",
+    "warnings": "Kế thừa PADI [3]; không tách thành hai mã nguy hiểm và khẩn cấp chỉ bằng cảm nhận nhanh/chậm. Chiếu vào nền hoặc bàn tay, tránh chiếu vào mắt.",
     "source": "Sáng kiến 2026 · Bản rà soát · A03",
     "imageUrl": "/images/signals/image51.png",
-    "keywords": ["Có vấn đề cần hỗ trợ"]
+    "keywords": ["Có vấn đề cần hỗ trợ", "Ánh sáng", "nước tối", "đèn lặn"]
   },
   {
     "id": "A04",
@@ -930,10 +987,15 @@
     "howTo": "Chiếu đèn vào bàn tay đang làm ký hiệu T08; ngón cái hướng lên.",
     "meaning": "Thông điệp đi lên như T08.",
     "response": "Xác nhận T08 và phối hợp đi lên theo phương án.",
-    "warnings": "Thay thao tác hất đèn lên đơn độc trong bản gửi bằng ký hiệu tay nhìn rõ.",
+    "warnings": "Thay thao tác hất đèn lên đơn độc trong bản gửi bằng ký hiệu tay nhìn rõ. Chiếu vào nền hoặc bàn tay, tránh chiếu vào mắt.",
     "source": "Sáng kiến 2026 · Bản rà soát · A04",
     "imageUrl": "/images/signals/A04.png",
-    "keywords": ["Đi lên bằng tay được chiếu sáng"]
+    "keywords": [
+      "Đi lên bằng tay được chiếu sáng",
+      "Ánh sáng",
+      "nước tối",
+      "đèn lặn"
+    ]
   },
   {
     "id": "A05",
@@ -947,10 +1009,15 @@
     "howTo": "Chiếu đèn vào bàn tay đang làm ký hiệu T09; ngón cái hướng xuống.",
     "meaning": "Thông điệp đi xuống như T09.",
     "response": "Xác nhận khả năng tiếp tục trước khi đi xuống.",
-    "warnings": "Không lấy hướng chiếu sáng xuống đáy làm lệnh đi xuống.",
+    "warnings": "Không lấy hướng chiếu sáng xuống đáy làm lệnh đi xuống. Chiếu vào nền hoặc bàn tay, tránh chiếu vào mắt.",
     "source": "Sáng kiến 2026 · Bản rà soát · A05",
     "imageUrl": "/images/signals/A05.png",
-    "keywords": ["Đi xuống bằng tay được chiếu sáng"]
+    "keywords": [
+      "Đi xuống bằng tay được chiếu sáng",
+      "Ánh sáng",
+      "nước tối",
+      "đèn lặn"
+    ]
   },
   {
     "id": "A06",
@@ -964,10 +1031,10 @@
     "howTo": "Chiếu sáng bàn tay T11 đang chỉ đúng hướng; để đồng đội nhìn rõ hình dạng và hướng ngón trỏ.",
     "meaning": "Chỉ hướng di chuyển trong không gian.",
     "response": "Xác nhận đúng hướng trước khi đổi hướng.",
-    "warnings": "Bỏ quy ước chỉ hất đèn trái/phải, vì có thể nhầm với quan sát nền.",
+    "warnings": "Bỏ quy ước chỉ hất đèn trái/phải, vì có thể nhầm với quan sát nền. Chiếu vào nền hoặc bàn tay, tránh chiếu vào mắt.",
     "source": "Sáng kiến 2026 · Bản rà soát · A06",
     "imageUrl": "/images/signals/A06.png",
-    "keywords": ["Chỉ hướng di chuyển"]
+    "keywords": ["Chỉ hướng di chuyển", "Ánh sáng", "nước tối", "đèn lặn"]
   },
   {
     "id": "A07",
@@ -981,10 +1048,10 @@
     "howTo": "Sau khi thu hút chú ý, chiếu sáng ký hiệu chỉ hướng T11 trong ngữ cảnh đã thống nhất là tiếp tục.",
     "meaning": "Tiếp tục theo hướng được chỉ.",
     "response": "Xác nhận và di chuyển có kiểm soát.",
-    "warnings": "Không duy trì mã nháy hai lần trong bản gửi khi chưa có căn cứ và kiểm chứng.",
+    "warnings": "Không duy trì mã nháy hai lần trong bản gửi khi chưa có căn cứ và kiểm chứng. Chiếu vào nền hoặc bàn tay, tránh chiếu vào mắt.",
     "source": "Sáng kiến 2026 · Bản rà soát · A07",
     "imageUrl": "/images/signals/A07.png",
-    "keywords": ["Tiếp tục di chuyển"]
+    "keywords": ["Tiếp tục di chuyển", "Ánh sáng", "nước tối", "đèn lặn"]
   },
   {
     "id": "A08",
@@ -998,10 +1065,10 @@
     "howTo": "Chiếu sáng bàn tay đang làm T12, ngón trỏ xoay thành vòng nhỏ.",
     "meaning": "Quay lại theo kế hoạch.",
     "response": "Xác nhận và giữ liên hệ đồng đội khi đổi hướng.",
-    "warnings": "Không dùng nháy ba lần như quy ước mặc định; vòng ngón trỏ không phải vòng sáng A02.",
+    "warnings": "Không dùng nháy ba lần như quy ước mặc định; vòng ngón trỏ không phải vòng sáng A02. Chiếu vào nền hoặc bàn tay, tránh chiếu vào mắt.",
     "source": "Sáng kiến 2026 · Bản rà soát · A08",
     "imageUrl": "/images/signals/A08.png",
-    "keywords": ["Quay lại"]
+    "keywords": ["Quay lại", "Ánh sáng", "nước tối", "đèn lặn"]
   },
   {
     "id": "A09",
@@ -1015,10 +1082,15 @@
     "howTo": "Giữ vệt sáng tại bộ phận cần chú ý, kết hợp chỉ tay hoặc T05 khi có sự cố.",
     "meaning": "Làm rõ đối tượng đang được trao đổi.",
     "response": "Quan sát đúng bộ phận và báo kết quả bằng ký hiệu phù hợp.",
-    "warnings": "Đây là chỉ dẫn bằng chiếu sáng, không phải mã nhịp độc lập.",
+    "warnings": "Đây là chỉ dẫn bằng chiếu sáng, không phải mã nhịp độc lập. Chiếu vào nền hoặc bàn tay, tránh chiếu vào mắt.",
     "source": "Sáng kiến 2026 · Bản rà soát · A09",
     "imageUrl": "/images/signals/image54.png",
-    "keywords": ["Chỉ vị trí trang bị cần kiểm tra"]
+    "keywords": [
+      "Chỉ vị trí trang bị cần kiểm tra",
+      "Ánh sáng",
+      "nước tối",
+      "đèn lặn"
+    ]
   },
   {
     "id": "A10",
@@ -1032,10 +1104,15 @@
     "howTo": "Giữ nguồn sáng ổn định tại vị trí đã thống nhất để đồng đội nhận biết vị trí người lặn.",
     "meaning": "Hỗ trợ nhận biết vị trí.",
     "response": "Duy trì quan sát và liên hệ theo đội hình.",
-    "warnings": "Đèn sáng không chứng minh người lặn còn tỉnh hoặc đã nhận lệnh; không thay tín hiệu OK.",
+    "warnings": "Đèn sáng không chứng minh người lặn còn tỉnh hoặc đã nhận lệnh; không thay tín hiệu OK. Chiếu vào nền hoặc bàn tay, tránh chiếu vào mắt.",
     "source": "Sáng kiến 2026 · Bản rà soát · A10",
     "imageUrl": "/images/signals/image55.png",
-    "keywords": ["Duy trì dấu nhận biết vị trí"]
+    "keywords": [
+      "Duy trì dấu nhận biết vị trí",
+      "Ánh sáng",
+      "nước tối",
+      "đèn lặn"
+    ]
   },
   {
     "id": "X01",
@@ -1049,10 +1126,10 @@
     "howTo": "Đặt bàn tay lên vùng vai ngoài có thể tiếp cận; vỗ nhẹ để người kia nhận biết, sau đó chuyển sang tiếp xúc bàn tay hoặc cẳng tay.",
     "meaning": "Gọi chú ý và thiết lập liên lạc gần.",
     "response": "Dừng thao tác đang phân tán chú ý, xác định đồng đội và tiếp nhận tín hiệu tiếp theo.",
-    "warnings": "ĐỀ XUẤT CẦN THỬ NGHIỆM. Không gán số nhịp vỗ vai cho đi lên, đi xuống hoặc báo nạn nhân. Tránh van, ống, mặt nạ và vị trí đau.",
+    "warnings": "ĐỀ XUẤT CẦN THỬ NGHIỆM. Không gán số nhịp vỗ vai cho đi lên, đi xuống hoặc báo nạn nhân. Tránh van, ống, mặt nạ và vị trí đau. Tiếp xúc giữa hai người không thay thế liên lạc với mặt nước.",
     "source": "Sáng kiến 2026 · Bản rà soát · X01",
     "imageUrl": "/images/signals/image56.png",
-    "keywords": ["Vỗ nhẹ vai để gọi chú ý"]
+    "keywords": ["Vỗ nhẹ vai để gọi chú ý", "Tiếp xúc trực tiếp", "tiếp xúc"]
   },
   {
     "id": "X02",
@@ -1066,10 +1143,10 @@
     "howTo": "Khi đã thiết lập tiếp xúc, bóp rõ vào bàn tay hoặc cẳng tay ở vị trí đã thống nhất; không xoắn hoặc giật.",
     "meaning": "Yêu cầu dừng.",
     "response": "Dừng chuyển động, duy trì tiếp xúc và chờ thông tin tiếp theo.",
-    "warnings": "Ý nghĩa bóp = dừng tham khảo ERDI [5]. Vị trí tiếp xúc cụ thể là quy cách triển khai cần kiểm tra với găng và trang bị.",
+    "warnings": "Ý nghĩa bóp = dừng tham khảo ERDI [5]. Vị trí tiếp xúc cụ thể là quy cách triển khai cần kiểm tra với găng và trang bị. Tiếp xúc giữa hai người không thay thế liên lạc với mặt nước.",
     "source": "Sáng kiến 2026 · Bản rà soát · X02",
     "imageUrl": "/images/signals/image57.png",
-    "keywords": ["Bóp để dừng"]
+    "keywords": ["Bóp để dừng", "Tiếp xúc trực tiếp", "tiếp xúc"]
   },
   {
     "id": "X03",
@@ -1083,10 +1160,14 @@
     "howTo": "Đang giữ tiếp xúc, thực hiện các lần bóp nhanh, phân biệt rõ với một lần bóp dừng.",
     "meaning": "Báo vấn đề hết khí, cần hỗ trợ ngay.",
     "response": "Chuyển sang hỗ trợ khí theo kỹ năng đã huấn luyện, không chờ phản hồi hình thức.",
-    "warnings": "Ý nghĩa tham khảo ERDI [5]; không dùng cùng kiểu bóp nhanh để báo OK hay báo phát hiện nạn nhân.",
+    "warnings": "Ý nghĩa tham khảo ERDI [5]; không dùng cùng kiểu bóp nhanh để báo OK hay báo phát hiện nạn nhân. Tiếp xúc giữa hai người không thay thế liên lạc với mặt nước.",
     "source": "Sáng kiến 2026 · Bản rà soát · X03",
     "imageUrl": "/images/signals/image58.png",
-    "keywords": ["Bóp nhanh liên tiếp báo vấn đề hết khí"]
+    "keywords": [
+      "Bóp nhanh liên tiếp báo vấn đề hết khí",
+      "Tiếp xúc trực tiếp",
+      "tiếp xúc"
+    ]
   },
   {
     "id": "X04",
@@ -1100,10 +1181,10 @@
     "howTo": "Giữ tiếp xúc cẳng tay; truyền lực đẩy nhẹ theo chiều tiến đã thống nhất của đội hình.",
     "meaning": "Yêu cầu đi tiếp theo hướng tiến.",
     "response": "Nhận đúng hướng rồi di chuyển có kiểm soát, giữ liên hệ.",
-    "warnings": "Tham khảo ERDI [5], SSI [6]. Lực chỉ để truyền tin, không dùng để cưỡng bức đẩy người qua chướng ngại.",
+    "warnings": "Tham khảo ERDI [5], SSI [6]. Lực chỉ để truyền tin, không dùng để cưỡng bức đẩy người qua chướng ngại. Tiếp xúc giữa hai người không thay thế liên lạc với mặt nước.",
     "source": "Sáng kiến 2026 · Bản rà soát · X04",
     "imageUrl": "/images/signals/image59.png",
-    "keywords": ["Đẩy nhẹ theo hướng tiến"]
+    "keywords": ["Đẩy nhẹ theo hướng tiến", "Tiếp xúc trực tiếp", "tiếp xúc"]
   },
   {
     "id": "X05",
@@ -1117,9 +1198,9 @@
     "howTo": "Giữ tiếp xúc cẳng tay; truyền lực kéo nhẹ về chiều lùi của đội hình.",
     "meaning": "Yêu cầu lùi lại.",
     "response": "Dừng tiến, kiểm tra khả năng lùi và di chuyển có kiểm soát.",
-    "warnings": "Tham khảo ERDI [5], SSI [6]. Không kéo vào ống thở, van, mặt nạ hoặc dùng động tác này để kéo giải thoát người bị mắc.",
+    "warnings": "Tham khảo ERDI [5], SSI [6]. Không kéo vào ống thở, van, mặt nạ hoặc dùng động tác này để kéo giải thoát người bị mắc. Tiếp xúc giữa hai người không thay thế liên lạc với mặt nước.",
     "source": "Sáng kiến 2026 · Bản rà soát · X05",
     "imageUrl": "/images/signals/image60.png",
-    "keywords": ["Kéo nhẹ theo hướng lùi"]
+    "keywords": ["Kéo nhẹ theo hướng lùi", "Tiếp xúc trực tiếp", "tiếp xúc"]
   }
 ]

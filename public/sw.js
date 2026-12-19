@@ -1,4 +1,4 @@
-const version = "lan-2026-v2";
+const version = "lan-2026-v3";
 self.addEventListener("install", (e) =>
   e.waitUntil(
     (async () => {
@@ -46,3 +46,4 @@ self.addEventListener("fetch", (e) => {
     })(),
   );
 });
+

@@ -27,51 +27,39 @@ import {
   Maximize2,
   RotateCw,
 } from "lucide-react";
-import Fuse from "fuse.js";
+import { searchSignals as find } from "../lib/searchSignals";
 import { motion } from "framer-motion";
 import clsx from "clsx";
 import { twMerge } from "tailwind-merge";
 import raw from "../data/signals.json";
 import type { DivingSignal as Signal } from "../types/signal";
 const data = raw as Signal[];
-const norm = (s: string) =>
-  s
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replaceAll("đ", "d")
-    .trim();
-const fuse = new Fuse(
-  data.map((s) => ({
-    s,
-    id: s.id,
-    name: norm(s.name),
-    body: norm(
-      [
-        s.groupName,
-        s.group === "D"
-          ? "giật dây lắc dây kéo dây"
-          : s.group === "A"
-            ? "nước tối đèn lặn"
-            : s.group === "X"
-              ? "vỗ vai bóp tay"
-              : "",
-        s.subGroup,
-        s.meaning,
-        s.howTo,
-        s.response,
-        ...s.keywords,
-      ].join(" "),
-    ),
-  })),
-  { keys: ["id", "name", "body"], ignoreLocation: true, threshold: 0.27 },
-);
-const find = (q: string) =>
-  /^[tdax]\d\d$/.test(norm(q))
-    ? data.filter((s) => s.id === norm(q).toUpperCase())
-    : norm(q)
-      ? fuse.search(norm(q)).map((v) => v.item.s)
-      : data;
+function Empty({
+  query,
+  clear,
+  ask,
+}: {
+  query: string;
+  clear: () => void;
+  ask: () => void;
+}) {
+  return (
+    <div className="empty" role="status">
+      <Search />
+      <h2>Ký hiệu không tồn tại</h2>
+      <p>
+        Không tìm thấy mã hoặc ký hiệu nào khớp với «{query}». Hệ thống hiện chỉ
+        gồm 4 nhóm mã chuẩn: T (Tay), D (Dây), A (Ánh sáng), X (Tiếp xúc).
+      </p>
+      <section>
+        <button onClick={clear}>Xóa tìm kiếm</button>
+        <button className="cta" onClick={ask}>
+          Hỏi Trợ lý AI
+        </button>
+      </section>
+    </div>
+  );
+}
 const sets = [
   {
     g: "T",
@@ -195,7 +183,10 @@ export default function Home() {
     [saved, S] = useState<string[]>([]),
     [ask, A] = useState(""),
     [reply, R] = useState(""),
-    [busy, U] = useState(false);
+    [busy, U] = useState(false),
+    [error, setError] = useState("");
+  const active = useRef<AbortController | null>(null);
+  useEffect(() => () => active.current?.abort(), []);
   const dialog = useRef<HTMLDialogElement>(null);
   function D(s: Signal | null) {
     if (s) {
@@ -295,23 +286,60 @@ export default function Home() {
     else if (detail) D(null);
     else K(null);
   }
+  function askAbout(query: string) {
+    K(null);
+    go(2);
+    A(query);
+  }
   async function chat(message = ask) {
-    if (!message.trim() || busy) return;
+    if (!message.trim() || active.current) return;
+    const controller = new AbortController();
+    active.current = controller;
+    const timer = setTimeout(() => controller.abort(), 25000);
     setQuestion(message);
     A("");
     U(true);
     R("");
+    setError("");
     try {
-      const res = await fetch("/api/chat", { method: "POST", body: message });
-      const reader = res.body!.pipeThrough(new TextDecoderStream()).getReader();
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        body: message,
+        signal: controller.signal,
+      });
+      if (!res.ok) {
+        const problem = await res.json().catch(() => null);
+        setError(problem?.error || "Máy chủ trả lỗi HTTP " + res.status);
+        return;
+      }
+      if (!res.body) {
+        setError("Máy chủ trả về phản hồi trống.");
+        return;
+      }
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let result = "";
       while (true) {
         const { done, value } = await reader.read();
+        result += decoder.decode(value, { stream: !done });
+        R(result.split("[CHAT_ERROR]")[0]);
         if (done) break;
-        R((t) => t + value);
       }
+      if (result.includes("[CHAT_ERROR]")) {
+        R("");
+        setError(result.split("[CHAT_ERROR]")[1] || "Phản hồi bị ngắt.");
+      } else if (!result.trim())
+        setError("Trợ lý chưa trả lời. Vui lòng thử lại.");
     } catch {
-      R("Cần kết nối mạng để dùng trợ lý.");
+      R("");
+      setError(
+        controller.signal.aborted
+          ? "Đã hết thời gian chờ 25 giây."
+          : "Mất kết nối. Kiểm tra mạng rồi thử lại.",
+      );
     } finally {
+      clearTimeout(timer);
+      active.current = null;
       U(false);
     }
   }
@@ -412,19 +440,27 @@ export default function Home() {
                 </div>
               </div>
               {q.trim() ? (
-                <article className="results">
-                  <button onClick={() => Q("")}>
-                    <ArrowLeft />
-                    Quay lại · {list.length} kết quả
-                  </button>
-                  {list.map((s) => (
-                    <button key={s.id} onClick={() => D(s)}>
-                      <code>{s.id}</code>
-                      {s.name}
-                      <ArrowUpRight />
+                !list.length ? (
+                  <Empty
+                    query={q}
+                    clear={() => Q("")}
+                    ask={() => askAbout(q)}
+                  />
+                ) : (
+                  <article className="results">
+                    <button onClick={() => Q("")}>
+                      <ArrowLeft />
+                      Quay lại · {list.length} kết quả
                     </button>
-                  ))}
-                </article>
+                    {list.map((s) => (
+                      <button key={s.id} onClick={() => D(s)}>
+                        <code>{s.id}</code>
+                        {s.name}
+                        <ArrowUpRight />
+                      </button>
+                    ))}
+                  </article>
+                )
               ) : (
                 <>
                   <h2 className="choose">Chọn một bộ ký hiệu để bắt đầu</h2>
@@ -598,16 +634,11 @@ export default function Home() {
                     </button>
                   </div>
                   {!card ? (
-                    <p>
-                      Không có thẻ phù hợp.{" "}
-                      <button
-                        onClick={() => {
-                          go(tab);
-                        }}
-                      >
-                        Xem tất cả
-                      </button>
-                    </p>
+                    <Empty
+                      query={q || "bộ lọc hiện tại"}
+                      clear={() => go(tab)}
+                      ask={() => askAbout(q)}
+                    />
                   ) : tab === 0 ? (
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5">
                       {list.map((s, i) => (
@@ -737,20 +768,32 @@ export default function Home() {
                       </button>
                     </label>
                   </form>
+                  {error && (
+                    <aside role="alert">
+                      {error}
+                      <button onClick={() => chat(question)}>
+                        <RotateCw />
+                        Thử lại
+                      </button>
+                    </aside>
+                  )}
                   {question && <b className="question">{question}</b>}
                   <div className="answer" aria-live="polite">
                     {busy && !reply
                       ? "Đang tra cứu…"
-                      : reply.split(/(\[[TDAX]\d\d\])/).map((x, i) => {
-                          const s = data.find((y) => "[" + y.id + "]" === x);
-                          return s ? (
-                            <button key={i} onClick={() => D(s)}>
-                              {x}
-                            </button>
-                          ) : (
-                            x
-                          );
-                        })}
+                      : reply
+                          .replace(/\b([TDAX]\d\d)\b(?!\])/g, "[$1]")
+                          .split(/(\[[TDAX]\d\d\])/)
+                          .map((x, i) => {
+                            const s = data.find((y) => "[" + y.id + "]" === x);
+                            return s ? (
+                              <button key={i} onClick={() => D(s)}>
+                                {x}
+                              </button>
+                            ) : (
+                              x
+                            );
+                          })}
                   </div>
                 </article>
               )}
@@ -822,7 +865,13 @@ export default function Home() {
                   {s.name}
                 </button>
               ))}
-              {!find(quick).length && "Không tìm thấy"}
+              {!find(quick).length && (
+                <Empty
+                  query={quick}
+                  clear={() => K("")}
+                  ask={() => askAbout(quick)}
+                />
+              )}
             </div>
           ) : null}
         </motion.div>

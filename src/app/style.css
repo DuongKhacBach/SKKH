@@ -853,3 +853,39 @@ body:has(dialog[open]) {
     font-size: 12px;
   }
 }
+.empty {
+  text-align: center;
+  max-width: 660px;
+  margin: 24px auto;
+  padding: 30px 18px;
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  overflow-wrap: anywhere;
+}
+.empty > svg {
+  margin: auto;
+  width: 38px;
+  height: 38px;
+  color: var(--warn);
+}
+.empty section {
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.empty section button:first-child,
+.chat aside button {
+  border: 1px solid var(--edge);
+  color: var(--ink);
+}
+.chat aside button {
+  margin-top: 10px;
+}
+.answer,
+.question {
+  overflow-wrap: anywhere;
+}
+.answer {
+  line-height: 1.85;
+}
