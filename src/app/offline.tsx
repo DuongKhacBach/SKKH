@@ -1,25 +1,17 @@
 import { useState, useEffect } from "react";
 import { Download } from "lucide-react";
-type InstallEvent = Event & { prompt: () => Promise<void> };
+import { useAIModal } from "../components/AIAssistantDrawer";
 export function useOffline() {
   const [status, setStatus] = useState("loading");
-  const [install, setInstall] = useState<InstallEvent | null>(null);
+  const { pwa } = useAIModal();
   useEffect(() => {
     let ready = false,
       disposed = false;
     const update = () =>
       setStatus(!navigator.onLine ? "offline" : ready ? "ready" : "loading");
-    const installed = () => setInstall(null);
-    const available = (event: Event) => {
-      event.preventDefault();
-      if (!matchMedia("(display-mode: standalone)").matches)
-        setInstall(event as InstallEvent);
-    };
     queueMicrotask(update);
     window.addEventListener("online", update);
     window.addEventListener("offline", update);
-    window.addEventListener("beforeinstallprompt", available);
-    window.addEventListener("appinstalled", installed);
     const channel = new MessageChannel();
     channel.port1.onmessage = (e) => {
       if (!disposed && e.data === "cached") {
@@ -48,8 +40,6 @@ export function useOffline() {
       channel.port1.close();
       window.removeEventListener("online", update);
       window.removeEventListener("offline", update);
-      window.removeEventListener("beforeinstallprompt", available);
-      window.removeEventListener("appinstalled", installed);
     };
   }, []);
   return (
@@ -61,15 +51,10 @@ export function useOffline() {
             : "Sẵn sàng dùng ngoại tuyến"}
         </span>
       )}
-      {install && (
-        <button
-          onClick={() => {
-            setInstall(null);
-            void install.prompt().catch(() => {});
-          }}
-        >
+      {!pwa.installed && (
+        <button onClick={() => pwa.show(true)}>
           <Download />
-          Cài về màn hình chính
+          Cài đặt App
         </button>
       )}
     </div>

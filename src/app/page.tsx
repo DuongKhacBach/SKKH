@@ -2,11 +2,13 @@
 import { useState, useEffect, useRef } from "react";
 import { Suspense } from "react";
 import { Comparison, RopeRhythmBadge } from "./study";
+import { BrandLogo } from "../components/BrandLogo";
+import { Art, Info } from "../components/SignalInfo";
+import { useAIModal, prompts } from "../components/AIAssistantDrawer";
 import { useOffline } from "./offline";
 import { categories, CategoryFilter, Pagination } from "./catalog";
 import Image from "next/image";
 import {
-  Waves,
   Star,
   Radio,
   CloudCheck,
@@ -37,7 +39,7 @@ import {
 import { searchSignals as find } from "../lib/searchSignals";
 import { motion } from "framer-motion";
 import clsx from "clsx";
-import { twMerge } from "tailwind-merge";
+
 import raw from "../data/signals.json";
 import type { DivingSignal as Signal } from "../types/signal";
 const data = raw as Signal[];
@@ -93,12 +95,7 @@ const sets = [
     text: "X01 – X05 • Vỗ vai & bóp tay — Tiếp xúc trực tiếp",
   },
 ];
-const prompts = [
-  "Gặp nguy hiểm dưới nước cần làm gì?",
-  "Tôi bị chuột rút dưới nước phải xử lý và báo hiệu thế nào?",
-  "Dưới nước tối muốn báo quay lại dùng đèn thế nào?",
-  "Bị mắc kẹt dưới nước báo dây thế nào?",
-];
+
 const environments = {
   good_visibility: "Tầm nhìn tốt",
   low_visibility: "Tầm nhìn hạn chế",
@@ -107,72 +104,14 @@ const environments = {
 function Brand() {
   return (
     <span className="brand">
-      <Waves />
+      <BrandLogo size={40} />
       <span>
         Tín Hiệu <em>Lặn</em>
       </span>
     </span>
   );
 }
-function Art({ s }: { s: Signal }) {
-  const [failed, fail] = useState("");
-  return failed === s.id ? (
-    <svg viewBox="0 0 200 160">
-      <circle cx="100" cy="80" r="60" stroke="cyan" fill="none" />
-      <path d="M10 80H60M140 80H190M100 0V40M100 120V160" stroke="cyan" />
-      <text x="100" y="85" fill="cyan" textAnchor="middle">
-        {s.id}
-      </text>
-    </svg>
-  ) : (
-    <Image
-      unoptimized
-      src={s.imageUrl}
-      alt={"Minh họa " + s.id}
-      width={480}
-      height={480}
-      onError={() => fail(s.id)}
-    />
-  );
-}
-function Info({ s }: { s: Signal }) {
-  return (
-    <div className="info" data-group={s.group}>
-      <code>
-        {s.id} · {s.groupName}
-      </code>
-      <h2>{s.name}</h2>
-      <RopeRhythmBadge signal={s} />
-      {s.status === "proposed" && <strong>Đề xuất cần thẩm định</strong>}
-      {s.direction ? (
-        <div className="directions">
-          <div className="direction">
-            <b>↓ Gửi xuống</b>
-            {s.direction.surfaceToDiver}
-          </div>
-          <div className="direction">
-            <b>↑ Gửi lên</b>
-            {s.direction.diverToSurface}
-          </div>
-        </div>
-      ) : (
-        <>
-          <b>Cách thực hiện</b>
-          {s.howTo}
-          <b>Ý nghĩa</b>
-          {s.meaning}
-        </>
-      )}
-      <b>Phản hồi</b>
-      {s.response}
-      <aside className={s.isEmergency ? "urgent" : ""}>
-        <b>⚠ Lưu ý & Điểm dễ nhầm</b>
-        {s.warnings}
-      </aside>
-      <small>{s.source}</small>
-    </div>
-  );
-}
+
 export default function Home() {
   return (
     <Suspense fallback={<p>Đang tải thư viện…</p>}>
@@ -182,6 +121,23 @@ export default function Home() {
 }
 function Library() {
   const availability = useOffline();
+  const { show, ask, A, busy, chat, tab, T, navigate, light, L } = useAIModal();
+  useEffect(() => {
+    navigate.current = go;
+  });
+  const aiButton = (
+    <button
+      className="aiTrigger"
+      aria-label="Mở Trợ lý AI"
+      title="Hỏi Trợ lý AI"
+      onClick={() => {
+        setMenu(false);
+        show(true);
+      }}
+    >
+      <Sparkles />
+    </button>
+  );
   const [comparison, compare] = useState<number | null>(null);
   const [starred, setStarred] = useState<string[]>([]);
   const [review, setReview] = useState(false);
@@ -196,13 +152,10 @@ function Library() {
       Xem bảng so sánh
     </button>
   );
-  const [light, L] = useState(false),
-    [tab, T] = useState(-1),
-    [menu, setMenu] = useState(false),
+  const [menu, setMenu] = useState(false),
     [env, setEnv] = useState(""),
     [urgent, setUrgent] = useState(false),
     [onlySaved, setOnlySaved] = useState(false),
-    [question, setQuestion] = useState(""),
     [group, G] = useState(""),
     [q, Q] = useState(""),
     [quick, K] = useState<string | null>(null),
@@ -210,11 +163,8 @@ function Library() {
     [zoom, Z] = useState(false),
     [index, I] = useState(0),
     [back, B] = useState(false),
-    [saved, S] = useState<string[]>([]),
-    [ask, A] = useState(""),
-    [reply, R] = useState(""),
-    [busy, U] = useState(false),
-    [error, setError] = useState("");
+    [saved, S] = useState<string[]>([]);
+
   const [selected, setSelected] = useState<string[]>([]);
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(9);
@@ -230,8 +180,7 @@ function Library() {
     window.addEventListener("scroll", update, { passive: true });
     return () => window.removeEventListener("scroll", update);
   }, []);
-  const active = useRef<AbortController | null>(null);
-  useEffect(() => () => active.current?.abort(), []);
+
   const dialog = useRef<HTMLDialogElement>(null);
   function D(s: Signal | null) {
     if (s) {
@@ -253,6 +202,10 @@ function Library() {
   }
   function go(t: number, g = "") {
     setMenu(false);
+    if (t === 2) {
+      show(true);
+      return;
+    }
     setReview(false);
     T(t);
     G(g);
@@ -309,9 +262,11 @@ function Library() {
       window.removeEventListener("hashchange", sync);
       window.removeEventListener("popstate", sync);
     };
-  }, []);
+  }, [T]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
+      if (document.querySelector(".assistant[open],.installSheet[open]"))
+        return;
       if (e.key === "Escape") setMenu(false);
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -338,7 +293,7 @@ function Library() {
     });
 
     return () => window.removeEventListener("keydown", key);
-  }, []);
+  }, [L]);
   useEffect(() => {
     if (detail || quick !== null || comparison !== null) {
       dialog.current?.showModal();
@@ -419,86 +374,9 @@ function Library() {
     go(2);
     A(query);
   }
-  async function chat(message = ask) {
-    if (!message.trim() || active.current) return;
-    const controller = new AbortController();
-    active.current = controller;
-    const timer = setTimeout(() => controller.abort(), 25000);
-    setQuestion(message);
-    A("");
-    U(true);
-    R("");
-    setError("");
-    try {
-      for (const mode of ["stream", "plain"]) {
-        try {
-          const res = await fetch("/api/chat", {
-            method: "POST",
-            body: message,
-            signal: controller.signal,
-            headers: { "x-chat-mode": mode },
-          });
-          if (!res.ok) {
-            const problem = await res.json().catch(() => null);
-            if (!problem?.error && mode === "stream" && res.status >= 500)
-              continue;
-            setError(problem?.error || "Máy chủ trả lỗi HTTP " + res.status);
-            return;
-          }
-          if (!res.body) throw Error("Empty");
-          const reader = res.body.getReader(),
-            decoder = new TextDecoder();
-          let result = "";
-          while (true) {
-            const { done, value } = await reader.read();
-            result += decoder.decode(value, { stream: !done });
-            const current = result.split("[CHAT_RESET]").at(-1) || "";
-            R(
-              current.split("[CHAT_ERROR]")[0].replace(/\[CHAT_[A-Z]*\]?$/, ""),
-            );
-            if (done) break;
-          }
-          if (
-            !result.trim() ||
-            (res.headers.get("x-chat-stream") === "1" &&
-              !result.endsWith("[CHAT_DONE]"))
-          )
-            throw Error("Incomplete");
-          if (result.includes("[CHAT_ERROR]")) {
-            R("");
-            setError(
-              result
-                .split("[CHAT_ERROR]")[1]
-                .replace("[CHAT_DONE]", "")
-                .trim() || "Phản hồi bị ngắt.",
-            );
-          }
-          return;
-        } catch (e) {
-          R("");
-          if (
-            mode === "plain" ||
-            controller.signal.aborted ||
-            !navigator.onLine
-          )
-            throw e;
-        }
-      }
-    } catch {
-      R("");
-      setError(
-        controller.signal.aborted
-          ? "Đã hết thời gian chờ 25 giây."
-          : "Mất kết nối. Kiểm tra mạng rồi thử lại.",
-      );
-    } finally {
-      clearTimeout(timer);
-      active.current = null;
-      U(false);
-    }
-  }
+
   return (
-    <div className={twMerge(clsx("shell min-h-screen", light && "day"))}>
+    <>
       <header
         className={clsx(
           tab === -1 && "overlay",
@@ -537,6 +415,7 @@ function Library() {
             >
               <Search />
             </button>
+            {aiButton}
             <button
               aria-label="Đổi giao diện"
               onClick={() => {
@@ -825,7 +704,7 @@ function Library() {
                     </>
                   )}
                 </article>
-              ) : tab !== 2 ? (
+              ) : (
                 <>
                   <label>
                     <Search />
@@ -1115,66 +994,6 @@ function Library() {
                     </div>
                   </div>
                 </>
-              ) : (
-                <article className="chat">
-                  <Sparkles />
-                  <h2>Bạn muốn tra cứu tín hiệu nào?</h2>
-                  <div className="prompts">
-                    {prompts.map((x) => (
-                      <button key={x} disabled={busy} onClick={() => chat(x)}>
-                        {x}
-                        <ArrowRight />
-                      </button>
-                    ))}
-                  </div>
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      chat();
-                    }}
-                  >
-                    <label>
-                      <input
-                        placeholder="Nhập câu hỏi…"
-                        maxLength={1200}
-                        value={ask}
-                        onChange={(e) => A(e.target.value)}
-                      />
-                      <button disabled={busy} aria-label="Gửi">
-                        <Send />
-                      </button>
-                    </label>
-                  </form>
-                  {error && (
-                    <aside role="alert">
-                      {error}
-                      <button onClick={() => chat(question)}>
-                        <RotateCw />
-                        Thử lại
-                      </button>
-                    </aside>
-                  )}
-                  {question && <b className="question">{question}</b>}
-                  <div className="answer" aria-live="polite">
-                    {busy && !reply
-                      ? "Đang tra cứu…"
-                      : reply
-                          .replace(/\*\*|__|^#{1,6}\s+|`/gm, "")
-                          .replace(/^\s*[-*] /gm, "• ")
-                          .replace(/\b([TDAX]\d\d)\b(?!\])/g, "[$1]")
-                          .split(/(\[[TDAX]\d\d\])/)
-                          .map((x, i) => {
-                            const s = data.find((y) => "[" + y.id + "]" === x);
-                            return s ? (
-                              <button key={i} onClick={() => D(s)}>
-                                {x}
-                              </button>
-                            ) : (
-                              x
-                            );
-                          })}
-                  </div>
-                </article>
               )}
             </>
           )}
@@ -1225,6 +1044,7 @@ function Library() {
           <button className="exit" onClick={close} aria-label="Đóng">
             <X />
           </button>
+          {!zoom && <div className="sheetAI">{aiButton}</div>}
           {detail ? (
             <>
               <button className="preview" onClick={() => Z(!zoom)}>
@@ -1269,6 +1089,6 @@ function Library() {
           ) : null}
         </motion.div>
       </dialog>
-    </div>
+    </>
   );
 }

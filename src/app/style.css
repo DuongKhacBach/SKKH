@@ -1654,3 +1654,230 @@ footer .availability {
     flex-wrap: wrap;
   }
 }
+.brand svg.emblem {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+.splash {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: #0b1120;
+  color: white;
+  font-size: 22px;
+  font-weight: 700;
+}
+button.aiTrigger {
+  border-radius: 12px;
+  width: 36px;
+  height: 36px;
+  color: var(--cyan);
+  background: #06b6d41a;
+  border: 1px solid #06b6d466;
+  box-shadow: 0 0 14px #06b6d423;
+  padding: 0;
+}
+button.aiTrigger:hover {
+  background: #06b6d433;
+}
+header .aiTrigger {
+  background: #082536ba;
+  color: #89f6ff;
+}
+.sheetAI {
+  position: absolute;
+  top: 12px;
+  right: 56px;
+  z-index: 2;
+}
+.sheetAI button.aiTrigger {
+  background: #062033;
+  color: #89f6ff;
+}
+.assistant > div {
+  position: relative;
+}
+.assistant .chat {
+  background: transparent;
+  padding: 25px 22px 32px;
+  margin: 0;
+  border: none;
+}
+.assistant .chat > svg {
+  color: var(--cyan);
+  width: 28px;
+  height: 28px;
+}
+.assistant .prompts {
+  grid-template-columns: 1fr;
+  gap: 6px;
+  margin: 20px 0;
+}
+.assistant .prompts button {
+  font-size: 13px;
+  padding: 10px;
+}
+.assistant .chat h2 {
+  font-size: 21px;
+}
+.assistant .chat label {
+  border-color: #06b6d466;
+}
+.assistant button[aria-label="Gửi"] {
+  color: var(--cyan);
+  padding: 9px;
+}
+.assistant .chat input,
+.quickAsk input {
+  font-size: 16px;
+}
+.assistant[open],
+.installSheet[open] {
+  animation: appear 0.2s ease-out;
+}
+@keyframes appear {
+  from {
+    opacity: 0.2;
+    transform: translateY(10px);
+  }
+}
+.installSheet {
+  width: min(94%, 430px);
+}
+.installSheet > div {
+  padding: 28px;
+}
+.installSheet h2 {
+  margin: 18px 0 12px;
+}
+.installSheet li {
+  display: flex;
+  align-items: start;
+  gap: 12px;
+  margin: 18px 0;
+}
+.installSheet li svg {
+  color: var(--cyan);
+  margin-top: 3px;
+}
+.installSheet button.cta,
+.installSheet p + p {
+  margin-top: 18px;
+}
+.bottomNav {
+  display: none;
+}
+@media (max-width: 767px) {
+  .shell {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+  header .wrap {
+    width: 94%;
+  }
+  header .brand svg.emblem {
+    max-width: 34px;
+    max-height: 34px;
+  }
+  header .brand {
+    gap: 5px;
+    font-size: 16px;
+    white-space: nowrap;
+  }
+  header section button {
+    width: 35px;
+    height: 36px;
+    padding: 0;
+  }
+  header section {
+    gap: 5px;
+  }
+  header nav {
+    max-height: calc(100dvh - 160px);
+    overflow: auto;
+  }
+  .bottomNav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 40;
+    background: #020617ed;
+    backdrop-filter: blur(20px);
+    border-top: 1px solid var(--edge);
+    padding: 0 0 env(safe-area-inset-bottom);
+  }
+  .day .bottomNav {
+    background: #fffffff2;
+  }
+  .bottomNav button {
+    flex-direction: column;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.3;
+    min-height: 66px;
+    padding: 8px 0;
+    white-space: nowrap;
+    border-radius: 0;
+  }
+  .bottomNav button[aria-current] {
+    color: var(--cyan);
+  }
+  .bottomNav svg {
+    width: 22px;
+    height: 22px;
+  }
+  .bottomNav .fab {
+    color: var(--ink);
+    overflow: visible;
+  }
+  .bottomNav .fab span {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    margin-top: -34px;
+    background: linear-gradient(145deg, #06b6d4, #0284c7);
+    box-shadow:
+      0 0 0 4px var(--card),
+      0 6px 23px #06b6d459;
+    color: white;
+  }
+  .bottomNav .fab svg {
+    width: 26px;
+    height: 26px;
+  }
+  .installSheet {
+    margin: auto auto 0;
+    width: 100%;
+    border-radius: 22px 22px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .assistant .chat {
+    padding: 18px 16px calc(24px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 355px) {
+  header section {
+    gap: 3px;
+  }
+  header section button,
+  header button.aiTrigger {
+    width: 31px;
+  }
+  header .brand {
+    font-size: 14px;
+  }
+  header .brand svg.emblem {
+    max-width: 28px;
+    max-height: 28px;
+  }
+  .bottomNav button {
+    font-size: 10px;
+  }
+}

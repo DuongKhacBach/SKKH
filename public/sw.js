@@ -1,4 +1,4 @@
-const version = "lan-2026-v6";
+const version = "lan-2026-v7";
 self.addEventListener("install", (e) =>
   e.waitUntil(
     (async () => {
@@ -10,8 +10,11 @@ self.addEventListener("install", (e) =>
         "/",
         "/manifest.json",
 
-        "/icon192.png",
-        "/icon512.png",
+        "/icons/icon-192x192.png",
+        "/icons/icon-512x512.png",
+        "/icons/apple-touch-icon.png",
+        "/icons/maskable-icon-512x512.png",
+        "/icon.svg",
         ...new Set(signals.map((s) => s.imageUrl)),
       ]);
       await c.add("/images/hero-divers.webp").catch(() => {});
