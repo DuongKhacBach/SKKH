@@ -60,7 +60,7 @@ async function handle(req: Request, action: string) {
         await setSession(true);
         return reply({ ok: true });
       }
-      if (mode() === "readonly")
+      if (action !== "siteConfig" && mode() === "readonly")
         throw new AdminError(
           "Vui lòng bật Vercel Storage -> Blob và Connect to Project trong Vercel Dashboard để kích hoạt tính năng lưu trực tiếp.",
           503,
@@ -96,7 +96,9 @@ async function handle(req: Request, action: string) {
       }
     }
     if (action === "siteConfig") {
-      const { siteConfig, revision } = await req.json();
+      const body = await req.json();
+      const siteConfig = body?.siteConfig ?? body,
+        revision = body?.revision;
       return reply(await saveSiteConfig(siteConfig, revision));
     }
     if (action === "signals") {

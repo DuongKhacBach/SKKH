@@ -4,6 +4,11 @@ const config: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
+        hostname: "raw.githubusercontent.com",
+        pathname: "/DuongKhacBach/SKKH/*/public/images/signals/*",
+      },
+      {
+        protocol: "https",
         hostname: "*.public.blob.vercel-storage.com",
         pathname: "/cms/images/**",
       },

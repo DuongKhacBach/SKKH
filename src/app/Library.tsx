@@ -12,10 +12,9 @@ import {
   PageSize,
   Pagination,
 } from "./catalog";
-import Link from "next/link";
+import { Footer } from "../components/Footer";
 import Image from "next/image";
 import {
-  LockKeyhole,
   Star,
   Radio,
   CloudCheck,
@@ -1070,36 +1069,13 @@ function Library({ data, site }: Props) {
               )}
             </>
           )}
-          <footer className={tab === -1 ? "wrap" : ""}>
-            <div>
-              <button className="logo" onClick={() => go(-1)}>
-                <Brand />
-              </button>
-              <p>{site.description}</p>
-            </div>
-            <section>
-              <button onClick={() => go(3)}>Quy ước mã</button>
-              <button onClick={() => go(4)}>Tài liệu đối chiếu</button>
-              <button onClick={() => go(1)}>Luyện tập</button>
-            </section>
-            <div className="contactBlock">
-              {site.contact && <strong>{site.contact}</strong>}
-              {site.phone && <a href={"tel:" + site.phone}>{site.phone}</a>}
-              {site.email && <a href={"mailto:" + site.email}>{site.email}</a>}
-              {availability}
-              <Link
-                className="inline-flex items-center gap-1 text-xs hover:underline"
-                href="/admin"
-                prefetch={false}
-              >
-                <LockKeyhole size={14} />
-                Quản trị
-              </Link>
-            </div>
-            <p>{site.notice}</p>
-          </footer>
         </motion.div>
-      </main>{" "}
+        <Footer
+          footer={site.footer}
+          availability={availability}
+          home={() => go(-1)}
+        />
+      </main>
       <dialog
         ref={dialog}
         onKeyDown={(e) => {

@@ -14,17 +14,16 @@ import defaults from "../data/siteConfig.json";
 import type { SiteConfig } from "../types/siteConfig";
 const hash = (content: Buffer) =>
   createHash("sha256").update(content).digest("hex");
-export class AdminError extends Error {
-  constructor(
-    message: string,
-    public status = 400,
-  ) {
-    super(message);
-  }
-}
+import { github, AdminError } from "./adminStorage";
+export { AdminError };
 export function mode() {
   if (process.env.BLOB_READ_WRITE_TOKEN) return "blob";
-  return process.env.NODE_ENV === "development" ? "local" : "readonly";
+  if (process.env.NODE_ENV === "development") return "local";
+  return process.env.GITHUB_TOKEN &&
+    process.env.GITHUB_OWNER &&
+    process.env.GITHUB_REPO
+    ? "github"
+    : "readonly";
 }
 const conflict = () =>
   new AdminError("Dữ liệu đã thay đổi. Tải lại để tránh ghi đè.", 409);
@@ -37,6 +36,15 @@ type Key = keyof Records;
 type Snapshot<K extends Key> = { value: Records[K]; revision: string };
 const memory = new Map<Key, { snapshot: Snapshot<Key>; until: number }>();
 async function read<K extends Key>(key: K): Promise<Snapshot<K>> {
+  if (mode() === "github") {
+    const file = await github("src/data/" + key + ".json");
+    if (!file?.content)
+      throw new AdminError("Không đọc được dữ liệu CMS.", 502);
+    return {
+      value: JSON.parse(Buffer.from(file.content, "base64").toString()),
+      revision: file.sha,
+    };
+  }
   const source = mode();
   if (source === "local") {
     const bytes = await readFile(
@@ -95,18 +103,23 @@ export async function getSignals() {
 }
 export async function getSiteConfig() {
   try {
-    return (await read("siteConfig")).value;
+    const config = (await read("siteConfig")).value;
+    return config.footer ? config : defaults;
   } catch {
     console.error("CMS footer unavailable, serving defaults");
     return defaults;
   }
 }
 export async function catalog() {
-  const [rows, site] = await Promise.all([read("signals"), read("siteConfig")]);
+  const [rows, site] = await Promise.all([
+    read("signals"),
+    read("siteConfig").catch(() => ({ value: defaults, revision: "" })),
+  ]);
   return {
     signals: check(rows.value),
     revision: rows.revision,
-    siteConfig: site.value,
+    siteConfig: site.value.footer ? site.value : defaults,
+    siteMode: !site.revision ? "unavailable" : mode(),
     siteRevision: site.revision,
     mode: mode(),
   };
@@ -125,7 +138,15 @@ async function write<K extends Key>(
 ) {
   const content = JSON.stringify(value, null, 2) + "\n";
   let next: string;
-  if (mode() === "blob") {
+  if (mode() === "github") {
+    const result = await github("src/data/" + key + ".json", {
+      branch: "main",
+      message: "cms: update " + key,
+      sha: revision,
+      content: Buffer.from(content).toString("base64"),
+    });
+    next = result.content.sha;
+  } else if (mode() === "blob") {
     try {
       const result = await put("cms/" + key + ".json", content, {
         access: "public",
@@ -218,7 +239,18 @@ export function saveSignals(s: Signal, revision: string) {
       item = validate(old, s);
     if (item.imageUrl !== old.imageUrl) {
       const url = field(item.imageUrl);
-      if (mode() === "blob") {
+      if (mode() === "github") {
+        const base = photoBase();
+        if (
+          !url.startsWith(base) ||
+          !new RegExp(
+            "^[0-9a-f]{40}/public/images/signals/" +
+              old.id +
+              "-[0-9a-f-]{36}\\.webp$",
+          ).test(url.slice(base.length))
+        )
+          throw new AdminError("Ảnh không thuộc kho dự phòng.");
+      } else if (mode() === "blob") {
         const parsed = new URL(url);
         const path = parsed.pathname.slice(1);
         if (
@@ -242,28 +274,63 @@ export function saveSignals(s: Signal, revision: string) {
     return { ...current, signals, revision: next };
   });
 }
-export function saveSiteConfig(input: SiteConfig, revision: string) {
+export function saveSiteConfig(input: SiteConfig, revision?: string) {
   return serial(async () => {
-    const current = await catalog();
-    if (current.siteRevision !== revision) throw conflict();
+    const f = input?.footer;
+    if (!Array.isArray(f?.references) || f.references.length > 60)
+      throw new AdminError("Kiểm tra danh sách tài liệu.");
     const siteConfig = {
-      description: field(input?.description, 400),
-      notice: field(input?.notice, 600),
-      contact: String(input?.contact ?? "").trim(),
-      email: String(input?.email ?? "").trim(),
-      phone: String(input?.phone ?? "").trim(),
+      footer: {
+        brandName: field(f.brandName, 100),
+        brandHighlight: field(f.brandHighlight, 100),
+        description: field(f.description, 400),
+        copyright: field(f.copyright, 300),
+        disclaimer: field(f.disclaimer, 600),
+        contactTitle: field(f.contactTitle, 100),
+        address: field(f.address, 300),
+        email: field(f.email, 160),
+        phone: field(f.phone, 32),
+        referencesTitle: field(f.referencesTitle, 100),
+        references: f.references.map((r) => {
+          const url = r?.url ?? "";
+          if (
+            typeof url !== "string" ||
+            url.length > 2048 ||
+            (url.trim() &&
+              (!/^https?:\/\//i.test(url.trim()) || !URL.canParse(url)))
+          )
+            throw new AdminError(
+              "Liên kết tài liệu phải dùng HTTP hoặc HTTPS.",
+            );
+          return { label: field(r?.label, 300), url: url.trim() };
+        }),
+      },
     };
     if (
-      siteConfig.contact.length > 200 ||
-      siteConfig.email.length > 160 ||
-      (siteConfig.email &&
-        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(siteConfig.email)) ||
-      !/^[+\d ().-]{0,32}$/.test(siteConfig.phone)
+      !/^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(siteConfig.footer.email) ||
+      !/^\+?[\d ().-]{5,32}$/.test(siteConfig.footer.phone) ||
+      !/\d/.test(f.phone)
     )
-      throw new AdminError("Kiểm tra thông tin liên hệ.");
-    const siteRevision = await write("siteConfig", siteConfig, revision);
-    return { ...current, siteConfig, siteRevision };
+      throw new AdminError("Kiểm tra email và số điện thoại.");
+    const current = await read("siteConfig");
+    if (revision !== undefined && current.revision !== revision)
+      throw conflict();
+    const siteRevision = await write(
+      "siteConfig",
+      siteConfig,
+      current.revision,
+    );
+    return { siteConfig, siteRevision };
   });
+}
+function photoBase() {
+  return (
+    "https://raw.githubusercontent.com/" +
+    process.env.GITHUB_OWNER +
+    "/" +
+    process.env.GITHUB_REPO +
+    "/"
+  );
 }
 export async function uploadSignalImage(id: string, bytes: Buffer) {
   if (!bundled.some((s) => s.id === id)) throw new AdminError("Sai mã phiếu.");
@@ -275,6 +342,15 @@ export async function uploadSignalImage(id: string, bytes: Buffer) {
         contentType: "image/webp",
       })
     ).url;
+  if (mode() === "github") {
+    const path = "public/images/signals/" + id + "-" + randomUUID() + ".webp";
+    const result = await github(path, {
+      message: "cms: upload " + id,
+      branch: "main",
+      content: bytes.toString("base64"),
+    });
+    return photoBase() + result.commit.sha + "/" + path;
+  }
   if (mode() !== "local") throw new AdminError("Chưa kết nối Blob.", 503);
   const path =
     "/images/signals/" + id + "-" + hash(bytes).slice(0, 32) + ".webp";

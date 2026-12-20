@@ -57,6 +57,11 @@ self.addEventListener("fetch", (e) => {
   if (
     (u.origin !== location.origin &&
       !(
+        u.hostname === "raw.githubusercontent.com" &&
+        u.pathname.startsWith("/DuongKhacBach/SKKH/") &&
+        u.pathname.endsWith(".webp")
+      ) &&
+      !(
         u.hostname.endsWith(".public.blob.vercel-storage.com") &&
         u.pathname.startsWith("/cms/images/")
       )) ||

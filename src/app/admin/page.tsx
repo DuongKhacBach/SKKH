@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { FooterEditor } from "./FooterEditor";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -18,10 +19,11 @@ const success =
   "Đã lưu thành công! Thay đổi đã có hiệu lực ngay trên trang web.";
 type Catalog = {
   siteConfig: SiteConfig;
+  siteMode: "unavailable" | "github" | "local" | "blob" | "readonly";
   siteRevision: string;
   signals: Signal[];
   revision: string;
-  mode: "readonly" | "local" | "blob";
+  mode: "readonly" | "local" | "blob" | "github";
 };
 const fields = {
   name: "Tên ký hiệu",
@@ -47,7 +49,7 @@ async function api(path: string, body?: object) {
     "/api/admin/" + path,
     body
       ? {
-          method: "POST",
+          method: path === "site-config" ? "PUT" : "POST",
           ...(body instanceof FormData
             ? { body }
             : {
@@ -62,6 +64,8 @@ async function api(path: string, body?: object) {
   return data;
 }
 export default function Admin() {
+  const [editing, edit] = useState(false),
+    [footerDirty, setFooterDirty] = useState(false);
   const [user, auth] = useState<boolean | null>(null),
     [db, setDB] = useState<Catalog>(),
     [msg, notify] = useState(""),
@@ -95,11 +99,11 @@ export default function Admin() {
     };
   }, []);
   useEffect(() => {
-    if (!dirty) return;
+    if (!dirty && !footerDirty) return;
     const guard = (e: BeforeUnloadEvent) => e.preventDefault();
     window.addEventListener("beforeunload", guard);
     return () => window.removeEventListener("beforeunload", guard);
-  }, [dirty]);
+  }, [dirty, footerDirty]);
   async function run(fn: () => Promise<void>) {
     wait(true);
     notify("");
@@ -118,7 +122,12 @@ export default function Admin() {
     notify("");
     reset((n) => n + 1);
   }
-  const [siteMsg, siteNotice] = useState("");
+
+  useEffect(() => {
+    if (!editing || !msg) return;
+    const timer = setTimeout(() => notify(""), 6000);
+    return () => clearTimeout(timer);
+  }, [editing, msg]);
   const current = db?.signals.find((x) => x.id === id);
   const filtered = db?.signals.filter((x) =>
     normalize([x.id, x.name, x.subGroup, ...x.keywords].join(" ")).includes(
@@ -138,7 +147,8 @@ export default function Admin() {
         <Link
           href="/"
           onClick={(e) => {
-            if (dirty && !confirm("Bỏ thay đổi chưa lưu?")) e.preventDefault();
+            if ((dirty || footerDirty) && !confirm("Bỏ thay đổi chưa lưu?"))
+              e.preventDefault();
           }}
         >
           <ArrowLeft />
@@ -148,10 +158,11 @@ export default function Admin() {
           <button
             disabled={busy}
             onClick={() => {
-              if (!dirty || confirm("Bỏ thay đổi chưa lưu?"))
+              if ((!dirty && !footerDirty) || confirm("Bỏ thay đổi chưa lưu?"))
                 run(async () => {
                   await api("logout", {});
-                  siteNotice("");
+                  edit(false);
+                  setFooterDirty(false);
                   auth(false);
                   setDB(undefined);
                   clear();
@@ -197,347 +208,329 @@ export default function Admin() {
         <div className="cmsLogin">{notice || "Đang tải danh mục…"}</div>
       ) : (
         <>
-          <h1>Quản lý ký hiệu</h1>
-          <p>
-            {db.mode === "readonly"
-              ? "Vui lòng bật Vercel Storage -> Blob và Connect to Project trong Vercel Dashboard để kích hoạt tính năng lưu trực tiếp."
-              : db.mode === "blob"
-                ? "Vercel Blob · Hãy đối chiếu tài liệu nghiệp vụ trước khi xuất bản."
-                : "Bản cục bộ · Lưu trực tiếp trên máy phát triển."}
-          </p>
-          <details className="cmsFooter">
-            <summary>Chân trang và liên hệ</summary>
-            <form
-              key={db.siteRevision}
-              onChange={() => siteNotice("")}
-              onSubmit={(e) => {
-                e.preventDefault();
-                const siteConfig = Object.fromEntries(
-                  new FormData(e.currentTarget),
-                );
+          <div className="flex flex-wrap gap-2 my-5">
+            <button
+              disabled={busy}
+              aria-pressed={!editing}
+              onClick={() => edit(false)}
+            >
+              Quản lý Ký hiệu ({db.signals.length})
+            </button>
+            <button
+              disabled={busy}
+              aria-pressed={editing}
+              onClick={() => edit(true)}
+            >
+              Chỉnh sửa Footer & Liên hệ
+            </button>
+          </div>
+          <div hidden={!editing}>
+            <FooterEditor
+              initial={db.siteConfig.footer}
+              disabled={
+                busy ||
+                db.siteMode === "readonly" ||
+                db.siteMode === "unavailable"
+              }
+              changed={setFooterDirty}
+              save={(footer) =>
                 run(async () => {
-                  try {
-                    const result = await api("siteConfig", {
-                      siteConfig,
-                      revision: db.siteRevision,
+                  const result = await api("site-config", {
+                    siteConfig: { footer },
+                    revision: db.siteRevision,
+                  });
+                  setDB({ ...db, ...result });
+                  setFooterDirty(false);
+                  notify(
+                    db.siteMode === "github"
+                      ? "Đã lưu chân trang. Tải lại trang học liệu để xem thay đổi."
+                      : "Đã lưu cấu hình Footer.",
+                  );
+                })
+              }
+            />
+            {db.siteMode === "unavailable" && (
+              <p role="alert">
+                Không đọc được cấu hình Footer. Kiểm tra quyền truy cập kho rồi
+                tải lại trang.
+              </p>
+            )}
+            {db.siteMode === "readonly" && <p>Chưa cấu hình lưu Footer.</p>}
+            {editing && msg && (
+              <div
+                className="footerToast"
+                role="status"
+                onClick={() => notify("")}
+              >
+                {msg}
+              </div>
+            )}
+          </div>
+          <div hidden={editing}>
+            <h1>Quản lý ký hiệu</h1>
+            <p>
+              {db.mode === "readonly"
+                ? "Vui lòng bật Vercel Storage -> Blob và Connect to Project trong Vercel Dashboard để kích hoạt tính năng lưu trực tiếp."
+                : db.mode === "github"
+                  ? "Đang lưu qua GitHub dự phòng. Tải lại trang học liệu để xem thay đổi."
+                  : db.mode === "blob"
+                    ? "Vercel Blob · Hãy đối chiếu tài liệu nghiệp vụ trước khi xuất bản."
+                    : "Bản cục bộ · Lưu trực tiếp trên máy phát triển."}
+            </p>
+
+            <div className="cmsGrid">
+              <div className="cmsList">
+                <label>
+                  <Search />{" "}
+                  <input
+                    aria-label="Tìm phiếu"
+                    placeholder="Tìm mã hoặc tên…"
+                    value={q}
+                    onChange={(e) => search(e.target.value)}
+                  />
+                </label>
+                <small>{filtered?.length} / 63 ký hiệu</small>
+                <div>
+                  {filtered?.map((x) => (
+                    <button
+                      key={x.id}
+                      disabled={busy}
+                      aria-pressed={id === x.id}
+                      onClick={() => {
+                        if (
+                          x.id !== id &&
+                          (!dirty || confirm("Bỏ thay đổi chưa lưu?"))
+                        ) {
+                          clear();
+                          select(x.id);
+                        }
+                      }}
+                    >
+                      <code>{x.id}</code>
+                      {x.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <form
+                key={id + version}
+                className="cmsEdit"
+                onChange={() => mark(true)}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const f = new FormData(e.currentTarget);
+                  const text = (key: string) => String(f.get(key) ?? "").trim();
+                  const signal = {
+                    ...current,
+                    ...Object.fromEntries(
+                      Object.keys(fields)
+                        .filter((k) => f.has(k))
+                        .map((k) => [k, text(k)]),
+                    ),
+                    keywords: text("keywords")
+                      .split(",")
+                      .map((x) => x.trim())
+                      .filter(Boolean),
+                  };
+                  if (id !== "D13") {
+                    signal.isEmergency = f.has("urgent");
+                    signal.environment = f.getAll(
+                      "env",
+                    ) as Signal["environment"];
+                    if (!signal.environment.length) {
+                      notify("Chọn ít nhất một môi trường.");
+                      return;
+                    }
+                    signal.subGroup = text("category");
+                    if (f.has("status"))
+                      signal.status = text("status") as Signal["status"];
+                    if (current.direction)
+                      signal.direction = {
+                        surfaceToDiver: text("down"),
+                        diverToSurface: text("up"),
+                      };
+                  }
+                  run(async () => {
+                    if (file) {
+                      const body = new FormData();
+                      body.set("file", file);
+                      body.set("id", id);
+                      signal.imageUrl = (await api("upload", body)).imageUrl;
+                    }
+                    const result = await api("signals", {
+                      signal,
+                      revision: db.revision,
                     });
                     setDB({
                       ...db,
-                      siteConfig: result.siteConfig,
-                      siteRevision: result.siteRevision,
+                      revision: result.revision,
+                      signals: result.signals,
                     });
-                    siteNotice(success);
-                  } catch (error) {
-                    siteNotice(
-                      error instanceof Error ? error.message : "Không thể lưu.",
-                    );
-                  }
-                });
-              }}
-            >
-              <fieldset disabled={busy || db.mode === "readonly"}>
-                <label>
-                  Mô tả
-                  <textarea
-                    required
-                    maxLength={400}
-                    name="description"
-                    defaultValue={db.siteConfig.description}
-                  />
-                </label>
-                <label>
-                  Lưu ý sử dụng
-                  <textarea
-                    required
-                    maxLength={600}
-                    name="notice"
-                    defaultValue={db.siteConfig.notice}
-                  />
-                </label>
-                <label>
-                  Đơn vị liên hệ
-                  <input
-                    name="contact"
-                    maxLength={200}
-                    defaultValue={db.siteConfig.contact}
-                  />
-                </label>
-                <div className="cmsCols">
-                  <label>
-                    Điện thoại
-                    <input
-                      name="phone"
-                      type="tel"
-                      maxLength={32}
-                      defaultValue={db.siteConfig.phone}
-                    />
-                  </label>
-                  <label>
-                    Email
-                    <input
-                      name="email"
-                      type="email"
-                      maxLength={160}
-                      defaultValue={db.siteConfig.email}
-                    />
-                  </label>
-                </div>
-                <button className="cmsSave">
-                  <Save />
-                  Lưu chân trang
-                </button>
-              </fieldset>
-            </form>
-            {siteMsg && (
-              <p role="status" className="cmsNotice">
-                {siteMsg}
-              </p>
-            )}
-          </details>
-          <div className="cmsGrid">
-            <div className="cmsList">
-              <label>
-                <Search />{" "}
-                <input
-                  aria-label="Tìm phiếu"
-                  placeholder="Tìm mã hoặc tên…"
-                  value={q}
-                  onChange={(e) => search(e.target.value)}
-                />
-              </label>
-              <small>{filtered?.length} / 63 ký hiệu</small>
-              <div>
-                {filtered?.map((x) => (
-                  <button
-                    key={x.id}
-                    disabled={busy}
-                    aria-pressed={id === x.id}
-                    onClick={() => {
-                      if (
-                        x.id !== id &&
-                        (!dirty || confirm("Bỏ thay đổi chưa lưu?"))
-                      ) {
-                        clear();
-                        select(x.id);
-                      }
-                    }}
-                  >
-                    <code>{x.id}</code>
-                    {x.name}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <form
-              key={id + version}
-              className="cmsEdit"
-              onChange={() => mark(true)}
-              onSubmit={(e) => {
-                e.preventDefault();
-                const f = new FormData(e.currentTarget);
-                const text = (key: string) => String(f.get(key) ?? "").trim();
-                const signal = {
-                  ...current,
-                  ...Object.fromEntries(
-                    Object.keys(fields)
-                      .filter((k) => f.has(k))
-                      .map((k) => [k, text(k)]),
-                  ),
-                  keywords: text("keywords")
-                    .split(",")
-                    .map((x) => x.trim())
-                    .filter(Boolean),
-                };
-                if (id !== "D13") {
-                  signal.isEmergency = f.has("urgent");
-                  signal.environment = f.getAll("env") as Signal["environment"];
-                  if (!signal.environment.length) {
-                    notify("Chọn ít nhất một môi trường.");
-                    return;
-                  }
-                  signal.subGroup = text("category");
-                  if (f.has("status"))
-                    signal.status = text("status") as Signal["status"];
-                  if (current.direction)
-                    signal.direction = {
-                      surfaceToDiver: text("down"),
-                      diverToSurface: text("up"),
-                    };
-                }
-                run(async () => {
-                  if (file) {
-                    const body = new FormData();
-                    body.set("file", file);
-                    body.set("id", id);
-                    signal.imageUrl = (await api("upload", body)).imageUrl;
-                  }
-                  const result = await api("signals", {
-                    signal,
-                    revision: db.revision,
+                    clear();
+                    notify(success);
                   });
-                  setDB({
-                    ...db,
-                    revision: result.revision,
-                    signals: result.signals,
-                  });
-                  clear();
-                  notify(success);
-                });
-              }}
-            >
-              <div className="cmsTitle">
-                <code>{id}</code>
-                <b>{current.groupName}</b>
-                {dirty && <small>Chưa lưu</small>}
-              </div>
-              <fieldset disabled={busy || db.mode === "readonly"}>
-                <div className="cmsPhoto">
-                  <Image
-                    src={preview || current.imageUrl}
-                    width={160}
-                    height={128}
-                    alt={id}
-                    unoptimized
-                  />
-                  <label>
-                    <span>
-                      <Upload />
-                      Thay ảnh minh họa
-                    </span>
-                    <small>JPG, PNG hoặc WebP · tối đa 4 MB</small>
-                    <input
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      onChange={(e) => {
-                        const next = e.target.files?.[0];
-                        if (next && next.size > 4194304) {
-                          notify("Ảnh vượt quá 4 MB.");
-                          e.target.value = "";
-                          setFile(undefined);
-                          show("");
-                          return;
-                        }
-                        notify("");
-                        setFile(next);
-                        if (!next) {
-                          show("");
-                          return;
-                        }
-                        const reader = new FileReader();
-                        reader.onload = () => show(String(reader.result));
-                        reader.readAsDataURL(next);
-                      }}
-                    />
-                  </label>
+                }}
+              >
+                <div className="cmsTitle">
+                  <code>{id}</code>
+                  <b>{current.groupName}</b>
+                  {dirty && <small>Chưa lưu</small>}
                 </div>
-                {current.direction && (
-                  <div className="cmsCols">
-                    <label>
-                      ↓ Gửi xuống
-                      <textarea
-                        name="down"
-                        required
-                        disabled={id === "D13"}
-                        defaultValue={current.direction.surfaceToDiver}
-                      />
-                    </label>
-                    <label>
-                      ↑ Gửi lên
-                      <textarea
-                        name="up"
-                        required
-                        disabled={id === "D13"}
-                        defaultValue={current.direction.diverToSurface}
-                      />
-                    </label>
-                  </div>
-                )}
-                {Object.entries(fields).map(([key, title]) => (
-                  <label key={key}>
-                    {title}
-                    <textarea
-                      name={key}
-                      required
-                      maxLength={key === "name" ? 180 : 2000}
-                      disabled={id === "D13" && key !== "source"}
-                      defaultValue={current[key as keyof typeof fields]}
+                <fieldset disabled={busy || db.mode === "readonly"}>
+                  <div className="cmsPhoto">
+                    <Image
+                      src={preview || current.imageUrl}
+                      width={160}
+                      height={128}
+                      alt={id}
+                      unoptimized
                     />
-                  </label>
-                ))}
-                <label>
-                  Từ khóa, phân cách bằng dấu phẩy
-                  <textarea
-                    name="keywords"
-                    defaultValue={current.keywords.join(", ")}
-                  />
-                </label>
-                <fieldset disabled={id === "D13"}>
-                  <div className="cmsCols">
                     <label>
-                      Danh mục
-                      <select name="category" defaultValue={current.subGroup}>
-                        {Array.from(
-                          new Set(
-                            db.signals
-                              .filter((x) => x.group === current.group)
-                              .map((x) => x.subGroup),
-                          ),
-                        ).map((v) => (
-                          <option key={v}>{v}</option>
-                        ))}
-                      </select>
-                    </label>
-                    <label>
-                      Trạng thái
-                      <select
-                        name="status"
-                        defaultValue={current.status}
-                        disabled={["T20", "X01"].includes(id)}
-                      >
-                        <option value="inherited">Kế thừa</option>
-                        <option value="proposed">Đề xuất cần thẩm định</option>
-                      </select>
-                    </label>
-                  </div>
-                  <div className="cmsChecks">
-                    {Object.entries(environments).map(([key, title]) => (
-                      <label key={key}>
-                        <input
-                          type="checkbox"
-                          name="env"
-                          value={key}
-                          defaultChecked={current.environment.some(
-                            (x) => x === key,
-                          )}
-                        />
-                        {title}
-                      </label>
-                    ))}
-                    <label>
+                      <span>
+                        <Upload />
+                        Thay ảnh minh họa
+                      </span>
+                      <small>JPG, PNG hoặc WebP · tối đa 4 MB</small>
                       <input
-                        name="urgent"
-                        type="checkbox"
-                        defaultChecked={current.isEmergency}
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={(e) => {
+                          const next = e.target.files?.[0];
+                          if (next && next.size > 4194304) {
+                            notify("Ảnh vượt quá 4 MB.");
+                            e.target.value = "";
+                            setFile(undefined);
+                            show("");
+                            return;
+                          }
+                          notify("");
+                          setFile(next);
+                          if (!next) {
+                            show("");
+                            return;
+                          }
+                          const reader = new FileReader();
+                          reader.onload = () => show(String(reader.result));
+                          reader.readAsDataURL(next);
+                        }}
                       />
-                      Khẩn cấp
                     </label>
                   </div>
+                  {current.direction && (
+                    <div className="cmsCols">
+                      <label>
+                        ↓ Gửi xuống
+                        <textarea
+                          name="down"
+                          required
+                          disabled={id === "D13"}
+                          defaultValue={current.direction.surfaceToDiver}
+                        />
+                      </label>
+                      <label>
+                        ↑ Gửi lên
+                        <textarea
+                          name="up"
+                          required
+                          disabled={id === "D13"}
+                          defaultValue={current.direction.diverToSurface}
+                        />
+                      </label>
+                    </div>
+                  )}
+                  {Object.entries(fields).map(([key, title]) => (
+                    <label key={key}>
+                      {title}
+                      <textarea
+                        name={key}
+                        required
+                        maxLength={key === "name" ? 180 : 2000}
+                        disabled={id === "D13" && key !== "source"}
+                        defaultValue={current[key as keyof typeof fields]}
+                      />
+                    </label>
+                  ))}
+                  <label>
+                    Từ khóa, phân cách bằng dấu phẩy
+                    <textarea
+                      name="keywords"
+                      defaultValue={current.keywords.join(", ")}
+                    />
+                  </label>
+                  <fieldset disabled={id === "D13"}>
+                    <div className="cmsCols">
+                      <label>
+                        Danh mục
+                        <select name="category" defaultValue={current.subGroup}>
+                          {Array.from(
+                            new Set(
+                              db.signals
+                                .filter((x) => x.group === current.group)
+                                .map((x) => x.subGroup),
+                            ),
+                          ).map((v) => (
+                            <option key={v}>{v}</option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        Trạng thái
+                        <select
+                          name="status"
+                          defaultValue={current.status}
+                          disabled={["T20", "X01"].includes(id)}
+                        >
+                          <option value="inherited">Kế thừa</option>
+                          <option value="proposed">
+                            Đề xuất cần thẩm định
+                          </option>
+                        </select>
+                      </label>
+                    </div>
+                    <div className="cmsChecks">
+                      {Object.entries(environments).map(([key, title]) => (
+                        <label key={key}>
+                          <input
+                            type="checkbox"
+                            name="env"
+                            value={key}
+                            defaultChecked={current.environment.some(
+                              (x) => x === key,
+                            )}
+                          />
+                          {title}
+                        </label>
+                      ))}
+                      <label>
+                        <input
+                          name="urgent"
+                          type="checkbox"
+                          defaultChecked={current.isEmergency}
+                        />
+                        Khẩn cấp
+                      </label>
+                    </div>
+                  </fieldset>
                 </fieldset>
-              </fieldset>
-              <div className="cmsActions">
-                {notice}
-                <button type="button" disabled={busy || !dirty} onClick={clear}>
-                  Hủy sửa
-                </button>
-                <button
-                  className="cmsSave"
-                  disabled={!dirty || busy || db.mode === "readonly"}
-                >
-                  <Save />
-                  {busy ? "Đang lưu…" : "Lưu phiếu"}
-                </button>
-              </div>
-            </form>
+                <div className="cmsActions">
+                  {notice}
+                  <button
+                    type="button"
+                    disabled={busy || !dirty}
+                    onClick={clear}
+                  >
+                    Hủy sửa
+                  </button>
+                  <button
+                    className="cmsSave"
+                    disabled={!dirty || busy || db.mode === "readonly"}
+                  >
+                    <Save />
+                    {busy ? "Đang lưu…" : "Lưu phiếu"}
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
         </>
       )}

@@ -42,13 +42,37 @@ const blob = {
     return file;
   },
 };
-function fetchMock(url) {
+const remote = new Map(
+  [
+    ["signals.json", bundled],
+    ["siteConfig.json", defaults],
+  ].map(([key, value]) => [
+    key,
+    {
+      content: Buffer.from(JSON.stringify(value)).toString("base64"),
+      sha: "old",
+    },
+  ]),
+);
+function fetchMock(url, init) {
+  if (new URL(url).hostname === "api.github.com") {
+    const key = new URL(url).pathname.split("/").at(-1);
+    if (init.method === "GET") return Response.json(remote.get(key));
+    const body = JSON.parse(init.body);
+    assert.equal(body.sha, remote.get(key)?.sha);
+    remote.set(key, { content: body.content, sha: "next" });
+    return Response.json({
+      content: { sha: "next" },
+      commit: { sha: "a".repeat(40) },
+    });
+  }
   const file = files.get(new URL(url).pathname.slice(1));
   return new Response(file.content);
 }
 
 for (const file of [
   "lib/adminAuth",
+  "lib/adminStorage",
   "lib/dataStore",
   "app/api/admin/handler",
 ]) {
@@ -147,7 +171,10 @@ try {
     (
       await request("siteConfig", {
         revision: local.siteRevision,
-        siteConfig: { ...defaults, contact: "Local" },
+        siteConfig: {
+          ...defaults,
+          footer: { ...defaults.footer, address: "Local" },
+        },
       })
     ).status,
     200,
@@ -180,15 +207,54 @@ try {
   assert.equal(
     (
       await request("siteConfig", {
-        siteConfig: { ...defaults, contact: "Blob" },
+        siteConfig: {
+          ...defaults,
+          footer: { ...defaults.footer, address: "Blob" },
+        },
         revision: initial.siteRevision,
       })
     ).status,
     200,
   );
-  assert.equal((await modules.dataStore.getSiteConfig()).contact, "Blob");
+  assert.equal(
+    (await modules.dataStore.getSiteConfig()).footer.address,
+    "Blob",
+  );
   assert.equal(files.size, 3);
 
+  delete env.BLOB_READ_WRITE_TOKEN;
+  Object.assign(env, {
+    GITHUB_OWNER: "mock",
+    GITHUB_REPO: "test",
+    GITHUB_TOKEN: "test",
+  });
+  const backup = await (await request("signals")).json();
+  assert.equal(backup.mode, "github");
+  const uploaded = await (await request("upload", form)).json();
+  assert.match(uploaded.imageUrl, /raw.githubusercontent.com/);
+  assert.equal(
+    (
+      await request("signals", {
+        revision: backup.revision,
+        signal: { ...signal, imageUrl: uploaded.imageUrl },
+      })
+    ).status,
+    200,
+  );
+  assert.equal((await modules.dataStore.getSignals())[0].name, "Test");
+  assert.equal(
+    (
+      await request("siteConfig", {
+        revision: backup.siteRevision,
+        siteConfig: { footer: { ...defaults.footer, address: "Backup" } },
+      })
+    ).status,
+    200,
+  );
+  assert.equal(
+    (await modules.dataStore.getSiteConfig()).footer.address,
+    "Backup",
+  );
   await request("logout", {});
   assert.equal((await request("signals")).status, 401);
   console.log("Admin auth, local save, image, conflict and mocked Blob OK");

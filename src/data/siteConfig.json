@@ -1,7 +1,32 @@
 {
-  "description": "Học liệu liên lạc dưới nước cho lực lượng PCCC và CNCH.",
-  "notice": "Phục vụ học tập, tra cứu nội bộ; không thay thế quy trình liên lạc và phương án bảo đảm an toàn thực tế.",
-  "contact": "",
-  "email": "",
-  "phone": ""
+  "footer": {
+    "brandName": "Tín Hiệu",
+    "brandHighlight": "Lặn",
+    "description": "Kiến thức lặn biển ngắn gọn, dễ hiểu và đặt an toàn lên hàng đầu.",
+    "copyright": "© 2026 Tín Hiệu Lặn. Bảo lưu mọi quyền.",
+    "disclaimer": "Phục vụ học tập, tra cứu nội bộ; không thay thế quy trình liên lạc và phương án bảo đảm an toàn thực tế.",
+    "contactTitle": "Liên hệ",
+    "address": "Hà Nội, Việt Nam",
+    "email": "tungdk@daihocpccc.edu.vn",
+    "phone": "0869260300",
+    "referencesTitle": "Tài liệu tham khảo",
+    "references": [
+      {
+        "label": "PADI – Mẹo lặn đêm",
+        "url": "https://blog.padi.com/night-diving-tips/"
+      },
+      {
+        "label": "ERDI – Night Ops Standards",
+        "url": "https://www.tdisdi.com/wp-content/uploads/files/sandp/currentYear/ERDI/part%203/pdf/individual/ERDI%20Ops%20Standards_13_Night_Ops.pdf"
+      },
+      {
+        "label": "SSI – Touch Communication",
+        "url": "https://training.divessi.com/index.php?id=74215470"
+      },
+      {
+        "label": "Kaushal & Kaddoum – Underwater Optical Communication",
+        "url": "https://pure.etsmtl.ca/en/publications/underwater-optical-wireless-communication/"
+      }
+    ]
+  }
 }

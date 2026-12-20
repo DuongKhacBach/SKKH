@@ -100,8 +100,7 @@ h1 {
   margin: 9px 0;
 }
 p,
-small,
-footer {
+small {
   color: var(--muted);
 }
 label,
@@ -231,10 +230,6 @@ strong,
 aside {
   color: var(--warn);
   font-size: 14px;
-}
-footer {
-  padding: 40px 0;
-  font-size: 13px;
 }
 dialog {
   margin: auto;
@@ -515,25 +510,6 @@ select {
   color: var(--red);
   background: #ef444414;
 }
-footer {
-  margin-top: 40px;
-  border-top: 1px solid var(--edge);
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 18px;
-}
-footer > p {
-  width: 100%;
-  padding-top: 18px;
-  border-top: 1px solid var(--edge);
-}
-footer section {
-  flex-wrap: wrap;
-}
-footer .logo {
-  margin-bottom: 10px;
-}
 body:has(dialog:modal) {
   overflow: hidden;
 }
@@ -565,13 +541,6 @@ body:has(dialog:modal) {
   }
   .prompts button {
     font-size: 13px;
-  }
-  footer section {
-    gap: 10px;
-  }
-  footer section button {
-    padding: 6px 0;
-    font-size: 12px;
   }
 }
 .empty {
@@ -1152,9 +1121,6 @@ header kbd {
 .helper button svg {
   width: 17px;
 }
-.landing footer {
-  margin-top: 48px;
-}
 @media (max-width: 1100px) {
   .glass {
     width: 54%;
@@ -1602,9 +1568,6 @@ nav .availability:not(:empty) {
 .flashTools button[aria-pressed="true"] {
   color: var(--cyan);
   background: #06b6d412;
-}
-footer .availability {
-  width: 100%;
 }
 .review {
   flex-wrap: wrap;
@@ -2179,36 +2142,46 @@ header .aiTrigger {
     }
   }
 }
-footer .contactBlock {
-  display: grid;
-  gap: 6px;
-  align-content: start;
-  overflow-wrap: anywhere;
-  min-width: 0;
-}
-footer > div:first-child {
-  max-width: 400px;
-  overflow-wrap: anywhere;
-}
-footer > p {
-  overflow-wrap: anywhere;
-}
-footer .contactBlock a:hover {
-  color: var(--cyan);
+@media (min-width: 960px) {
 }
 
-@media (min-width: 960px) {
-  footer {
-    display: grid;
-    grid-template-columns: 1.25fr 1fr 1fr;
-    align-items: start;
-  }
-  footer > p {
-    grid-column: 1/-1;
-  }
-  footer section {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0;
-  }
+.siteFooter {
+  margin-top: 48px;
+  color: #cbd5e1;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  text-align: left;
+  --muted: #cbd5e1;
+  --cyan: #38bdf8;
+}
+.siteFooter h3 {
+  color: #f8fafc;
+  font-weight: 700;
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+.siteFooter a:not(:first-child),
+.siteFooter li a,
+.siteFooter a[href="/admin"] {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding-block: 4px;
+}
+.siteFooter a:hover {
+  color: #38bdf8;
+}
+.siteFooter svg {
+  flex: none;
+}
+.siteFooter svg:not(.lucide-waves) {
+  width: 16px;
+  height: 16px;
+  align-self: flex-start;
+  margin-top: 3px;
+  color: #38bdf8;
+}
+.siteFooter .availability {
+  font-size: 12px;
 }

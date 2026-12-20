@@ -241,15 +241,23 @@
     font-size: 16px;
   }
 }
-.cmsFooter {
-  margin-top: 18px;
-  background: var(--card);
-  border: 1px solid var(--edge);
-  border-radius: 16px;
-  padding: 16px 20px;
-}
-.cmsFooter summary {
-  cursor: pointer;
+.cms button[aria-pressed="true"] {
   color: var(--cyan);
-  font-weight: 600;
+  background: #06b6d41a;
+}
+.cms h2 {
+  font-size: 18px;
+  font-weight: 700;
+}
+.footerToast {
+  position: fixed;
+  right: 16px;
+  bottom: 24px;
+  max-width: min(420px, 90vw);
+  padding: 16px;
+  border: 1px solid #38bdf8;
+  border-radius: 12px;
+  background: #071e36;
+  color: #fff;
+  z-index: 100;
 }
