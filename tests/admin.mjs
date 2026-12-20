@@ -60,6 +60,8 @@ function fetchMock(url, init) {
     if (init.method === "GET") return Response.json(remote.get(key));
     const body = JSON.parse(init.body);
     assert.equal(body.sha, remote.get(key)?.sha);
+    if (key.endsWith("siteConfig.json"))
+      assert.equal(body.message, "cms: update footer config");
     remote.set(key, { content: body.content, sha: "next" });
     return Response.json({
       content: { sha: "next" },
@@ -254,6 +256,17 @@ try {
   assert.equal(
     (await modules.dataStore.getSiteConfig()).footer.address,
     "Backup",
+  );
+  assert.equal(
+    (
+      await request("siteConfig", {
+        footer: {
+          ...defaults.footer,
+          references: [{ label: "bad", url: "javascript:test" }],
+        },
+      })
+    ).status,
+    400,
   );
   await request("logout", {});
   assert.equal((await request("signals")).status, 401);

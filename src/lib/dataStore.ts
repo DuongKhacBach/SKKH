@@ -16,7 +16,15 @@ const hash = (content: Buffer) =>
   createHash("sha256").update(content).digest("hex");
 import { github, AdminError } from "./adminStorage";
 export { AdminError };
-export function mode() {
+export function mode(key?: "signals" | "siteConfig") {
+  if (
+    key === "siteConfig" &&
+    process.env.NODE_ENV === "production" &&
+    process.env.GITHUB_TOKEN &&
+    process.env.GITHUB_OWNER &&
+    process.env.GITHUB_REPO
+  )
+    return "github";
   if (process.env.BLOB_READ_WRITE_TOKEN) return "blob";
   if (process.env.NODE_ENV === "development") return "local";
   return process.env.GITHUB_TOKEN &&
@@ -36,7 +44,7 @@ type Key = keyof Records;
 type Snapshot<K extends Key> = { value: Records[K]; revision: string };
 const memory = new Map<Key, { snapshot: Snapshot<Key>; until: number }>();
 async function read<K extends Key>(key: K): Promise<Snapshot<K>> {
-  if (mode() === "github") {
+  if (mode(key) === "github") {
     const file = await github("src/data/" + key + ".json");
     if (!file?.content)
       throw new AdminError("Không đọc được dữ liệu CMS.", 502);
@@ -119,7 +127,7 @@ export async function catalog() {
     signals: check(rows.value),
     revision: rows.revision,
     siteConfig: site.value.footer ? site.value : defaults,
-    siteMode: !site.revision ? "unavailable" : mode(),
+    siteMode: !site.revision ? "unavailable" : mode("siteConfig"),
     siteRevision: site.revision,
     mode: mode(),
   };
@@ -138,10 +146,13 @@ async function write<K extends Key>(
 ) {
   const content = JSON.stringify(value, null, 2) + "\n";
   let next: string;
-  if (mode() === "github") {
+  if (mode(key) === "github") {
     const result = await github("src/data/" + key + ".json", {
       branch: "main",
-      message: "cms: update " + key,
+      message:
+        key === "siteConfig"
+          ? "cms: update footer config"
+          : "cms: update signals",
       sha: revision,
       content: Buffer.from(content).toString("base64"),
     });
