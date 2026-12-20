@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { Share, PlusSquare, Download, X } from "lucide-react";
-import { BrandLogo } from "./BrandLogo";
+import { BrandLogo, BrandText } from "./BrandLogo";
 import { useAIModal } from "./AIAssistantDrawer";
 export function InstallAppPrompt() {
   const { pwa } = useAIModal();
@@ -29,7 +29,7 @@ export function InstallAppPrompt() {
           <X />
         </button>
         <BrandLogo size={68} />
-        <h2>Cài Tín Hiệu Lặn</h2>
+        <h2>Cài <BrandText /></h2>
         {pwa.ios ? (
           <ol>
             <li>

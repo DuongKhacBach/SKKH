@@ -10,6 +10,11 @@ export interface SiteConfig {
   footer: {
     brandName: string;
     brandHighlight: string;
+    footerName?: string;
+    heroName?: string;
+    heroBadge?: string;
+    heroTitle?: string;
+    heroDescription?: string;
     description: string;
     contactTitle: string;
     email: string;
@@ -20,4 +25,8 @@ export interface SiteConfig {
     copyright: string;
     disclaimer: string;
   };
+}
+
+export function brandText(f: SiteConfig["footer"]) {
+  return [f.brandName, f.brandHighlight].filter(Boolean).join(" ");
 }

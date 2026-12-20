@@ -6,7 +6,7 @@ import Image from "next/image";
 import { ArrowLeft, LogOut, Save, Upload, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { LogoEditor } from "./LogoEditor";
-import { BrandLogo } from "../../components/BrandLogo";
+import { BrandLogo, BrandText } from "../../components/BrandLogo";
 import type { DivingSignal as Signal } from "../../types/signal";
 import "./admin.css";
 import type { SiteConfig } from "../../types/siteConfig";
@@ -139,7 +139,7 @@ export default function Admin() {
     <main className="cms">
       <div className="cmsBar">
         <BrandLogo size={40} />
-        <strong>Tín Hiệu Lặn</strong>
+        <strong><BrandText /></strong>
         <Link
           href="/"
           onClick={(e) => {
@@ -268,8 +268,8 @@ export default function Admin() {
                   setFooterDirty(false);
                   notify(
                     db.siteMode === "github"
-                      ? "Đã lưu chân trang. Tải lại trang học liệu để xem thay đổi."
-                      : "Đã lưu cấu hình Footer.",
+                      ? "Đã lưu chân trang và thương hiệu. Tải lại trang học liệu để xem thay đổi."
+                      : "Đã lưu chân trang và thương hiệu.",
                   );
                 })
               }

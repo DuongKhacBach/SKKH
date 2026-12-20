@@ -182,6 +182,9 @@ async function write<K extends Key>(
   return next;
 }
 
+function optionalText(value: unknown, max: number) {
+  return value == null || value === "" ? "" : field(value, max);
+}
 function field(value: unknown, max = 2000) {
   if (typeof value !== "string" || !value.trim() || value.length > max)
     throw new AdminError("Kiểm tra nội dung trống hoặc vượt giới hạn.");
@@ -293,7 +296,15 @@ export function saveSiteConfig(input: SiteConfig, revision?: string) {
     const nextFooter = {
       footer: {
         brandName: field(f.brandName, 100),
-        brandHighlight: field(f.brandHighlight, 100),
+        brandHighlight: optionalText(f.brandHighlight, 100),
+        footerName: optionalText(f.footerName, 100),
+        heroName: optionalText(f.heroName, 100),
+        heroBadge: optionalText(f.heroBadge ?? defaults.footer.heroBadge, 100),
+        heroTitle: optionalText(f.heroTitle ?? defaults.footer.heroTitle, 200),
+        heroDescription: optionalText(
+          f.heroDescription ?? defaults.footer.heroDescription,
+          400,
+        ),
         description: field(f.description, 400),
         copyright: field(f.copyright, 300),
         disclaimer: field(f.disclaimer, 600),
@@ -374,6 +385,7 @@ function normalizeSite(value: SiteConfig) {
   const config = value?.footer ? value : defaults;
   return {
     ...config,
+    footer: { ...defaults.footer, ...config.footer },
     branding: config.branding?.logoUrl ? config.branding : defaults.branding,
   };
 }

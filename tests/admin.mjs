@@ -296,11 +296,25 @@ try {
     (
       await request("siteConfig", {
         revision: backup.siteRevision,
-        siteConfig: { footer: { ...defaults.footer, address: "Backup" } },
+        siteConfig: {
+          footer: {
+            ...defaults.footer,
+            address: "Backup",
+            brandName: "Test",
+            brandHighlight: "",
+            heroName: "Home",
+            footerName: "Footer",
+          },
+        },
       })
     ).status,
     200,
   );
+  const edited = (await modules.dataStore.getSiteConfig()).footer;
+  assert.equal(edited.brandName, "Test");
+  assert.equal(edited.brandHighlight, "");
+  assert.equal(edited.heroName, "Home");
+  assert.equal(edited.footerName, "Footer");
   assert.equal(
     (await modules.dataStore.getSiteConfig()).footer.address,
     "Backup",

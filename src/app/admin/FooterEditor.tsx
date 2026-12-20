@@ -27,9 +27,16 @@ export function FooterEditor({
   ) {
     const props = {
       name: key,
-      required: true,
+      required: ![
+        "brandHighlight",
+        "footerName",
+        "heroName",
+        "heroBadge",
+        "heroTitle",
+        "heroDescription",
+      ].includes(key),
       maxLength,
-      value: data[key],
+      value: data[key] ?? "",
       onChange: (
         e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
       ) => update({ [key]: e.target.value }),
@@ -60,11 +67,30 @@ export function FooterEditor({
         }}
       >
         <fieldset disabled={disabled} className="min-w-0">
+          <div className="cmsEdit mb-4">
+            <h2>Chữ bên cạnh logo</h2>
+            <p>
+              Tên chung xuất hiện ở đầu trang, chân trang, trang chủ, trợ lý AI
+              và ứng dụng. Để trống tên riêng để dùng tên chung.
+            </p>
+            <div className="grid gap-4 md:grid-cols-2">
+              {field("brandName", "Tên chung / đầu trang", 100)}
+              {field("brandHighlight", "Phần nhấn màu (tùy chọn)", 100)}
+              {field("footerName", "Tên riêng ở chân trang", 100)}
+              {field("heroName", "Tên riêng trong tiêu đề trang chủ", 100)}
+            </div>
+            <strong className="break-words">
+              {data.brandName}{" "}
+              <span className="text-cyan-500">{data.brandHighlight}</span>
+            </strong>
+            <h2>Banner trang chủ</h2>
+            {field("heroBadge", "Nhãn phía trên tiêu đề", 100)}
+            {field("heroTitle", "Tiêu đề sau tên thương hiệu", 200)}
+            {field("heroDescription", "Mô tả trang chủ", 400)}
+          </div>
           <div className="grid gap-4 md:grid-cols-2">
             <div className="cmsEdit">
-              <h2>Thương hiệu & Mô tả</h2>
-              {field("brandName", "Tên thương hiệu", 100)}
-              {field("brandHighlight", "Chữ nhấn màu", 100)}
+              <h2>Nội dung chân trang</h2>
               {field("description", "Mô tả ngắn", 400)}
               {field("copyright", "Dòng bản quyền", 300)}
               {field("disclaimer", "Miễn trừ trách nhiệm", 600)}
@@ -145,7 +171,7 @@ export function FooterEditor({
             <h2>Xem trước trực tiếp</h2>
             <button className="cmsSave">
               <Save />
-              Lưu cấu hình Footer
+              Lưu Footer & Thương hiệu
             </button>
           </div>
         </fieldset>

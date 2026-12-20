@@ -1,11 +1,13 @@
+import { brandText } from "../types/siteConfig";
 import type { MetadataRoute } from "next";
 import { site } from "../lib/site";
 export const dynamic = "force-dynamic";
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  const name = brandText((await site()).footer);
   const { logoUrl, icon192, maskable } = (await site()).branding;
   return {
-    name: "Tín Hiệu Lặn — PCCC & CNCH",
-    short_name: "Tín Hiệu Lặn",
+    name: name + " — PCCC & CNCH",
+    short_name: name,
     start_url: "/",
     scope: "/",
     display: "standalone",

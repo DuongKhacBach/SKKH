@@ -46,7 +46,7 @@ import { makeSearch } from "../lib/searchSignals";
 import { motion } from "framer-motion";
 import clsx from "clsx";
 
-import type { SiteConfig } from "../types/siteConfig";
+import { brandText, type SiteConfig } from "../types/siteConfig";
 import { useMemo } from "react";
 import type { DivingSignal as Signal } from "../types/signal";
 type Props = { data: Signal[]; site: SiteConfig };
@@ -108,12 +108,12 @@ const environments = {
   low_visibility: "Tầm nhìn hạn chế",
   surface: "Mặt nước",
 };
-function Brand() {
+function Brand({ f }: { f: SiteConfig["footer"] }) {
   return (
     <span className="brand">
       <BrandLogo size={40} />
       <span>
-        Tín Hiệu <em>Lặn</em>
+        {f.brandName} <em>{f.brandHighlight}</em>
       </span>
     </span>
   );
@@ -127,6 +127,8 @@ export default function Home(props: Props) {
   );
 }
 function Library({ data, site }: Props) {
+  const f = site.footer,
+    name = brandText(f);
   const find = useMemo(() => makeSearch(data), [data]);
   const categories = useMemo(() => makeCategories(data), [data]);
   const availability = useOffline();
@@ -449,7 +451,7 @@ function Library({ data, site }: Props) {
       >
         <div className="wrap flex items-center justify-between">
           <button className="logo" onClick={() => go(-1)}>
-            <Brand />
+            <Brand f={site.footer} />
           </button>
           <div
             className="primaryNav"
@@ -547,15 +549,12 @@ function Library({ data, site }: Props) {
                 />
                 <div className="wrap">
                   <div className="glass">
-                    <div className="pill">HỌC LIỆU NGHIỆP VỤ • PCCC & CNCH</div>
+                    {f.heroBadge && <div className="pill">{f.heroBadge}</div>}
                     <h1>
-                      <span>TÍN HIỆU LẶN</span> CHO LỰC LƯỢNG CẢNH SÁT PCCC VÀ
-                      CNCH
+                      <span>{(f.heroName || name).toUpperCase()}</span>{" "}
+                      {f.heroTitle}
                     </h1>
-                    <p>
-                      Tra cứu tín hiệu dưới nước và luyện cách phối hợp an toàn
-                      cùng đồng đội.
-                    </p>
+                    {f.heroDescription && <p>{f.heroDescription}</p>}
 
                     <div className="actions">
                       <label>
@@ -661,7 +660,7 @@ function Library({ data, site }: Props) {
                 <article className="helper">
                   <h2>
                     <Sparkles />
-                    Trợ lý AI Tín Hiệu Lặn
+                    Trợ lý AI {name}
                   </h2>
                   <form
                     className="quickAsk"
@@ -726,7 +725,7 @@ function Library({ data, site }: Props) {
                   [
                     "Tra cứu tín hiệu",
                     "Luyện tập Flashcard",
-                    "Trợ lý AI Tín Hiệu Lặn",
+                    "Trợ lý AI " + name,
                     "Quy ước & Giới thiệu",
                     "Tài liệu đối chiếu",
                   ][tab]

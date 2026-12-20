@@ -1,5 +1,5 @@
 "use client";
-import { BrandLogo } from "./BrandLogo";
+import { BrandLogo, BrandText } from "./BrandLogo";
 import { sources } from "../data/publicSafety";
 import {
   createContext,
@@ -534,7 +534,7 @@ export function AIAssistantDrawer({ data }: { data: Signal[] }) {
           </button>
           <article className="chat">
             <BrandLogo size={32} />
-            <h2>Trợ lý AI Tín Hiệu Lặn</h2>
+            <h2>Trợ lý AI <BrandText /></h2>
             {!desktop && (
               <>
                 {promptsList}

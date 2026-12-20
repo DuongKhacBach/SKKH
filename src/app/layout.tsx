@@ -1,3 +1,4 @@
+import { brandText } from "../types/siteConfig";
 import type { Metadata } from "next";
 import { site, origin } from "../lib/site";
 import { BrandProvider } from "../components/BrandLogo";
@@ -11,15 +12,16 @@ const sans = Be_Vietnam_Pro({
 });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--mono" });
 export async function generateMetadata(): Promise<Metadata> {
+  const name = brandText((await site()).footer);
   const { logoUrl, logoAlt, apple } = (await site()).branding;
-  const title = "Tín hiệu lặn | PCCC & CNCH";
+  const title = name + " | PCCC & CNCH";
   return {
     title,
     metadataBase: new URL(origin),
-    applicationName: "Tín Hiệu Lặn",
+    applicationName: name,
     appleWebApp: {
       capable: true,
-      title: "Tín Hiệu Lặn",
+      title: name,
       statusBarStyle: "black-translucent",
     },
     icons: { icon: logoUrl, shortcut: logoUrl, apple: apple || logoUrl },
@@ -36,7 +38,10 @@ export default async function Layout({
   return (
     <html lang="vi" className={sans.variable + " " + mono.variable}>
       <body>
-        <BrandProvider value={(await site()).branding}>
+        <BrandProvider
+          name={brandText((await site()).footer)}
+          value={(await site()).branding}
+        >
           {children}
         </BrandProvider>
       </body>

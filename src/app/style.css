@@ -2185,3 +2185,18 @@ header .aiTrigger {
 .siteFooter .availability {
   font-size: 12px;
 }
+
+header .brand > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  max-width: min(25vw, 280px);
+  white-space: normal;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+@media(max-width: 767px) {
+  header .brand > span { max-width: 30vw; }
+}
+.hero :is(h1, .pill, p), .splash, .dockBar h2 { overflow-wrap: anywhere; }

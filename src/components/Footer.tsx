@@ -15,7 +15,12 @@ export function Footer({
     <>
       <BrandLogo size={44} />
       <span>
-        {f.brandName} <span className="text-[#06B6D4]">{f.brandHighlight}</span>
+        {f.footerName || (
+          <>
+            {f.brandName}{" "}
+            <span className="text-[#06B6D4]">{f.brandHighlight}</span>
+          </>
+        )}
       </span>
     </>
   );

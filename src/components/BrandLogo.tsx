@@ -3,17 +3,27 @@ import { createContext, useContext, useState } from "react";
 import Image from "next/image";
 import { Waves } from "lucide-react";
 import type { Branding } from "../types/siteConfig";
+const TextContext = createContext("");
+export function BrandText() {
+  return <>{useContext(TextContext)}</>;
+}
 const LogoContext = createContext<Branding>({
   logoUrl: "/icons/icon-512x512.png?v=academy1",
 });
 export function BrandProvider({
+  name,
   value,
   children,
 }: {
+  name: string;
   value: Branding;
   children: React.ReactNode;
 }) {
-  return <LogoContext.Provider value={value}>{children}</LogoContext.Provider>;
+  return (
+    <TextContext.Provider value={name}>
+      <LogoContext.Provider value={value}>{children}</LogoContext.Provider>
+    </TextContext.Provider>
+  );
 }
 export function BrandLogo({ size = 44, src }: { size?: number; src?: string }) {
   const brand = useContext(LogoContext);
