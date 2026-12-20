@@ -7,8 +7,10 @@ import { Art, Info } from "../components/SignalInfo";
 import { useAIModal, prompts } from "../components/AIAssistantDrawer";
 import { useOffline } from "./offline";
 import { categories, CategoryFilter, PageSize, Pagination } from "./catalog";
+import Link from "next/link";
 import Image from "next/image";
 import {
+  LockKeyhole,
   Star,
   Radio,
   CloudCheck,
@@ -1072,6 +1074,14 @@ function Library() {
               <button onClick={() => go(1)}>Luyện tập</button>
             </section>
             {availability}
+            <Link
+              className="inline-flex items-center gap-1 text-xs hover:underline"
+              href="/admin"
+              prefetch={false}
+            >
+              <LockKeyhole size={14} />
+              Quản trị
+            </Link>
             <p>
               Phục vụ học tập, tra cứu nội bộ; không thay thế quy trình liên lạc
               và phương án bảo đảm an toàn thực tế.

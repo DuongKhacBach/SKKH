@@ -1,6 +1,4 @@
-import { AIProvider, AIAssistantDrawer } from "../components/AIAssistantDrawer";
-import { MobileBottomNav } from "../components/MobileBottomNav";
-import { InstallAppPrompt } from "../components/InstallAppPrompt";
+import { Shell } from "../components/Shell";
 export const viewport = { themeColor: "#0B1120", viewportFit: "cover" };
 import { Be_Vietnam_Pro, JetBrains_Mono } from "next/font/google";
 import "./style.css";
@@ -31,12 +29,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="vi" className={sans.variable + " " + mono.variable}>
       <body>
-        <AIProvider>
-          <div className="webPane">{children}</div>
-          <MobileBottomNav />
-          <AIAssistantDrawer />
-          <InstallAppPrompt />
-        </AIProvider>
+        <Shell>{children}</Shell>
       </body>
     </html>
   );

@@ -1,4 +1,4 @@
-const version = "lan-2026-v8";
+const version = "lan-2026-v9";
 self.addEventListener("install", (e) =>
   e.waitUntil(
     (async () => {
@@ -46,6 +46,7 @@ self.addEventListener("fetch", (e) => {
   if (
     u.origin !== location.origin ||
     e.request.method !== "GET" ||
+    u.pathname.startsWith("/admin") ||
     u.pathname.startsWith("/api/")
   )
     return;
