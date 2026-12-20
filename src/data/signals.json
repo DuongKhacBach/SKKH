@@ -5,7 +5,9 @@
     "groupName": "Bộ ký hiệu tay",
     "subGroup": "Thiết lập liên lạc và xác nhận",
     "name": "Nhìn / Chú ý",
-    "environment": ["good_visibility"],
+    "environment": [
+      "good_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Đưa ngón trỏ và ngón giữa về phía kính mặt nạ, rồi chỉ người hoặc vị trí cần quan sát.",
@@ -14,7 +16,10 @@
     "warnings": "Tránh chạm mạnh làm xê dịch mặt nạ.",
     "source": "Sáng kiến 2026 · Bản rà soát · T01",
     "imageUrl": "/images/signals/image1.jpeg",
-    "keywords": ["Nhìn / Chú ý", "Ký hiệu tay"]
+    "keywords": [
+      "Nhìn / Chú ý",
+      "Ký hiệu ta"
+    ]
   },
   {
     "id": "T02",
@@ -22,7 +27,9 @@
     "groupName": "Bộ ký hiệu tay",
     "subGroup": "Thiết lập liên lạc và xác nhận",
     "name": "Ổn không / Tôi ổn",
-    "environment": ["good_visibility"],
+    "environment": [
+      "good_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Ngón cái chạm ngón trỏ thành vòng tròn; đưa bàn tay vào vùng nhìn thấy của đồng đội.",
@@ -31,7 +38,10 @@
     "warnings": "Không dùng ngón cái hướng lên để báo “Tôi ổn”.",
     "source": "Sáng kiến 2026 · Bản rà soát · T02",
     "imageUrl": "/images/signals/image2.jpeg",
-    "keywords": ["OK", "Ký hiệu tay"]
+    "keywords": [
+      "OK",
+      "Ký hiệu tay"
+    ]
   },
   {
     "id": "T03",
@@ -39,7 +49,9 @@
     "groupName": "Bộ ký hiệu tay",
     "subGroup": "Thiết lập liên lạc và xác nhận",
     "name": "Ổn không / Tôi ổn — biến thể khi đeo găng tay dày",
-    "environment": ["good_visibility"],
+    "environment": [
+      "good_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Chụm đầu ngón cái và ngón trỏ tạo thành vòng tròn; ba ngón còn lại để co tự nhiên khi găng tay dày gây khó duỗi. Đưa bàn tay vào vùng nhìn thấy của đồng đội.",
@@ -59,7 +71,9 @@
     "groupName": "Bộ ký hiệu tay",
     "subGroup": "Thiết lập liên lạc và xác nhận",
     "name": "Tôi không hiểu",
-    "environment": ["good_visibility"],
+    "environment": [
+      "good_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Mở hai bàn tay sang hai bên, lòng bàn tay hướng lên; thể hiện rõ yêu cầu làm rõ.",
@@ -68,7 +82,10 @@
     "warnings": "Không thực hiện lệnh khi chưa giải nghĩa được.",
     "source": "Sáng kiến 2026 · Bản rà soát · T04",
     "imageUrl": "/images/signals/image4.jpeg",
-    "keywords": ["Tôi không hiểu", "Ký hiệu tay"]
+    "keywords": [
+      "Tôi không hiểu",
+      "Ký hiệu tay"
+    ]
   },
   {
     "id": "T05",
@@ -76,7 +93,9 @@
     "groupName": "Bộ ký hiệu tay",
     "subGroup": "Thiết lập liên lạc và xác nhận",
     "name": "Có sự cố / Có vấn đề",
-    "environment": ["good_visibility"],
+    "environment": [
+      "good_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Duỗi phẳng bàn tay, lòng bàn tay úp, các ngón hơi tách; nghiêng bàn tay luân phiên sang hai bên quanh trục cẳng tay, sau đó chỉ vị trí có vấn đề.",
@@ -85,7 +104,10 @@
     "warnings": "Nghiêng bàn tay quanh trục cẳng tay, khác với chuyển cả bàn tay qua lại theo phương ngang của tín hiệu “giữ độ sâu”",
     "source": "Sáng kiến 2026 · Bản rà soát · T05",
     "imageUrl": "/images/signals/image5.jpeg",
-    "keywords": ["Có sự cố / Có vấn đề", "Ký hiệu tay"]
+    "keywords": [
+      "Có sự cố / Có vấn đề",
+      "Ký hiệu tay"
+    ]
   },
   {
     "id": "T06",
@@ -93,7 +115,9 @@
     "groupName": "Bộ ký hiệu tay",
     "subGroup": "Điều khiển di chuyển",
     "name": "Dừng lại",
-    "environment": ["good_visibility"],
+    "environment": [
+      "good_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Đưa bàn tay thẳng đứng, các ngón hướng lên, lòng bàn tay hướng về người nhận.",
@@ -102,7 +126,10 @@
     "warnings": "Chọn một dạng dừng này; không đưa đồng thời hai dạng dừng trong ảnh gốc vào bài kiểm tra.",
     "source": "Sáng kiến 2026 · Bản rà soát · T06",
     "imageUrl": "/images/signals/image6.jpeg",
-    "keywords": ["Dừng lại", "Ký hiệu tay"]
+    "keywords": [
+      "Dừng lại",
+      "Ký hiệu tay"
+    ]
   },
   {
     "id": "T07",
@@ -110,7 +137,9 @@
     "groupName": "Bộ ký hiệu tay",
     "subGroup": "Điều khiển di chuyển",
     "name": "Chậm lại / Bình tĩnh",
-    "environment": ["good_visibility"],
+    "environment": [
+      "good_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Duỗi bàn tay, lòng bàn tay úp; chuyển chậm lên xuống với biên độ nhỏ.",
@@ -119,7 +148,10 @@
     "warnings": "Khác với tín hiệu đi xuống bằng ngón cái.",
     "source": "Sáng kiến 2026 · Bản rà soát · T07",
     "imageUrl": "/images/signals/image7.jpeg",
-    "keywords": ["Chậm lại / Bình tĩnh", "Ký hiệu tay"]
+    "keywords": [
+      "Chậm lại / Bình tĩnh",
+      "Ký hiệu tay"
+    ]
   },
   {
     "id": "T08",
@@ -127,7 +159,9 @@
     "groupName": "Bộ ký hiệu tay",
     "subGroup": "Điều khiển di chuyển",
     "name": "Đi lên / Tôi đi lên",
-    "environment": ["good_visibility"],
+    "environment": [
+      "good_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Nắm bàn tay, ngón cái hướng lên; có thể chuyển động bàn tay theo hướng lên.",
@@ -136,7 +170,10 @@
     "warnings": "Không có nghĩa là nổi tự do hoặc bỏ qua kiểm soát quá trình nổi.",
     "source": "Sáng kiến 2026 · Bản rà soát · T08",
     "imageUrl": "/images/signals/image8.jpeg",
-    "keywords": ["Đi lên / Tôi đi lên", "Ký hiệu tay"]
+    "keywords": [
+      "Đi lên / Tôi đi lên",
+      "Ký hiệu tay"
+    ]
   },
   {
     "id": "T09",
@@ -144,7 +181,9 @@
     "groupName": "Bộ ký hiệu tay",
     "subGroup": "Điều khiển di chuyển",
     "name": "Đi xuống / Tôi đi xuống",
-    "environment": ["good_visibility"],
+    "environment": [
+      "good_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Nắm bàn tay, ngón cái hướng xuống; thể hiện rõ chiều chuyển động.",
@@ -153,7 +192,10 @@
     "warnings": "Nếu có khó chịu hoặc vấn đề trang bị, báo sự cố thay vì xác nhận máy móc.",
     "source": "Sáng kiến 2026 · Bản rà soát · T09",
     "imageUrl": "/images/signals/image9.jpeg",
-    "keywords": ["Đi xuống / Tôi đi xuống", "Ký hiệu tay"]
+    "keywords": [
+      "Đi xuống / Tôi đi xuống",
+      "Ký hiệu tay"
+    ]
   },
   {
     "id": "T10",
@@ -161,7 +203,9 @@
     "groupName": "Bộ ký hiệu tay",
     "subGroup": "Điều khiển di chuyển",
     "name": "Giữ độ sâu",
-    "environment": ["good_visibility"],
+    "environment": [
+      "good_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Đặt bàn tay nằm ngang, lòng bàn tay úp; chuyển nhẹ theo phương ngang.",
@@ -170,7 +214,10 @@
     "warnings": "Không nghiêng cổ tay như ký hiệu có sự cố.",
     "source": "Sáng kiến 2026 · Bản rà soát · T10",
     "imageUrl": "/images/signals/image10.jpeg",
-    "keywords": ["Giữ độ sâu", "Ký hiệu tay"]
+    "keywords": [
+      "Giữ độ sâu",
+      "Ký hiệu tay"
+    ]
   },
   {
     "id": "T11",
@@ -178,7 +225,9 @@
     "groupName": "Bộ ký hiệu tay",
     "subGroup": "Điều khiển di chuyển",
     "name": "Di chuyển theo hướng chỉ",
-    "environment": ["good_visibility"],
+    "environment": [
+      "good_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Nắm bàn tay, duỗi ngón trỏ theo hướng cần di chuyển trong mặt phẳng ngang.",
@@ -187,7 +236,10 @@
     "warnings": "Nếu chỉ lên hoặc xuống, dùng đúng ký hiệu T08 hoặc T09.",
     "source": "Sáng kiến 2026 · Bản rà soát · T11",
     "imageUrl": "/images/signals/image11.jpeg",
-    "keywords": ["Di chuyển theo hướng chỉ", "Ký hiệu tay"]
+    "keywords": [
+      "Di chuyển theo hướng chỉ",
+      "Ký hiệu tay"
+    ]
   },
   {
     "id": "T12",
@@ -195,7 +247,9 @@
     "groupName": "Bộ ký hiệu tay",
     "subGroup": "Điều khiển di chuyển",
     "name": "Quay lại",
-    "environment": ["good_visibility"],
+    "environment": [
+      "good_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Đưa ngón trỏ hướng lên và xoay bàn tay thành vòng tròn nhỏ.",
@@ -204,7 +258,10 @@
     "warnings": "Vòng tròn do ngón trỏ khác vòng tròn OK tạo bằng ngón cái và ngón trỏ.",
     "source": "Sáng kiến 2026 · Bản rà soát · T12",
     "imageUrl": "/images/signals/image12.jpeg",
-    "keywords": ["Quay lại", "Ký hiệu tay"]
+    "keywords": [
+      "Quay lại",
+      "Ký hiệu tay"
+    ]
   },
   {
     "id": "T13",
@@ -212,7 +269,9 @@
     "groupName": "Bộ ký hiệu tay",
     "subGroup": "Phối hợp với đồng đội",
     "name": "Đến gần/Lại gần tôi",
-    "environment": ["good_visibility"],
+    "environment": [
+      "good_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Đưa bàn tay về phía trước rồi vẫy các ngón hoặc bàn tay về phía thân mình.",
@@ -221,7 +280,10 @@
     "warnings": "Không phải lệnh kéo người phát hoặc kéo dây.",
     "source": "Sáng kiến 2026 · Bản rà soát · T13",
     "imageUrl": "/images/signals/image13.jpeg",
-    "keywords": ["Đến gần/Lại gần tôi", "Ký hiệu tay"]
+    "keywords": [
+      "Đến gần/Lại gần tôi",
+      "Ký hiệu tay"
+    ]
   },
   {
     "id": "T14",
@@ -229,7 +291,9 @@
     "groupName": "Bộ ký hiệu tay",
     "subGroup": "Phối hợp với đồng đội",
     "name": "Ghép đôi / Đi theo cặp",
-    "environment": ["good_visibility"],
+    "environment": [
+      "good_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Duỗi ngón trỏ của hai bàn tay và đưa hai ngón lại gần nhau.",
@@ -238,7 +302,10 @@
     "warnings": "Không diễn giải là số lượng nạn nhân hoặc số người cần hỗ trợ.",
     "source": "Sáng kiến 2026 · Bản rà soát · T14",
     "imageUrl": "/images/signals/image14.jpeg",
-    "keywords": ["Ghép đôi / Đi theo cặp", "Ký hiệu tay"]
+    "keywords": [
+      "Ghép đôi / Đi theo cặp",
+      "Ký hiệu tay"
+    ]
   },
   {
     "id": "T15",
@@ -246,7 +313,9 @@
     "groupName": "Bộ ký hiệu tay",
     "subGroup": "Phối hợp với đồng đội",
     "name": "Giãn cách một chút",
-    "environment": ["good_visibility"],
+    "environment": [
+      "good_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Duỗi ngón trỏ của hai bàn tay, hướng xuống dưới và tách hai ngón ra một khoảng nhỏ.",
@@ -255,7 +324,10 @@
     "warnings": "Không diễn giải là tách nhóm hoặc di chuyển độc lập.",
     "source": "Sáng kiến 2026 · Bản rà soát · T15",
     "imageUrl": "/images/signals/image15.jpeg",
-    "keywords": ["Giãn cách một chút", "Ký hiệu tay"]
+    "keywords": [
+      "Giãn cách một chút",
+      "Ký hiệu tay"
+    ]
   },
   {
     "id": "T16",
@@ -263,7 +335,9 @@
     "groupName": "Bộ ký hiệu tay",
     "subGroup": "Phối hợp với đồng đội",
     "name": "Nắm tay nhau",
-    "environment": ["good_visibility"],
+    "environment": [
+      "good_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Đan hoặc nắm hai bàn tay trước ngực để minh họa yêu cầu giữ liên hệ.",
@@ -272,7 +346,10 @@
     "warnings": "Đây là ký hiệu thị giác; chưa phải tín hiệu bóp tay X02.",
     "source": "Sáng kiến 2026 · Bản rà soát · T16",
     "imageUrl": "/images/signals/image16.jpeg",
-    "keywords": ["Nắm tay nhau", "Ký hiệu tay"]
+    "keywords": [
+      "Nắm tay nhau",
+      "Ký hiệu tay"
+    ]
   },
   {
     "id": "T17",
@@ -280,7 +357,9 @@
     "groupName": "Bộ ký hiệu tay",
     "subGroup": "Theo dõi thời gian và điều hành nhiệm vụ",
     "name": "Thời gian / Kiểm tra thời gian",
-    "environment": ["good_visibility"],
+    "environment": [
+      "good_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Dùng ngón trỏ của một bàn tay chỉ vào đồng hồ hoặc máy tính lặn ở cổ tay còn lại.",
@@ -289,7 +368,10 @@
     "warnings": "Không tự diễn giải là hết thời gian hoặc phải kết thúc lượt lặn; cần kết hợp tín hiệu tiếp theo.",
     "source": "Sáng kiến 2026 · Bản rà soát · T17",
     "imageUrl": "/images/signals/image17.jpeg",
-    "keywords": ["Thời gian / Kiểm tra thời gian", "Ký hiệu tay"]
+    "keywords": [
+      "Thời gian / Kiểm tra thời gian",
+      "Ký hiệu tay"
+    ]
   },
   {
     "id": "T18",
@@ -297,7 +379,9 @@
     "groupName": "Bộ ký hiệu tay",
     "subGroup": "Theo dõi thời gian và điều hành nhiệm vụ",
     "name": "Tạm dừng / Chờ — ký hiệu chữ T",
-    "environment": ["good_visibility"],
+    "environment": [
+      "good_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Đặt một bàn tay nằm ngang, lòng bàn tay hướng xuống; bàn tay còn lại dựng đứng, các ngón duỗi khép, đầu ngón chạm phía dưới bàn tay nằm ngang để tạo hình chữ T.",
@@ -306,7 +390,10 @@
     "warnings": "Trong một số hệ ký hiệu, hình chữ T có thể được hiểu là báo mức áp suất khí. Vì vậy, phải thống nhất một nghĩa trước khi lặn; không dùng đồng thời ký hiệu này cho cả “tạm dừng” và “100 bar” trong cùng bộ quy ước.",
     "source": "Sáng kiến 2026 · Bản rà soát · T18",
     "imageUrl": "/images/signals/image18.jpeg",
-    "keywords": ["Tạm dừng / Chờ — ký hiệu chữ T", "Ký hiệu tay"]
+    "keywords": [
+      "Tạm dừng / Chờ — ký hiệu chữ T",
+      "Ký hiệu tay"
+    ]
   },
   {
     "id": "T19",
@@ -314,7 +401,9 @@
     "groupName": "Bộ ký hiệu tay",
     "subGroup": "Theo dõi thời gian và điều hành nhiệm vụ",
     "name": "Dừng 3 phút",
-    "environment": ["good_visibility"],
+    "environment": [
+      "good_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Đặt một bàn tay nằm ngang, lòng bàn tay hướng xuống; bàn tay còn lại duỗi ba ngón trỏ, giữa và áp út hướng lên, chạm vào phía dưới bàn tay nằm ngang.",
@@ -323,7 +412,10 @@
     "warnings": "Ba ngón biểu thị thời gian 3 phút, không phải độ sâu 3 m. Tín hiệu này không tự xác định độ sâu dừng hoặc thay thế yêu cầu dừng giảm áp.",
     "source": "Sáng kiến 2026 · Bản rà soát · T19",
     "imageUrl": "/images/signals/image19.jpeg",
-    "keywords": ["Dừng 3 phút", "Ký hiệu tay"]
+    "keywords": [
+      "Dừng 3 phút",
+      "Ký hiệu tay"
+    ]
   },
   {
     "id": "T20",
@@ -331,7 +423,9 @@
     "groupName": "Bộ ký hiệu tay",
     "subGroup": "Theo dõi thời gian và điều hành nhiệm vụ",
     "name": "Hoàn thành/Kết thúc nhiệm vụ",
-    "environment": ["good_visibility"],
+    "environment": [
+      "good_visibility"
+    ],
     "isEmergency": false,
     "status": "proposed",
     "howTo": "Đưa hai cẳng tay bắt chéo hình chữ X trước ngực, sau đó ra tín hiệu ngón cái hướng lên để biểu thị kết thúc lượt lặn.",
@@ -340,7 +434,10 @@
     "warnings": "Dấu X với hai bàn tay nắm lại được RSTC dùng để báo “nguy hiểm”. Vì vậy, cách dùng cho “kết thúc nhiệm vụ” phải được thống nhất trước khi lặn, không dùng dấu X đơn độc để tránh nhầm lẫn.",
     "source": "Sáng kiến 2026 · Bản rà soát · T20",
     "imageUrl": "/images/signals/image20.jpeg",
-    "keywords": ["Hoàn thành/Kết thúc nhiệm vụ", "Ký hiệu tay"]
+    "keywords": [
+      "Hoàn thành/Kết thúc nhiệm vụ",
+      "Ký hiệu tay"
+    ]
   },
   {
     "id": "T21",
@@ -348,7 +445,9 @@
     "groupName": "Bộ ký hiệu tay",
     "subGroup": "Theo dõi thời gian và điều hành nhiệm vụ",
     "name": "Tàu / Thuyền",
-    "environment": ["good_visibility"],
+    "environment": [
+      "good_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Khép hai bàn tay thành hình lòng thuyền trước ngực.",
@@ -357,7 +456,10 @@
     "warnings": "Chỉ tên đối tượng; không tự mang nghĩa nổi lên hoặc kết thúc nhiệm vụ.",
     "source": "Sáng kiến 2026 · Bản rà soát · T21",
     "imageUrl": "/images/signals/image21.jpeg",
-    "keywords": ["Tàu / Thuyền", "Ký hiệu tay"]
+    "keywords": [
+      "Tàu / Thuyền",
+      "Ký hiệu tay"
+    ]
   },
   {
     "id": "T22",
@@ -365,7 +467,9 @@
     "groupName": "Bộ ký hiệu tay",
     "subGroup": "Kiểm tra và thông báo áp suất khí",
     "name": "Hỏi lượng khí còn lại",
-    "environment": ["good_visibility"],
+    "environment": [
+      "good_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Dùng động tác hỏi lượng khí trong hình; khi cần chỉ trực tiếp đồng hồ áp suất để làm rõ câu hỏi.",
@@ -374,7 +478,10 @@
     "warnings": "Hình kế thừa tài liệu [1]; không tự coi mọi nhóm thợ lặn đều hiểu cùng quy ước số.",
     "source": "Sáng kiến 2026 · Bản rà soát · T22",
     "imageUrl": "/images/signals/image22.jpeg",
-    "keywords": ["Hỏi lượng khí còn lại", "Ký hiệu tay"]
+    "keywords": [
+      "Hỏi lượng khí còn lại",
+      "Ký hiệu tay"
+    ]
   },
   {
     "id": "T23",
@@ -382,7 +489,9 @@
     "groupName": "Bộ ký hiệu tay",
     "subGroup": "Kiểm tra và thông báo áp suất khí",
     "name": "Áp suất khí còn 50 bar",
-    "environment": ["good_visibility"],
+    "environment": [
+      "good_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Nắm một bàn tay, ngón cái gập bên ngoài các ngón còn lại; đưa nắm tay lên để đồng đội nhìn rõ.",
@@ -391,7 +500,10 @@
     "warnings": "Không nhầm với động tác đưa nắm tay vào ngực để báo “sắp hết khí”, hoặc duỗi cánh tay về phía nguy hiểm",
     "source": "Sáng kiến 2026 · Bản rà soát · T23",
     "imageUrl": "/images/signals/image23.jpeg",
-    "keywords": ["Áp suất khí còn 50 bar", "Ký hiệu tay"]
+    "keywords": [
+      "Áp suất khí còn 50 bar",
+      "Ký hiệu tay"
+    ]
   },
   {
     "id": "T24",
@@ -399,7 +511,9 @@
     "groupName": "Bộ ký hiệu tay",
     "subGroup": "Kiểm tra và thông báo áp suất khí",
     "name": "Áp suất khí còn 100 bar — lặp tín hiệu 50 bar",
-    "environment": ["good_visibility"],
+    "environment": [
+      "good_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Phát tín hiệu nắm tay biểu thị 50 bar hai lần liên tiếp, có khoảng ngắt rõ giữa hai lần.",
@@ -408,7 +522,10 @@
     "warnings": "Hai lần phát là thành phần của giá trị số theo quy ước này, không phải chỉ lặp lại thông báo 50 bar. Dấu “×2” trên ảnh biểu thị số lần thực hiện. Không mặc định là nửa bình.",
     "source": "Sáng kiến 2026 · Bản rà soát · T24",
     "imageUrl": "/images/signals/image24.jpeg",
-    "keywords": ["Áp suất khí còn 100 bar — lặp tín hiệu 50 bar", "Ký hiệu tay"]
+    "keywords": [
+      "Áp suất khí còn 100 bar — lặp tín hiệu 50 bar",
+      "Ký hiệu tay"
+    ]
   },
   {
     "id": "T25",
@@ -416,7 +533,9 @@
     "groupName": "Bộ ký hiệu tay",
     "subGroup": "Kiểm tra và thông báo áp suất khí",
     "name": "Áp suất khí còn 70 bar",
-    "environment": ["good_visibility"],
+    "environment": [
+      "good_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Một tay nắm lại biểu thị 50 bar; tay còn lại duỗi ngón trỏ và ngón giữa biểu thị 20 bar.",
@@ -425,7 +544,10 @@
     "warnings": "Hai ngón duỗi biểu thị 20 bar trong chuỗi báo áp suất, không phải hai người hoặc hai phút.",
     "source": "Sáng kiến 2026 · Bản rà soát · T25",
     "imageUrl": "/images/signals/image25.jpeg",
-    "keywords": ["Áp suất khí còn 70 bar", "Ký hiệu tay"]
+    "keywords": [
+      "Áp suất khí còn 70 bar",
+      "Ký hiệu tay"
+    ]
   },
   {
     "id": "T26",
@@ -433,7 +555,9 @@
     "groupName": "Bộ ký hiệu tay",
     "subGroup": "Kiểm tra và thông báo áp suất khí",
     "name": "Áp suất khí còn 130 bar",
-    "environment": ["good_visibility"],
+    "environment": [
+      "good_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Phát tín hiệu nắm tay biểu thị 50 bar hai lần; kết hợp tay còn lại duỗi ba ngón trỏ, giữa và áp út để biểu thị 30 bar.",
@@ -442,7 +566,10 @@
     "warnings": "Phải thể hiện rõ hai lần phát tín hiệu 50 bar; nếu chỉ thực hiện một lần rồi thêm ba ngón, giá trị theo quy ước này là 80 bar.",
     "source": "Sáng kiến 2026 · Bản rà soát · T26",
     "imageUrl": "/images/signals/image26.jpeg",
-    "keywords": ["Áp suất khí còn 130 bar", "Ký hiệu tay"]
+    "keywords": [
+      "Áp suất khí còn 130 bar",
+      "Ký hiệu tay"
+    ]
   },
   {
     "id": "T27",
@@ -450,7 +577,9 @@
     "groupName": "Bộ ký hiệu tay",
     "subGroup": "Tình trạng cơ thể và cân bằng áp suất",
     "name": "Cân bằng áp suất tai",
-    "environment": ["good_visibility"],
+    "environment": [
+      "good_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Đưa một tay lên, dùng ngón cái và ngón trỏ bóp nhẹ phần mũi mềm của mặt nạ, mô phỏng động tác cân bằng áp suất tai.",
@@ -459,7 +588,10 @@
     "warnings": "Không đồng nhất với tín hiệu “đau tai” hoặc “không cân bằng được áp suất”.",
     "source": "Sáng kiến 2026 · Bản rà soát · T27",
     "imageUrl": "/images/signals/image27.jpeg",
-    "keywords": ["Cân bằng áp suất tai", "Ký hiệu tay"]
+    "keywords": [
+      "Cân bằng áp suất tai",
+      "Ký hiệu tay"
+    ]
   },
   {
     "id": "T28",
@@ -467,7 +599,9 @@
     "groupName": "Bộ ký hiệu tay",
     "subGroup": "Tình trạng cơ thể và cân bằng áp suất",
     "name": "Gặp vấn đề ở tai",
-    "environment": ["good_visibility"],
+    "environment": [
+      "good_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Dùng ngón trỏ chỉ vào vùng tai.",
@@ -476,7 +610,10 @@
     "warnings": "Đây là thông báo vấn đề, không phải hướng dẫn cố tiếp tục lặn xuống.",
     "source": "Sáng kiến 2026 · Bản rà soát · T28",
     "imageUrl": "/images/signals/image28.jpeg",
-    "keywords": ["Gặp vấn đề ở tai", "Ký hiệu tay"]
+    "keywords": [
+      "Gặp vấn đề ở tai",
+      "Ký hiệu tay"
+    ]
   },
   {
     "id": "T29",
@@ -484,7 +621,9 @@
     "groupName": "Bộ ký hiệu tay",
     "subGroup": "Tình trạng cơ thể và cân bằng áp suất",
     "name": "Tôi bị lạnh",
-    "environment": ["good_visibility"],
+    "environment": [
+      "good_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Khoanh hai tay trước ngực; bàn tay ôm phần cánh tay đối diện.",
@@ -493,7 +632,10 @@
     "warnings": "Không biến dấu hiệu này thành thang chẩn đoán mức hạ thân nhiệt.",
     "source": "Sáng kiến 2026 · Bản rà soát · T29",
     "imageUrl": "/images/signals/image29.jpeg",
-    "keywords": ["Tôi bị lạnh", "Ký hiệu tay"]
+    "keywords": [
+      "Tôi bị lạnh",
+      "Ký hiệu tay"
+    ]
   },
   {
     "id": "T30",
@@ -501,7 +643,9 @@
     "groupName": "Bộ ký hiệu tay",
     "subGroup": "Cảnh báo nguy hiểm và sự cố khí thở",
     "name": "Nguy hiểm theo hướng chỉ",
-    "environment": ["good_visibility"],
+    "environment": [
+      "good_visibility"
+    ],
     "isEmergency": true,
     "status": "inherited",
     "howTo": "Nắm bàn tay và duỗi cánh tay về phía có nguy cơ.",
@@ -510,7 +654,10 @@
     "warnings": "Cần phân biệt với chỉ hướng di chuyển bằng ngón cái.",
     "source": "Sáng kiến 2026 · Bản rà soát · T30",
     "imageUrl": "/images/signals/image30.jpeg",
-    "keywords": ["Nguy hiểm theo hướng chỉ", "Ký hiệu tay"]
+    "keywords": [
+      "Nguy hiểm theo hướng chỉ",
+      "Ký hiệu tay"
+    ]
   },
   {
     "id": "T31",
@@ -518,7 +665,9 @@
     "groupName": "Bộ ký hiệu tay",
     "subGroup": "Cảnh báo nguy hiểm và sự cố khí thở",
     "name": "Hết khí",
-    "environment": ["good_visibility"],
+    "environment": [
+      "good_visibility"
+    ],
     "isEmergency": true,
     "status": "inherited",
     "howTo": "Bàn tay duỗi, lòng bàn tay úp, đưa ngang phía trước cổ theo động tác cắt.",
@@ -527,7 +676,10 @@
     "warnings": "Không nhầm với ít khí; không tháo bộ phận thở chỉ để làm động tác.",
     "source": "Sáng kiến 2026 · Bản rà soát · T31",
     "imageUrl": "/images/signals/image31.jpeg",
-    "keywords": ["cạn bình", "Ký hiệu tay"]
+    "keywords": [
+      "cạn bình",
+      "Ký hiệu tay"
+    ]
   },
   {
     "id": "T32",
@@ -535,7 +687,9 @@
     "groupName": "Bộ ký hiệu tay",
     "subGroup": "Cảnh báo nguy hiểm và sự cố khí thở",
     "name": "Yêu cầu chia sẻ khí",
-    "environment": ["good_visibility"],
+    "environment": [
+      "good_visibility"
+    ],
     "isEmergency": true,
     "status": "inherited",
     "howTo": "Đưa các ngón tay chỉ về vùng bộ điều áp hoặc miệng trong tầm nhìn đồng đội.",
@@ -544,7 +698,10 @@
     "warnings": "Hình chỉ biểu đạt thông điệp; không mô tả trình tự chuyển nguồn khí.",
     "source": "Sáng kiến 2026 · Bản rà soát · T32",
     "imageUrl": "/images/signals/image32.jpeg",
-    "keywords": ["Yêu cầu chia sẻ khí", "Ký hiệu tay"]
+    "keywords": [
+      "Yêu cầu chia sẻ khí",
+      "Ký hiệu tay"
+    ]
   },
   {
     "id": "T33",
@@ -552,7 +709,9 @@
     "groupName": "Bộ ký hiệu tay",
     "subGroup": "Liên lạc trên mặt nước",
     "name": "Tôi ổn trên mặt nước bằng một tay",
-    "environment": ["surface"],
+    "environment": [
+      "surface"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Đưa một cánh tay lên cao; đầu ngón tay chạm đỉnh đầu tạo cung lớn.",
@@ -561,7 +720,10 @@
     "warnings": "Chỉ dùng trong ngữ cảnh mặt nước; không phải ký hiệu gọi cứu.",
     "source": "Sáng kiến 2026 · Bản rà soát · T33",
     "imageUrl": "/images/signals/image33.jpeg",
-    "keywords": ["Tôi ổn trên mặt nước bằng một tay", "Ký hiệu tay"]
+    "keywords": [
+      "Tôi ổn trên mặt nước bằng một tay",
+      "Ký hiệu tay"
+    ]
   },
   {
     "id": "T34",
@@ -569,7 +731,9 @@
     "groupName": "Bộ ký hiệu tay",
     "subGroup": "Liên lạc trên mặt nước",
     "name": "Tôi ổn trên mặt nước bằng hai tay",
-    "environment": ["surface"],
+    "environment": [
+      "surface"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Đưa hai cánh tay lên cao; đầu ngón tay chạm nhau tạo vòng lớn trên đầu.",
@@ -578,7 +742,10 @@
     "warnings": "Không dùng nếu phải buông phương tiện đang cần giữ để bảo đảm an toàn.",
     "source": "Sáng kiến 2026 · Bản rà soát · T34",
     "imageUrl": "/images/signals/image34.jpeg",
-    "keywords": ["Tôi ổn trên mặt nước bằng hai tay", "Ký hiệu tay"]
+    "keywords": [
+      "Tôi ổn trên mặt nước bằng hai tay",
+      "Ký hiệu tay"
+    ]
   },
   {
     "id": "T35",
@@ -586,7 +753,9 @@
     "groupName": "Bộ ký hiệu tay",
     "subGroup": "Liên lạc trên mặt nước",
     "name": "Cần hỗ trợ trên mặt nước",
-    "environment": ["surface"],
+    "environment": [
+      "surface"
+    ],
     "isEmergency": true,
     "status": "inherited",
     "howTo": "Vẫy cánh tay rõ ràng từ ngang mặt nước lên phía trên đầu.",
@@ -595,7 +764,10 @@
     "warnings": "Không nhầm với vòng tay trên đầu báo ổn; tín hiệu này không áp dụng như động tác dưới nước.",
     "source": "Sáng kiến 2026 · Bản rà soát · T35",
     "imageUrl": "/images/signals/image35.jpeg",
-    "keywords": ["Cần hỗ trợ trên mặt nước", "Ký hiệu tay"]
+    "keywords": [
+      "Cần hỗ trợ trên mặt nước",
+      "Ký hiệu tay"
+    ]
   },
   {
     "id": "D01",
@@ -603,7 +775,10 @@
     "groupName": "Bộ ký hiệu dây",
     "subGroup": "Tín hiệu giật cơ bản",
     "name": "Một lần giật",
-    "environment": ["surface", "low_visibility"],
+    "environment": [
+      "surface",
+      "low_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Một lần giật",
@@ -630,7 +805,10 @@
     "groupName": "Bộ ký hiệu dây",
     "subGroup": "Tín hiệu giật cơ bản",
     "name": "Hai lần giật",
-    "environment": ["surface", "low_visibility"],
+    "environment": [
+      "surface",
+      "low_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Hai lần giật",
@@ -657,7 +835,10 @@
     "groupName": "Bộ ký hiệu dây",
     "subGroup": "Tín hiệu giật cơ bản",
     "name": "Ba lần giật",
-    "environment": ["surface", "low_visibility"],
+    "environment": [
+      "surface",
+      "low_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Ba lần giật",
@@ -670,7 +851,13 @@
     "warnings": "Không có nghĩa là phát hiện nạn nhân; quản lý quá trình đi lên theo phương án lặn.",
     "source": "Sáng kiến 2026 · Bản rà soát · D03 · 922н",
     "imageUrl": "/images/signals/image38.png",
-    "keywords": ["Ba lần giật", "Ký hiệu dây", "giật dây", "lắc dây", "kéo dây"]
+    "keywords": [
+      "Ba lần giật",
+      "Ký hiệu dây",
+      "giật dây",
+      "lắc dây",
+      "kéo dây"
+    ]
   },
   {
     "id": "D04",
@@ -678,7 +865,10 @@
     "groupName": "Bộ ký hiệu dây",
     "subGroup": "Tín hiệu giật cơ bản",
     "name": "Bốn lần giật",
-    "environment": ["surface", "low_visibility"],
+    "environment": [
+      "surface",
+      "low_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Bốn lần giật",
@@ -705,7 +895,10 @@
     "groupName": "Bộ ký hiệu dây",
     "subGroup": "Báo động khẩn cấp",
     "name": "Giật nhanh liên tiếp trên bốn lần",
-    "environment": ["surface", "low_visibility"],
+    "environment": [
+      "surface",
+      "low_visibility"
+    ],
     "isEmergency": true,
     "status": "inherited",
     "howTo": "Giật nhanh liên tiếp trên bốn lần",
@@ -732,7 +925,10 @@
     "groupName": "Bộ ký hiệu dây",
     "subGroup": "Tín hiệu lắc",
     "name": "Một lần lắc",
-    "environment": ["surface", "low_visibility"],
+    "environment": [
+      "surface",
+      "low_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Một lần lắc",
@@ -745,7 +941,13 @@
     "warnings": "Phải phân biệt cảm giác lắc và giật khi mang trang bị thực tế.",
     "source": "Sáng kiến 2026 · Bản rà soát · D06 · 922н",
     "imageUrl": "/images/signals/image41.png",
-    "keywords": ["Một lần lắc", "Ký hiệu dây", "giật dây", "lắc dây", "kéo dây"]
+    "keywords": [
+      "Một lần lắc",
+      "Ký hiệu dây",
+      "giật dây",
+      "lắc dây",
+      "kéo dây"
+    ]
   },
   {
     "id": "D07",
@@ -753,7 +955,10 @@
     "groupName": "Bộ ký hiệu dây",
     "subGroup": "Tín hiệu lắc",
     "name": "Hai lần lắc",
-    "environment": ["surface", "low_visibility"],
+    "environment": [
+      "surface",
+      "low_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Hai lần lắc",
@@ -766,7 +971,13 @@
     "warnings": "Không tự bổ sung nghĩa tiếp tục nổi khi chưa được phương án xác định.",
     "source": "Sáng kiến 2026 · Bản rà soát · D07 · 922н",
     "imageUrl": "/images/signals/image42.png",
-    "keywords": ["Hai lần lắc", "Ký hiệu dây", "giật dây", "lắc dây", "kéo dây"]
+    "keywords": [
+      "Hai lần lắc",
+      "Ký hiệu dây",
+      "giật dây",
+      "lắc dây",
+      "kéo dây"
+    ]
   },
   {
     "id": "D08",
@@ -774,7 +985,10 @@
     "groupName": "Bộ ký hiệu dây",
     "subGroup": "Tín hiệu lắc",
     "name": "Ba lần lắc",
-    "environment": ["surface", "low_visibility"],
+    "environment": [
+      "surface",
+      "low_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Ba lần lắc",
@@ -787,7 +1001,13 @@
     "warnings": "Không kéo mạnh để giải thoát bằng dây; xử lý theo phương án người lặn bị mắc.",
     "source": "Sáng kiến 2026 · Bản rà soát · D08 · 922н",
     "imageUrl": "/images/signals/image43.png",
-    "keywords": ["Ba lần lắc", "Ký hiệu dây", "giật dây", "lắc dây", "kéo dây"]
+    "keywords": [
+      "Ba lần lắc",
+      "Ký hiệu dây",
+      "giật dây",
+      "lắc dây",
+      "kéo dây"
+    ]
   },
   {
     "id": "D09",
@@ -795,7 +1015,10 @@
     "groupName": "Bộ ký hiệu dây",
     "subGroup": "Tổ hợp giật – lắc (chuyển hướng)",
     "name": "Một giật rồi một lắc",
-    "environment": ["surface", "low_visibility"],
+    "environment": [
+      "surface",
+      "low_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Một giật rồi một lắc",
@@ -822,7 +1045,10 @@
     "groupName": "Bộ ký hiệu dây",
     "subGroup": "Tổ hợp giật – lắc (chuyển hướng)",
     "name": "Hai giật rồi một lắc",
-    "environment": ["surface", "low_visibility"],
+    "environment": [
+      "surface",
+      "low_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Hai giật rồi một lắc",
@@ -849,7 +1075,10 @@
     "groupName": "Bộ ký hiệu dây",
     "subGroup": "Tổ hợp giật – kéo và mục dự phòng",
     "name": "Một giật rồi kéo",
-    "environment": ["surface", "low_visibility"],
+    "environment": [
+      "surface",
+      "low_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Một giật rồi kéo",
@@ -876,7 +1105,10 @@
     "groupName": "Bộ ký hiệu dây",
     "subGroup": "Tổ hợp giật – kéo và mục dự phòng",
     "name": "Hai giật rồi kéo",
-    "environment": ["surface", "low_visibility"],
+    "environment": [
+      "surface",
+      "low_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Hai giật rồi kéo",
@@ -903,7 +1135,10 @@
     "groupName": "Bộ ký hiệu dây",
     "subGroup": "Tổ hợp giật – kéo và mục dự phòng",
     "name": "Giật rồi lắc rồi giật",
-    "environment": ["surface", "low_visibility"],
+    "environment": [
+      "surface",
+      "low_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Giật rồi lắc rồi giật",
@@ -930,7 +1165,9 @@
     "groupName": "Bộ ký hiệu ánh sáng",
     "subGroup": "Liên lạc cơ bản và cảnh báo bằng vệt sáng",
     "name": "Thu hút chú ý",
-    "environment": ["low_visibility"],
+    "environment": [
+      "low_visibility"
+    ],
     "isEmergency": false,
     "status": "proposed",
     "howTo": "Lia nhẹ vệt sáng vào vùng nền trong tầm quan sát của đồng đội, rồi phát ký hiệu tay đã chiếu sáng.",
@@ -939,7 +1176,12 @@
     "warnings": "Đề xuất thao tác gọi chú ý; không coi số lần lia là mã quốc tế. Chiếu vào nền hoặc bàn tay, tránh chiếu vào mắt.",
     "source": "Sáng kiến 2026 · Bản rà soát · A01",
     "imageUrl": "/images/signals/image49.png",
-    "keywords": ["Thu hút chú ý", "Ánh sáng", "nước tối", "đèn lặn"]
+    "keywords": [
+      "Thu hút chú ý",
+      "Ánh sáng",
+      "nước tối",
+      "đèn lặn"
+    ]
   },
   {
     "id": "A02",
@@ -947,7 +1189,9 @@
     "groupName": "Bộ ký hiệu ánh sáng",
     "subGroup": "Liên lạc cơ bản và cảnh báo bằng vệt sáng",
     "name": "Tôi ổn / Ổn không",
-    "environment": ["low_visibility"],
+    "environment": [
+      "low_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Vẽ một vòng tròn lớn, rõ bằng vệt sáng trên nền nhìn thấy được.",
@@ -956,7 +1200,12 @@
     "warnings": "Kế thừa hướng dẫn PADI [3]; không chiếu vòng sáng vào mắt. Chiếu vào nền hoặc bàn tay, tránh chiếu vào mắt.",
     "source": "Sáng kiến 2026 · Bản rà soát · A02",
     "imageUrl": "/images/signals/image50.png",
-    "keywords": ["Tôi ổn / Ổn không", "Ánh sáng", "nước tối", "đèn lặn"]
+    "keywords": [
+      "Tôi ổn / Ổn không",
+      "Ánh sáng",
+      "nước tối",
+      "đèn lặn"
+    ]
   },
   {
     "id": "A03",
@@ -964,7 +1213,9 @@
     "groupName": "Bộ ký hiệu ánh sáng",
     "subGroup": "Liên lạc cơ bản và cảnh báo bằng vệt sáng",
     "name": "Có vấn đề cần hỗ trợ",
-    "environment": ["low_visibility"],
+    "environment": [
+      "low_visibility"
+    ],
     "isEmergency": true,
     "status": "inherited",
     "howTo": "Lia vệt sáng nhanh, lặp qua lại theo phương ngang trong vùng người nhận quan sát được.",
@@ -973,7 +1224,12 @@
     "warnings": "Kế thừa PADI [3]; không tách thành hai mã nguy hiểm và khẩn cấp chỉ bằng cảm nhận nhanh/chậm. Chiếu vào nền hoặc bàn tay, tránh chiếu vào mắt.",
     "source": "Sáng kiến 2026 · Bản rà soát · A03",
     "imageUrl": "/images/signals/image51.png",
-    "keywords": ["Có vấn đề cần hỗ trợ", "Ánh sáng", "nước tối", "đèn lặn"]
+    "keywords": [
+      "Có vấn đề cần hỗ trợ",
+      "Ánh sáng",
+      "nước tối",
+      "đèn lặn"
+    ]
   },
   {
     "id": "A04",
@@ -981,7 +1237,9 @@
     "groupName": "Bộ ký hiệu ánh sáng",
     "subGroup": "Chiếu sáng ký hiệu tay điều hướng",
     "name": "Đi lên bằng tay được chiếu sáng",
-    "environment": ["low_visibility"],
+    "environment": [
+      "low_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Chiếu đèn vào bàn tay đang làm ký hiệu T08; ngón cái hướng lên.",
@@ -1003,7 +1261,9 @@
     "groupName": "Bộ ký hiệu ánh sáng",
     "subGroup": "Chiếu sáng ký hiệu tay điều hướng",
     "name": "Đi xuống bằng tay được chiếu sáng",
-    "environment": ["low_visibility"],
+    "environment": [
+      "low_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Chiếu đèn vào bàn tay đang làm ký hiệu T09; ngón cái hướng xuống.",
@@ -1025,7 +1285,9 @@
     "groupName": "Bộ ký hiệu ánh sáng",
     "subGroup": "Chiếu sáng ký hiệu tay điều hướng",
     "name": "Chỉ hướng di chuyển",
-    "environment": ["low_visibility"],
+    "environment": [
+      "low_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Chiếu sáng bàn tay T11 đang chỉ đúng hướng; để đồng đội nhìn rõ hình dạng và hướng ngón trỏ.",
@@ -1034,7 +1296,12 @@
     "warnings": "Bỏ quy ước chỉ hất đèn trái/phải, vì có thể nhầm với quan sát nền. Chiếu vào nền hoặc bàn tay, tránh chiếu vào mắt.",
     "source": "Sáng kiến 2026 · Bản rà soát · A06",
     "imageUrl": "/images/signals/A06.png",
-    "keywords": ["Chỉ hướng di chuyển", "Ánh sáng", "nước tối", "đèn lặn"]
+    "keywords": [
+      "Chỉ hướng di chuyển",
+      "Ánh sáng",
+      "nước tối",
+      "đèn lặn"
+    ]
   },
   {
     "id": "A07",
@@ -1042,7 +1309,9 @@
     "groupName": "Bộ ký hiệu ánh sáng",
     "subGroup": "Chiếu sáng ký hiệu tay điều hướng",
     "name": "Tiếp tục di chuyển",
-    "environment": ["low_visibility"],
+    "environment": [
+      "low_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Sau khi thu hút chú ý, chiếu sáng ký hiệu chỉ hướng T11 trong ngữ cảnh đã thống nhất là tiếp tục.",
@@ -1051,7 +1320,12 @@
     "warnings": "Không duy trì mã nháy hai lần trong bản gửi khi chưa có căn cứ và kiểm chứng. Chiếu vào nền hoặc bàn tay, tránh chiếu vào mắt.",
     "source": "Sáng kiến 2026 · Bản rà soát · A07",
     "imageUrl": "/images/signals/A07.png",
-    "keywords": ["Tiếp tục di chuyển", "Ánh sáng", "nước tối", "đèn lặn"]
+    "keywords": [
+      "Tiếp tục di chuyển",
+      "Ánh sáng",
+      "nước tối",
+      "đèn lặn"
+    ]
   },
   {
     "id": "A08",
@@ -1059,7 +1333,9 @@
     "groupName": "Bộ ký hiệu ánh sáng",
     "subGroup": "Chiếu sáng ký hiệu tay điều hướng",
     "name": "Quay lại",
-    "environment": ["low_visibility"],
+    "environment": [
+      "low_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Chiếu sáng bàn tay đang làm T12, ngón trỏ xoay thành vòng nhỏ.",
@@ -1068,7 +1344,12 @@
     "warnings": "Không dùng nháy ba lần như quy ước mặc định; vòng ngón trỏ không phải vòng sáng A02. Chiếu vào nền hoặc bàn tay, tránh chiếu vào mắt.",
     "source": "Sáng kiến 2026 · Bản rà soát · A08",
     "imageUrl": "/images/signals/A08.png",
-    "keywords": ["Quay lại", "Ánh sáng", "nước tối", "đèn lặn"]
+    "keywords": [
+      "Quay lại",
+      "Ánh sáng",
+      "nước tối",
+      "đèn lặn"
+    ]
   },
   {
     "id": "A09",
@@ -1076,7 +1357,9 @@
     "groupName": "Bộ ký hiệu ánh sáng",
     "subGroup": "Chiếu sáng chỉ đối tượng và trang bị",
     "name": "Chỉ vị trí trang bị cần kiểm tra",
-    "environment": ["low_visibility"],
+    "environment": [
+      "low_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Giữ vệt sáng tại bộ phận cần chú ý, kết hợp chỉ tay hoặc T05 khi có sự cố.",
@@ -1098,7 +1381,9 @@
     "groupName": "Bộ ký hiệu ánh sáng",
     "subGroup": "Chiếu sáng chỉ đối tượng và trang bị",
     "name": "Duy trì dấu nhận biết vị trí",
-    "environment": ["low_visibility"],
+    "environment": [
+      "low_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Giữ nguồn sáng ổn định tại vị trí đã thống nhất để đồng đội nhận biết vị trí người lặn.",
@@ -1120,7 +1405,9 @@
     "groupName": "Bộ ký hiệu tiếp xúc",
     "subGroup": "Thiết lập liên lạc (Đề xuất)",
     "name": "Vỗ nhẹ vai để gọi chú ý",
-    "environment": ["low_visibility"],
+    "environment": [
+      "low_visibility"
+    ],
     "isEmergency": false,
     "status": "proposed",
     "howTo": "Đặt bàn tay lên vùng vai ngoài có thể tiếp cận; vỗ nhẹ để người kia nhận biết, sau đó chuyển sang tiếp xúc bàn tay hoặc cẳng tay.",
@@ -1129,7 +1416,11 @@
     "warnings": "ĐỀ XUẤT CẦN THỬ NGHIỆM. Không gán số nhịp vỗ vai cho đi lên, đi xuống hoặc báo nạn nhân. Tránh van, ống, mặt nạ và vị trí đau. Tiếp xúc giữa hai người không thay thế liên lạc với mặt nước.",
     "source": "Sáng kiến 2026 · Bản rà soát · X01",
     "imageUrl": "/images/signals/image56.png",
-    "keywords": ["Vỗ nhẹ vai để gọi chú ý", "Tiếp xúc trực tiếp", "tiếp xúc"]
+    "keywords": [
+      "Vỗ nhẹ vai để gọi chú ý",
+      "Tiếp xúc trực tiếp",
+      "tiếp xúc"
+    ]
   },
   {
     "id": "X02",
@@ -1137,7 +1428,9 @@
     "groupName": "Bộ ký hiệu tiếp xúc",
     "subGroup": "Dừng và cảnh báo sự cố khí thở",
     "name": "Bóp để dừng",
-    "environment": ["low_visibility"],
+    "environment": [
+      "low_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Khi đã thiết lập tiếp xúc, bóp rõ vào bàn tay hoặc cẳng tay ở vị trí đã thống nhất; không xoắn hoặc giật.",
@@ -1146,7 +1439,11 @@
     "warnings": "Ý nghĩa bóp = dừng tham khảo ERDI [5]. Vị trí tiếp xúc cụ thể là quy cách triển khai cần kiểm tra với găng và trang bị. Tiếp xúc giữa hai người không thay thế liên lạc với mặt nước.",
     "source": "Sáng kiến 2026 · Bản rà soát · X02",
     "imageUrl": "/images/signals/image57.png",
-    "keywords": ["Bóp để dừng", "Tiếp xúc trực tiếp", "tiếp xúc"]
+    "keywords": [
+      "Bóp để dừng",
+      "Tiếp xúc trực tiếp",
+      "tiếp xúc"
+    ]
   },
   {
     "id": "X03",
@@ -1154,7 +1451,9 @@
     "groupName": "Bộ ký hiệu tiếp xúc",
     "subGroup": "Dừng và cảnh báo sự cố khí thở",
     "name": "Bóp nhanh liên tiếp báo vấn đề hết khí",
-    "environment": ["low_visibility"],
+    "environment": [
+      "low_visibility"
+    ],
     "isEmergency": true,
     "status": "inherited",
     "howTo": "Đang giữ tiếp xúc, thực hiện các lần bóp nhanh, phân biệt rõ với một lần bóp dừng.",
@@ -1175,7 +1474,9 @@
     "groupName": "Bộ ký hiệu tiếp xúc",
     "subGroup": "Truyền lực điều hướng",
     "name": "Đẩy nhẹ theo hướng tiến",
-    "environment": ["low_visibility"],
+    "environment": [
+      "low_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Giữ tiếp xúc cẳng tay; truyền lực đẩy nhẹ theo chiều tiến đã thống nhất của đội hình.",
@@ -1184,7 +1485,11 @@
     "warnings": "Tham khảo ERDI [5], SSI [6]. Lực chỉ để truyền tin, không dùng để cưỡng bức đẩy người qua chướng ngại. Tiếp xúc giữa hai người không thay thế liên lạc với mặt nước.",
     "source": "Sáng kiến 2026 · Bản rà soát · X04",
     "imageUrl": "/images/signals/image59.png",
-    "keywords": ["Đẩy nhẹ theo hướng tiến", "Tiếp xúc trực tiếp", "tiếp xúc"]
+    "keywords": [
+      "Đẩy nhẹ theo hướng tiến",
+      "Tiếp xúc trực tiếp",
+      "tiếp xúc"
+    ]
   },
   {
     "id": "X05",
@@ -1192,7 +1497,9 @@
     "groupName": "Bộ ký hiệu tiếp xúc",
     "subGroup": "Truyền lực điều hướng",
     "name": "Kéo nhẹ theo hướng lùi",
-    "environment": ["low_visibility"],
+    "environment": [
+      "low_visibility"
+    ],
     "isEmergency": false,
     "status": "inherited",
     "howTo": "Giữ tiếp xúc cẳng tay; truyền lực kéo nhẹ về chiều lùi của đội hình.",
@@ -1201,6 +1508,10 @@
     "warnings": "Tham khảo ERDI [5], SSI [6]. Không kéo vào ống thở, van, mặt nạ hoặc dùng động tác này để kéo giải thoát người bị mắc. Tiếp xúc giữa hai người không thay thế liên lạc với mặt nước.",
     "source": "Sáng kiến 2026 · Bản rà soát · X05",
     "imageUrl": "/images/signals/image60.png",
-    "keywords": ["Kéo nhẹ theo hướng lùi", "Tiếp xúc trực tiếp", "tiếp xúc"]
+    "keywords": [
+      "Kéo nhẹ theo hướng lùi",
+      "Tiếp xúc trực tiếp",
+      "tiếp xúc"
+    ]
   }
 ]
