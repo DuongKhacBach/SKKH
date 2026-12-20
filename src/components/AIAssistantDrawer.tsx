@@ -10,6 +10,9 @@ import {
   useLayoutEffect,
 } from "react";
 import {
+  ArrowDown,
+  ArrowUp,
+  Square,
   ArrowRight,
   PanelRightClose,
   MessageSquarePlus,
@@ -200,6 +203,11 @@ function useApp() {
     openSignal,
     past,
     turn,
+    stop() {
+      active.current?.abort();
+      active.current = null;
+      U(false);
+    },
     reset,
     opened,
     show,
@@ -261,6 +269,7 @@ export function AIAssistantDrawer({ data }: { data: Signal[] }) {
     openSignal,
     past,
     turn,
+    stop,
     reset,
   } = useAIModal();
   const panel = useRef<HTMLDivElement>(null);
@@ -272,12 +281,50 @@ export function AIAssistantDrawer({ data }: { data: Signal[] }) {
       if (box) box.scrollTop = box.scrollHeight;
     }
   }, [turn, docked]);
-  const chatScrollRef = useRef<HTMLDialogElement>(null);
+  const reading = useRef<{ scrollTop: number; scrollY: number } | null>(null);
+  const mobileDialog = useRef<HTMLDialogElement>(null);
+  const chatScrollRef = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
+  const follow = useRef(true);
+  const [above, setAbove] = useState(false);
+  useLayoutEffect(() => {
+    if (!opened || desktop) return;
+    const el = mobileDialog.current!,
+      v = window.visualViewport;
+    function fit() {
+      el.style.height = v ? v.height + "px" : "100dvh";
+      el.style.top = (v?.offsetTop || 0) + "px";
+    }
+    fit();
+    v?.addEventListener("resize", fit);
+    v?.addEventListener("scroll", fit);
+    return () => {
+      v?.removeEventListener("resize", fit);
+      v?.removeEventListener("scroll", fit);
+    };
+  }, [opened, desktop]);
+  useLayoutEffect(() => {
+    const el = input.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = Math.min(el.scrollHeight, 112) + "px";
+  }, [ask, opened, desktop]);
+  useLayoutEffect(() => {
+    const box = chatScrollRef.current;
+    follow.current = true;
+    if (box) box.scrollTop = box.scrollHeight;
+  }, [turn]);
+  useLayoutEffect(() => {
+    const box = chatScrollRef.current;
+    if (box && follow.current && !reading.current)
+      box.scrollTop = box.scrollHeight;
+  }, [reply]);
+
   const [detail, D] = useState<Signal | null>(null);
   const [zoom, Z] = useState(false);
 
   const sheet = useRef<HTMLDialogElement>(null);
-  const reading = useRef<{ scrollTop: number; scrollY: number } | null>(null);
+
   const storageKey = "thl_ai_reading";
   const closing = useRef(false);
   function inspect(s: Signal) {
@@ -324,7 +371,7 @@ export function AIAssistantDrawer({ data }: { data: Signal[] }) {
     return () => window.removeEventListener("popstate", onBack);
   }, [opened, desktop, data]);
   useLayoutEffect(() => {
-    const el = chatScrollRef.current;
+    const el = mobileDialog.current;
     if (opened && !desktop) el?.showModal();
     else el?.close();
   }, [opened, desktop]);
@@ -347,7 +394,7 @@ export function AIAssistantDrawer({ data }: { data: Signal[] }) {
         /* In-memory position remains available. */
       }
       const chat = chatScrollRef.current;
-      if (position && chat?.open) {
+      if (position && chat && mobileDialog.current?.open) {
         chat.scrollTop = position.scrollTop;
         window.scrollTo({ top: position.scrollY, behavior: "instant" });
       }
@@ -514,36 +561,112 @@ export function AIAssistantDrawer({ data }: { data: Signal[] }) {
       )}
       <dialog
         aria-label="Trợ lý AI"
-        ref={chatScrollRef}
+        ref={mobileDialog}
         className="drawer assistant"
         onCancel={(e) => {
           e.preventDefault();
           show(false);
         }}
-        onClick={(e) => {
-          if (e.target === chatScrollRef.current) show(false);
-        }}
       >
-        <div>
-          <button
-            className="exit"
-            aria-label="Đóng trợ lý"
-            onClick={() => show(false)}
-          >
-            <X />
-          </button>
-          <article className="chat">
-            <BrandLogo size={32} />
-            <h2>Trợ lý AI <BrandText /></h2>
-            {!desktop && (
-              <>
-                {promptsList}
-                {form}
-                {transcript}
-              </>
-            )}
-          </article>
-        </div>
+        {!desktop && (
+          <>
+            <div className="mobileBar">
+              <BrandLogo size={32} />
+              <strong>Trợ lý AI</strong>
+              <i aria-hidden="true" />
+              <button
+                title="Cuộc trò chuyện mới"
+                aria-label="Cuộc trò chuyện mới"
+                onClick={() => {
+                  reset();
+                  setAbove(false);
+                  follow.current = true;
+                  if (chatScrollRef.current)
+                    chatScrollRef.current.scrollTop = 0;
+                }}
+              >
+                <MessageSquarePlus />
+              </button>
+              <button aria-label="Đóng trợ lý" onClick={() => show(false)}>
+                <X />
+              </button>
+            </div>
+            <div
+              className="mobileMessages"
+              ref={chatScrollRef}
+              onScroll={(e) => {
+                const box = e.currentTarget;
+                follow.current =
+                  box.scrollHeight - box.clientHeight - box.scrollTop < 48;
+                setAbove(!follow.current);
+              }}
+            >
+              {!question ? (
+                <div className="mobileWelcome">
+                  <BrandLogo size={56} />
+                  <h2>Bạn muốn tra cứu gì?</h2>
+                  <p>
+                    Trợ lý AI <BrandText />
+                  </p>
+                  {promptsList}
+                </div>
+              ) : (
+                transcript
+              )}
+            </div>
+            <form
+              className="mobileComposer"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!busy) chat();
+              }}
+            >
+              {above && (
+                <button
+                  type="button"
+                  className="latest"
+                  aria-label="Cuộn xuống mới nhất"
+                  onClick={() => {
+                    const box = chatScrollRef.current;
+                    if (box)
+                      box.scrollTo({
+                        top: box.scrollHeight,
+                        behavior: "smooth",
+                      });
+                  }}
+                >
+                  <ArrowDown />
+                </button>
+              )}
+              <div>
+                <textarea
+                  ref={input}
+                  rows={1}
+                  maxLength={1200}
+                  aria-label="Câu hỏi"
+                  placeholder="Hỏi ký hiệu hoặc tình huống dưới nước..."
+                  value={ask}
+                  onChange={(e) => A(e.target.value)}
+                />
+                {busy ? (
+                  <button
+                    key="stop"
+                    type="button"
+                    aria-label="Dừng"
+                    onClick={stop}
+                  >
+                    <Square fill="currentColor" size={15} />
+                  </button>
+                ) : (
+                  <button key="send" disabled={!ask.trim()} aria-label="Gửi">
+                    <ArrowUp />
+                  </button>
+                )}
+              </div>
+              <p>Chỉ để tham khảo. Hãy tuân thủ quy trình của đơn vị.</p>
+            </form>
+          </>
+        )}
       </dialog>
       <dialog
         className={zoom ? "zoom aiSheet" : "drawer aiSheet"}
