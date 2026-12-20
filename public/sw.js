@@ -1,4 +1,4 @@
-const version = "lan-2026-v11";
+const version = "lan-2026-v12";
 async function syncSignals(c) {
   const manifest = await fetch("/manifest.webmanifest", { cache: "no-store" });
   if (manifest.ok) {

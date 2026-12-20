@@ -408,7 +408,7 @@ export function saveLogo(revision: string, images?: [Buffer, Buffer]) {
       ? {
           logoUrl: await storeLogo(images[0], 512),
           icon192: await storeLogo(images[1], 192),
-          logoAlt: defaults.branding.logoAlt,
+          logoAlt: "Logo Tín Hiệu Lặn CNCH",
         }
       : defaults.branding;
     const siteConfig = { ...normalizeSite(current.value), branding };

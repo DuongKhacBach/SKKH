@@ -1,4 +1,10 @@
-export type Branding = { logoUrl: string; icon192?: string; logoAlt?: string };
+export type Branding = {
+  logoUrl: string;
+  icon192?: string;
+  maskable?: string;
+  apple?: string;
+  logoAlt?: string;
+};
 export interface SiteConfig {
   branding?: Branding;
   footer: {

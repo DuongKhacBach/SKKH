@@ -11,7 +11,7 @@ const sans = Be_Vietnam_Pro({
 });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--mono" });
 export async function generateMetadata(): Promise<Metadata> {
-  const { logoUrl, logoAlt } = (await site()).branding;
+  const { logoUrl, logoAlt, apple } = (await site()).branding;
   const title = "Tín hiệu lặn | PCCC & CNCH";
   return {
     title,
@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title: "Tín Hiệu Lặn",
       statusBarStyle: "black-translucent",
     },
-    icons: { icon: logoUrl, shortcut: logoUrl, apple: logoUrl },
+    icons: { icon: logoUrl, shortcut: logoUrl, apple: apple || logoUrl },
     openGraph: { title, url: origin, images: [{ url: logoUrl, alt: logoAlt }] },
     twitter: { card: "summary", title, images: [logoUrl] },
     manifest: "/manifest.webmanifest",

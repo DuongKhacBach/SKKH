@@ -1,46 +1,31 @@
 const fs = require("node:fs");
 const sharp = require("sharp");
-const svg = fs.readFileSync("src/app/icon.svg", "utf8");
-fs.mkdirSync("public/icons", { recursive: true });
-fs.mkdirSync("src/components", { recursive: true });
-const body = svg
-  .slice(svg.indexOf(">") + 1, svg.lastIndexOf("</svg>"))
-  .replaceAll("stop-color", "stopColor")
-  .replaceAll("stroke-width", "strokeWidth")
-  .replaceAll("stroke-linejoin", "strokeLinejoin")
-  .replace(/id="(\w+)"/g, 'id={uid+"$1"}')
-  .replace(/"url\(#(\w+)\)"/g, '{"url(#"+uid+"$1)"}');
-fs.writeFileSync(
-  "src/components/BrandLogo.tsx",
-  `import {useId} from 'react'
-export function BrandLogo({size=44}:{size?:number}){
-const uid=useId().replace(/[^a-zA-Z0-9]/g,"")
-return <svg className="emblem" style={{width:size,height:size}} aria-hidden="true" viewBox="0 0 128 128">${body}</svg>}`,
-);
-const installSvg = svg.replace("url(#sea)", "#FFFFFF");
-async function generate() {
-  for (const [file, size, inner] of [
-    ["icon-192x192", 192, 192],
-    ["icon-512x512", 512, 512],
-    ["maskable-icon-512x512", 512, 358],
-    ["apple-touch-icon", 180, 180],
-  ]) {
-    const image = await sharp(Buffer.from(installSvg))
-      .resize(inner)
-      .png()
-      .toBuffer();
-    const pad = (size - inner) / 2;
-    await sharp(image)
-      .extend({
-        top: pad,
-        left: pad,
-        right: pad,
-        bottom: pad,
-        background: "#FFFFFF",
-      })
-      .flatten({ background: "#FFFFFF" })
-      .png()
-      .toFile("public/icons/" + file + ".png");
-  }
+const source = fs.readFileSync("scripts/academy.jpg").toString("base64");
+
+// The original seal is slightly elliptical. Clip just inside its outer gold rim.
+async function icon(size, scale, name) {
+  const radius = 512 * scale;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024">
+  <defs>
+    <clipPath id="seal"><ellipse cx="636" cy="590" rx="592" ry="584"/></clipPath>
+  </defs>
+  <rect width="1024" height="1024" fill="#033485"/>
+  <g transform="translate(512 512) scale(${radius / 592} ${radius / 584}) translate(-636 -590)">
+    <image clip-path="url(#seal)" width="1280" height="1207" xlink:href="data:image/jpeg;base64,${source}"/>
+  </g></svg>`;
+  await sharp(Buffer.from(svg))
+    .resize(size, size)
+    .png()
+    .toFile("public/icons/" + name + ".png");
 }
-generate();
+async function generate() {
+  fs.mkdirSync("public/icons", { recursive: true });
+  await icon(512, 0.94, "icon-512x512");
+  await icon(192, 0.94, "icon-192x192");
+  await icon(512, 0.78, "maskable-icon-512x512");
+  await icon(180, 0.9, "apple-touch-icon");
+}
+generate().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

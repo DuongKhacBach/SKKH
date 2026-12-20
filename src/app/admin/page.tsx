@@ -224,7 +224,7 @@ export default function Admin() {
             <LogoEditor
               key={db.siteRevision}
               current={
-                db.siteConfig.branding?.logoUrl || "/icons/icon-512x512.png"
+                db.siteConfig.branding?.logoUrl || "/icons/icon-512x512.png?v=academy1"
               }
               disabled={
                 busy ||

@@ -1629,7 +1629,7 @@ nav .availability:not(:empty) {
   gap: 18px;
   flex-direction: column;
   min-height: 100dvh;
-  background: #0b1120;
+  background: #033485;
   color: white;
   font-size: 22px;
   font-weight: 700;

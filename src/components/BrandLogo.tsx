@@ -4,7 +4,7 @@ import Image from "next/image";
 import { Waves } from "lucide-react";
 import type { Branding } from "../types/siteConfig";
 const LogoContext = createContext<Branding>({
-  logoUrl: "/icons/icon-512x512.png",
+  logoUrl: "/icons/icon-512x512.png?v=academy1",
 });
 export function BrandProvider({
   value,

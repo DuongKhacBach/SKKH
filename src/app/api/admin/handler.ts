@@ -93,7 +93,7 @@ async function handle(req: Request, action: string) {
               .clone()
               .rotate()
               .resize(n, n, { fit: "contain", background: "#ffffff" })
-              .flatten({ background: "#ffffff" })
+              .flatten({ background: "#033485" })
               .png()
               .toBuffer();
           images = await Promise.all([render(512), render(192)]);
