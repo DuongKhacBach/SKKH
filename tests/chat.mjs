@@ -1,4 +1,8 @@
 import { tsImport } from "tsx/esm/api";
+const { searchBrief } = await tsImport(
+  "../src/data/knowledge/searchPatterns.ts",
+  import.meta.url,
+);
 const router = await tsImport("../src/lib/knowledgeRouter.ts", import.meta.url);
 import { publicSafety, safetyContext } from "../src/data/publicSafety.ts";
 import {
@@ -61,6 +65,7 @@ new Function("exports", "require", "process", code)(
       ? { GoogleGenAI }
       : {
           ...router,
+          searchBrief,
           publicSafety,
           safetyContext,
           buildKnowledge,
@@ -172,4 +177,13 @@ mode = "success";
 assert.match(
   await (await post("tim kiem duoi nuoc theo jackstay")).text(),
   /Một hai/,
+);
+
+assert.match(
+  await (await post("Phân biệt LKP và PLS khi tìm kiếm dưới nước")).text(),
+  /vị trí cuối/,
+);
+assert.match(
+  await (await post("Tìm kiếm vòng tròn dưới nước như thế nào?")).text(),
+  /bán kính/,
 );

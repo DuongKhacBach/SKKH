@@ -1,3 +1,4 @@
+import { searchBrief } from "../../../data/knowledge/searchPatterns";
 import {
   selectRelevantKnowledge,
   guardrails,
@@ -63,7 +64,11 @@ export async function POST(req: Request) {
   const knowledge = compiled.get(signals) ?? buildKnowledge(signals);
   compiled.set(signals, knowledge);
   const { directAnswer, knowledgeBase } = knowledge;
-  const card = directAnswer(contents);
+  const card =
+    directAnswer(contents) ??
+    (!codes.length && ids.length === 1 && ids[0] === "searchPatterns"
+      ? searchBrief(q)
+      : undefined);
   const answer =
     card ??
     (!codes.length &&
@@ -104,7 +109,14 @@ export async function POST(req: Request) {
   for (const model of models) {
     if (!model || signal.aborted) break;
     const config = {
-      systemInstruction: [guardrails, knowledgeBase, context].join("\n"),
+      systemInstruction: [
+        guardrails,
+        knowledgeBase,
+        context,
+        context
+          ? "Các chủ đề trong mô-đun nghiệp vụ trên thuộc phạm vi hỗ trợ. LKP và PLS là thuật ngữ. Khi không có mã riêng, vẫn phải giải thích quy trình, không từ chối cả câu hỏi."
+          : "",
+      ].join("\n"),
       abortSignal: signal,
       httpOptions: { retryOptions: { attempts: 1 } },
       temperature: 0.1,

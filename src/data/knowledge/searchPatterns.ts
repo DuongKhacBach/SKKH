@@ -11,3 +11,22 @@ Không lặn đơn độc không bảo đảm trong nước đục. Dự trữ k
     /\b(?:tim kiem|tim nguoi|tim nan nhan|lkp|pls|nhan chung|khoanh vung|tim vong tron|kiem vong tron|quet vong tron|quat cung|song song|jackstay|quet luoi|tim theo luoi|grid search|dong chay|drift|sweep|circular|arc search|parallel|day dan duong|diem cuoi|diem nhin thay|vung nghi van|quy tac phan ba|rescue|recovery|do phu|doi hinh quet)\b/g,
 };
 export default knowledge;
+
+export function searchBrief(q: string) {
+  const points = /\b(lkp|pls)\b/.test(q);
+  const circle =
+    /(tim kiem|quet|doi hinh|tim) (theo )?(vong tron|quat cung)/.test(q);
+  if (!points && !circle) return;
+  const sections = knowledge.body.split("\n");
+  return [
+    "(1) Nguyên tắc / Quy trình thực hiện",
+    sections[0],
+    circle ? sections[1] : "",
+    "(2) Tín hiệu liên lạc áp dụng",
+    "Không có mã riêng cho LKP, PLS hoặc đội hình tìm kiếm. Báo vị trí và hướng quét qua kênh đã thống nhất với chỉ huy.",
+    "(3) Cảnh báo an toàn & Giới hạn",
+    sections.at(-1),
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
