@@ -3,14 +3,9 @@ import { useEffect, useState } from "react";
 import { FooterEditor } from "./FooterEditor";
 import Link from "next/link";
 import Image from "next/image";
-import {
-  ArrowLeft,
-  LockKeyhole,
-  LogOut,
-  Save,
-  Upload,
-  Search,
-} from "lucide-react";
+import { ArrowLeft, LogOut, Save, Upload, Search } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { LogoEditor } from "./LogoEditor";
 import { BrandLogo } from "../../components/BrandLogo";
 import type { DivingSignal as Signal } from "../../types/signal";
 import "./admin.css";
@@ -64,6 +59,7 @@ async function api(path: string, body?: object) {
   return data;
 }
 export default function Admin() {
+  const router = useRouter();
   const [editing, edit] = useState(false),
     [footerDirty, setFooterDirty] = useState(false);
   const [user, auth] = useState<boolean | null>(null),
@@ -187,7 +183,7 @@ export default function Admin() {
             });
           }}
         >
-          <LockKeyhole size={26} />
+          <BrandLogo size={62} />
           <h1>Đăng nhập quản trị</h1>
           <p>Quản lý nội dung và ảnh minh họa của 63 ký hiệu lặn.</p>
           <label>
@@ -221,10 +217,39 @@ export default function Admin() {
               aria-pressed={editing}
               onClick={() => edit(true)}
             >
-              Chỉnh sửa Footer & Liên hệ
+              Chỉnh sửa Footer & Thương hiệu
             </button>
           </div>
           <div hidden={!editing}>
+            <LogoEditor
+              key={db.siteRevision}
+              current={
+                db.siteConfig.branding?.logoUrl || "/icons/icon-512x512.png"
+              }
+              disabled={
+                busy ||
+                db.siteMode === "readonly" ||
+                db.siteMode === "unavailable"
+              }
+              save={(file) =>
+                run(async () => {
+                  const form = new FormData();
+                  form.set("revision", db.siteRevision);
+                  if (file) form.set("file", file);
+                  else form.set("reset", "1");
+                  const result = await api("upload-logo", form);
+                  setDB({
+                    ...db,
+                    siteConfig: result.siteConfig,
+                    siteRevision: result.siteRevision,
+                  });
+                  router.refresh();
+                  notify(
+                    "Đã cập nhật logo đồng bộ cho Header, Footer, Web và App PWA.",
+                  );
+                })
+              }
+            />
             <FooterEditor
               initial={db.siteConfig.footer}
               disabled={

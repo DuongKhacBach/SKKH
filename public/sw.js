@@ -1,5 +1,15 @@
-const version = "lan-2026-v10";
+const version = "lan-2026-v11";
 async function syncSignals(c) {
+  const manifest = await fetch("/manifest.webmanifest", { cache: "no-store" });
+  if (manifest.ok) {
+    await c.put("/manifest.webmanifest", manifest.clone());
+    const { icons } = await manifest.json();
+    await Promise.allSettled(
+      [...new Set(icons.map((x) => x.src))].map(async (src) => {
+        if (!(await c.match(src))) await c.add(src);
+      }),
+    );
+  }
   const r = await fetch("/signals.json", { cache: "no-store" });
   if (!r.ok) throw Error("signals unavailable");
   const signals = await r.clone().json();
@@ -17,16 +27,7 @@ self.addEventListener("install", (e) =>
     (async () => {
       const c = await caches.open(version);
       await syncSignals(c);
-      await c.addAll([
-        "/",
-        "/manifest.json",
-
-        "/icons/icon-192x192.png?v=white",
-        "/icons/icon-512x512.png?v=white",
-        "/icons/apple-touch-icon.png?v=white",
-        "/icons/maskable-icon-512x512.png?v=white",
-        "/icon.svg",
-      ]);
+      await c.addAll(["/", "/manifest.webmanifest"]);
       await c.add("/images/hero-divers.webp").catch(() => {});
       await self.skipWaiting();
     })(),
@@ -59,11 +60,11 @@ self.addEventListener("fetch", (e) => {
       !(
         u.hostname === "raw.githubusercontent.com" &&
         u.pathname.startsWith("/DuongKhacBach/SKKH/") &&
-        u.pathname.endsWith(".webp")
+        /\.(webp|png)$/.test(u.pathname)
       ) &&
       !(
         u.hostname.endsWith(".public.blob.vercel-storage.com") &&
-        u.pathname.startsWith("/cms/images/")
+        /^\/cms\/(images|branding)\//.test(u.pathname)
       )) ||
     e.request.method !== "GET" ||
     u.pathname.startsWith("/admin") ||
@@ -73,7 +74,10 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(
     (async () => {
       const c = await caches.open(version);
-      if (u.pathname === "/signals.json")
+      if (
+        u.pathname === "/manifest.webmanifest" ||
+        u.pathname === "/signals.json"
+      )
         return fetch(e.request).catch(() => c.match("/signals.json"));
       if (e.request.mode === "navigate") {
         try {

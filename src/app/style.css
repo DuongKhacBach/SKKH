@@ -1617,7 +1617,7 @@ nav .availability:not(:empty) {
     flex-wrap: wrap;
   }
 }
-.brand svg.emblem {
+.brand .emblem {
   padding: 0;
   background: none;
   border-radius: 0;
@@ -1741,7 +1741,7 @@ header .aiTrigger {
   header .wrap {
     width: 94%;
   }
-  header .brand svg.emblem {
+  header .brand .emblem {
     max-width: 34px;
     max-height: 34px;
   }
@@ -1836,7 +1836,7 @@ header .aiTrigger {
   header .brand {
     font-size: 14px;
   }
-  header .brand svg.emblem {
+  header .brand .emblem {
     max-width: 28px;
     max-height: 28px;
   }

@@ -10,6 +10,7 @@ import {
   catalog,
   mode,
   saveSignals,
+  saveLogo,
   saveSiteConfig,
   uploadSignalImage,
 } from "../../../lib/dataStore";
@@ -40,12 +41,17 @@ async function handle(req: Request, action: string) {
       }
       if (
         action !== "upload" &&
+        action !== "upload-logo" &&
         !req.headers.get("content-type")?.startsWith("application/json")
       )
         throw new AdminError("Cần dữ liệu JSON.", 415);
       if (
         Number(req.headers.get("content-length")) >
-        (action === "upload" ? 4300000 : 64000)
+        (action === "upload-logo"
+          ? 2200000
+          : action === "upload"
+            ? 4300000
+            : 64000)
       )
         throw new AdminError("Dữ liệu quá lớn.", 413);
       if (action === "login") {
@@ -65,6 +71,40 @@ async function handle(req: Request, action: string) {
           "Vui lòng bật Vercel Storage -> Blob và Connect to Project trong Vercel Dashboard để kích hoạt tính năng lưu trực tiếp.",
           503,
         );
+      if (action === "upload-logo") {
+        const form = await req.formData();
+        const revision = String(form.get("revision") || "");
+        if (form.get("reset") === "1") return reply(await saveLogo(revision));
+        const file = form.get("file");
+        if (!(file instanceof File) || !file.size || file.size > 2097152)
+          throw new AdminError("Chọn ảnh tối đa 2 MB.", 413);
+        let images: [Buffer, Buffer];
+        try {
+          const input = Buffer.from(await file.arrayBuffer());
+          const image = sharp(input, { limitInputPixels: 24000000 });
+          const meta = await image.metadata();
+          if (
+            !["jpeg", "webp", "png", "svg"].includes(meta.format) ||
+            (meta.pages || 1) > 1
+          )
+            throw Error();
+          const render = (n: number) =>
+            image
+              .clone()
+              .rotate()
+              .resize(n, n, { fit: "contain", background: "#ffffff" })
+              .flatten({ background: "#ffffff" })
+              .png()
+              .toBuffer();
+          images = await Promise.all([render(512), render(192)]);
+        } catch {
+          throw new AdminError(
+            "Ảnh không hợp lệ. Chọn PNG, JPG, WebP hoặc SVG tĩnh.",
+          );
+        }
+        return reply(await saveLogo(revision, images));
+      }
+
       if (action === "upload") {
         const data = await req.formData();
         const file = data.get("file");

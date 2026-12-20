@@ -112,7 +112,7 @@ export async function getSignals() {
 export async function getSiteConfig() {
   try {
     const config = (await read("siteConfig")).value;
-    return config.footer ? config : defaults;
+    return normalizeSite(config);
   } catch {
     console.error("CMS footer unavailable, serving defaults");
     return defaults;
@@ -126,7 +126,7 @@ export async function catalog() {
   return {
     signals: check(rows.value),
     revision: rows.revision,
-    siteConfig: site.value.footer ? site.value : defaults,
+    siteConfig: normalizeSite(site.value),
     siteMode: !site.revision ? "unavailable" : mode("siteConfig"),
     siteRevision: site.revision,
     mode: mode(),
@@ -290,7 +290,7 @@ export function saveSiteConfig(input: SiteConfig, revision?: string) {
     const f = input?.footer;
     if (!Array.isArray(f?.references) || f.references.length > 60)
       throw new AdminError("Kiểm tra danh sách tài liệu.");
-    const siteConfig = {
+    const nextFooter = {
       footer: {
         brandName: field(f.brandName, 100),
         brandHighlight: field(f.brandHighlight, 100),
@@ -318,14 +318,15 @@ export function saveSiteConfig(input: SiteConfig, revision?: string) {
       },
     };
     if (
-      !/^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(siteConfig.footer.email) ||
-      !/^\+?[\d ().-]{5,32}$/.test(siteConfig.footer.phone) ||
+      !/^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(nextFooter.footer.email) ||
+      !/^\+?[\d ().-]{5,32}$/.test(nextFooter.footer.phone) ||
       !/\d/.test(f.phone)
     )
       throw new AdminError("Kiểm tra email và số điện thoại.");
     const current = await read("siteConfig");
     if (revision !== undefined && current.revision !== revision)
       throw conflict();
+    const siteConfig = { ...normalizeSite(current.value), ...nextFooter };
     const siteRevision = await write(
       "siteConfig",
       siteConfig,
@@ -367,4 +368,51 @@ export async function uploadSignalImage(id: string, bytes: Buffer) {
     "/images/signals/" + id + "-" + hash(bytes).slice(0, 32) + ".webp";
   await localWrite("public" + path, bytes);
   return path;
+}
+
+function normalizeSite(value: SiteConfig) {
+  const config = value?.footer ? value : defaults;
+  return {
+    ...config,
+    branding: config.branding?.logoUrl ? config.branding : defaults.branding,
+  };
+}
+async function storeLogo(bytes: Buffer, size: number) {
+  const name = "logo-" + randomUUID() + "-" + size + ".png";
+  if (process.env.BLOB_READ_WRITE_TOKEN)
+    return (
+      await put("cms/branding/" + name, bytes, {
+        access: "public",
+        addRandomSuffix: false,
+        contentType: "image/png",
+      })
+    ).url;
+  const path = "public/images/branding/" + name;
+  if (mode("siteConfig") === "github") {
+    const result = await github(path, {
+      message: "cms: upload logo " + size,
+      branch: "main",
+      content: bytes.toString("base64"),
+    });
+    return photoBase() + result.commit.sha + "/" + path;
+  }
+  if (mode() !== "local") throw new AdminError("Chưa kết nối kho lưu.", 503);
+  await localWrite(path, bytes);
+  return path.slice(6);
+}
+export function saveLogo(revision: string, images?: [Buffer, Buffer]) {
+  return serial(async () => {
+    const current = await read("siteConfig");
+    if (!revision || revision !== current.revision) throw conflict();
+    const branding = images
+      ? {
+          logoUrl: await storeLogo(images[0], 512),
+          icon192: await storeLogo(images[1], 192),
+          logoAlt: defaults.branding.logoAlt,
+        }
+      : defaults.branding;
+    const siteConfig = { ...normalizeSite(current.value), branding };
+    const siteRevision = await write("siteConfig", siteConfig, revision);
+    return { logoUrl: branding.logoUrl, siteConfig, siteRevision };
+  });
 }

@@ -130,7 +130,7 @@ try {
     join(directory, "src/data/siteConfig.json"),
     JSON.stringify(defaults),
   );
-  for (const route of ["signals", "upload", "siteConfig"])
+  for (const route of ["signals", "upload-logo", "upload", "siteConfig"])
     assert.equal((await request(route, {})).status, 401);
   assert.equal((await request("login", { password: "wrong" })).status, 401);
   assert.equal(
@@ -168,6 +168,36 @@ try {
     (await (await request("signals")).json()).signals[0].name,
     "Test",
   );
+
+  const logo = new FormData();
+  const initialLogo = await (await request("signals")).json();
+  logo.set("revision", initialLogo.siteRevision);
+  logo.set("file", new Blob(["fake"]), "logo.jpg");
+  assert.equal((await request("upload-logo", logo)).status, 400);
+  logo.set("file", new Blob([Buffer.alloc(2097153)]), "large.png");
+  assert.equal((await request("upload-logo", logo)).status, 413);
+  logo.set(
+    "file",
+    new Blob([
+      '<svg xmlns="http://www.w3.org/2000/svg" width="700" height="500"><circle cx="100" cy="100" r="80"/></svg>',
+    ]),
+    "x.svg",
+  );
+  const saved = await (await request("upload-logo", logo)).json();
+  assert.match(saved.logoUrl, /^\/images\/branding\/logo-/);
+  for (const [size, path] of [
+    [512, saved.logoUrl],
+    [192, saved.siteConfig.branding.icon192],
+  ]) {
+    const meta = await require("sharp")(
+      join(directory, "public" + path),
+    ).metadata();
+    assert.deepEqual(
+      [meta.width, meta.height, meta.format],
+      [size, size, "png"],
+    );
+  }
+  assert.equal((await request("upload-logo", logo)).status, 409);
   const local = await (await request("signals")).json();
   assert.equal(
     (
@@ -180,6 +210,18 @@ try {
       })
     ).status,
     200,
+  );
+
+  assert.equal(
+    (await modules.dataStore.getSiteConfig()).branding.logoUrl,
+    saved.logoUrl,
+  );
+  const reset = new FormData();
+  reset.set("reset", "1");
+  reset.set("revision", (await (await request("signals")).json()).siteRevision);
+  assert.equal(
+    (await (await request("upload-logo", reset)).json()).logoUrl,
+    defaults.branding.logoUrl,
   );
   env.NODE_ENV = "production";
   assert.equal((await request("signals", { signal, revision })).status, 503);
@@ -222,7 +264,13 @@ try {
     (await modules.dataStore.getSiteConfig()).footer.address,
     "Blob",
   );
+
   assert.equal(files.size, 3);
+  logo.set("revision", (await (await request("signals")).json()).siteRevision);
+  assert.match(
+    (await (await request("upload-logo", logo)).json()).logoUrl,
+    /cms\/branding/,
+  );
 
   delete env.BLOB_READ_WRITE_TOKEN;
   Object.assign(env, {

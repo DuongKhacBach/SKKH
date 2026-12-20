@@ -261,3 +261,49 @@
   color: #fff;
   z-index: 100;
 }
+
+.logoEditor {
+  margin: 20px 0;
+}
+.logoEditor h2 {
+  font-size: 18px;
+  font-weight: 650;
+  margin-bottom: 6px;
+}
+.logoSamples {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 18px 0;
+}
+.logoSamples > div {
+  display: grid;
+  grid-template-rows: 72px auto;
+  justify-items: center;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 12px 4px;
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+}
+.cms label.logoUpload {
+  cursor: pointer;
+  border: 1px dashed var(--cyan);
+  border-radius: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  color: var(--cyan);
+  padding: 18px;
+  overflow-wrap: anywhere;
+}
+.cms .logoUpload input {
+  width: 1px;
+  padding: 0;
+  border: 0;
+}
+.cms .logoUpload:focus-within {
+  outline: 2px solid var(--cyan);
+}

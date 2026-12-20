@@ -1,5 +1,6 @@
+import { BrandLogo } from "./BrandLogo";
 import Link from "next/link";
-import { Waves, LockKeyhole, Mail, Phone, MapPin } from "lucide-react";
+import { LockKeyhole, Mail, Phone, MapPin } from "lucide-react";
 import type { SiteConfig } from "../types/siteConfig";
 export function Footer({
   footer: f,
@@ -12,9 +13,7 @@ export function Footer({
 }) {
   const brand = (
     <>
-      <span className="rounded-xl bg-sky-600 p-2 text-white">
-        <Waves size={25} />
-      </span>
+      <BrandLogo size={44} />
       <span>
         {f.brandName} <span className="text-[#06B6D4]">{f.brandHighlight}</span>
       </span>

@@ -9,7 +9,7 @@ async function dispatch(req: Request, context: Context) {
     me: ["GET"],
     signals: ["GET", "POST", "PUT"],
     siteConfig: ["POST", "PUT"],
-    upload: ["POST"],
+    upload: ["POST"],"upload-logo":["POST"],
   };
   if (!Object.hasOwn(methods, action))
     return new Response(null, { status: 404 });

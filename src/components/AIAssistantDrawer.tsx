@@ -1,4 +1,5 @@
 "use client";
+import { BrandLogo } from "./BrandLogo";
 import { sources } from "../data/publicSafety";
 import {
   createContext,
@@ -12,7 +13,6 @@ import {
   ArrowRight,
   PanelRightClose,
   MessageSquarePlus,
-  Sparkles,
   Send,
   RotateCw,
   X,
@@ -242,7 +242,7 @@ export function AIProvider({ children }: { children: React.ReactNode }) {
     </Context.Provider>
   );
 }
-export function AIAssistantDrawer({data}:{data:Signal[]}) {
+export function AIAssistantDrawer({ data }: { data: Signal[] }) {
   const {
     opened,
     show,
@@ -322,7 +322,7 @@ export function AIAssistantDrawer({data}:{data:Signal[]}) {
     };
     window.addEventListener("popstate", onBack);
     return () => window.removeEventListener("popstate", onBack);
-  }, [opened, desktop,data]);
+  }, [opened, desktop, data]);
   useLayoutEffect(() => {
     const el = chatScrollRef.current;
     if (opened && !desktop) el?.showModal();
@@ -482,7 +482,7 @@ export function AIAssistantDrawer({data}:{data:Signal[]}) {
             onDoubleClick={() => resize(400)}
           />
           <div className="dockBar">
-            <Sparkles />
+            <BrandLogo size={32} />
             <b>Trợ lý AI</b>
             <button
               title="Cuộc trò chuyện mới"
@@ -533,7 +533,7 @@ export function AIAssistantDrawer({data}:{data:Signal[]}) {
             <X />
           </button>
           <article className="chat">
-            <Sparkles />
+            <BrandLogo size={32} />
             <h2>Trợ lý AI Tín Hiệu Lặn</h2>
             {!desktop && (
               <>

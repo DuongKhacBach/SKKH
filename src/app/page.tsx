@@ -1,4 +1,5 @@
-import { getSignals, getSiteConfig } from "../lib/dataStore";
+import { site as getSiteConfig } from "../lib/site";
+import { getSignals } from "../lib/dataStore";
 import { Shell } from "../components/Shell";
 import Home from "./Library";
 export const dynamic = "force-dynamic";
