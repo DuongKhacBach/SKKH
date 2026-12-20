@@ -1,3 +1,5 @@
+import { tsImport } from "tsx/esm/api";
+const router = await tsImport("../src/lib/knowledgeRouter.ts", import.meta.url);
 import { publicSafety, safetyContext } from "../src/data/publicSafety.ts";
 import {
   scenarioRules,
@@ -58,6 +60,7 @@ new Function("exports", "require", "process", code)(
     mod === "@google/genai"
       ? { GoogleGenAI }
       : {
+          ...router,
           publicSafety,
           safetyContext,
           buildKnowledge,
@@ -76,6 +79,10 @@ const post = (body = "So sánh tay và dây") =>
       body,
     }),
   );
+assert.equal(
+  await (await post("bóp tay mấy lần báo nạn nhân")).text(),
+  refusal,
+);
 const missing = await post();
 assert.equal(missing.status, 500);
 assert.match((await missing.json()).error, /GEMINI_API_KEY/);
@@ -107,7 +114,7 @@ for (const [q, id] of [
   ["đau tai", "T28"],
   ["tôi bị lạnh", "T29"],
   ["hỗ trợ trên mặt nước", "T35"],
-  ["bóp tay mấy lần báo nạn nhân", "X03"],
+
   ["nước tối không thấy đường", "A04"],
 ]) {
   const text = await (await post(q)).text();
@@ -138,6 +145,10 @@ for (const [question, expected] of [
   ["lũ quét", /114/],
 ]) {
   const body = await (await post(question)).text();
+  if (!/duoi nuoc|đuối nước/.test(question)) {
+    assert.equal(body, router.outsideScope);
+    continue;
+  }
   assert.match(body, expected);
   assert.match(body, /https:\/\//);
 }
@@ -145,4 +156,20 @@ assert.equal(publicSafety("dưới nước", "duoi nuoc"), undefined);
 assert.equal(
   publicSafety("gặp nguy hiểm dưới nước", "gap nguy hiem duoi nuoc"),
   undefined,
+);
+
+assert.equal(
+  router.selectRelevantKnowledge("Tổng quan CNCH dưới nước").ids.length,
+  4,
+);
+assert.deepEqual(
+  new Set(
+    router.selectRelevantKnowledge("tim kiem vong tron trong nuoc duc").ids,
+  ),
+  new Set(["searchPatterns", "emergencyAndPhysiology"]),
+);
+mode = "success";
+assert.match(
+  await (await post("tim kiem duoi nuoc theo jackstay")).text(),
+  /Một hai/,
 );
