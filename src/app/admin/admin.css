@@ -241,3 +241,15 @@
     font-size: 16px;
   }
 }
+.cmsFooter {
+  margin-top: 18px;
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  padding: 16px 20px;
+}
+.cmsFooter summary {
+  cursor: pointer;
+  color: var(--cyan);
+  font-weight: 600;
+}

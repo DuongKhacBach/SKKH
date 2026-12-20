@@ -1,5 +1,7 @@
-import data from "../../data/signals.json";
-export const dynamic = "force-static";
-export function GET() {
-  return Response.json(data);
+import { getSignals } from "../../lib/dataStore";
+export const dynamic = "force-dynamic";
+export async function GET() {
+  return Response.json(await getSignals(), {
+    headers: { "Cache-Control": "no-store" },
+  });
 }

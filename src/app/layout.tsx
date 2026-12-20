@@ -1,4 +1,3 @@
-import { Shell } from "../components/Shell";
 export const viewport = { themeColor: "#0B1120", viewportFit: "cover" };
 import { Be_Vietnam_Pro, JetBrains_Mono } from "next/font/google";
 import "./style.css";
@@ -29,7 +28,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="vi" className={sans.variable + " " + mono.variable}>
       <body>
-        <Shell>{children}</Shell>
+        {children}
       </body>
     </html>
   );

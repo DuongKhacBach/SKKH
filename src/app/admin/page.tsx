@@ -13,10 +13,15 @@ import {
 import { BrandLogo } from "../../components/BrandLogo";
 import type { DivingSignal as Signal } from "../../types/signal";
 import "./admin.css";
+import type { SiteConfig } from "../../types/siteConfig";
+const success =
+  "Đã lưu thành công! Thay đổi đã có hiệu lực ngay trên trang web.";
 type Catalog = {
+  siteConfig: SiteConfig;
+  siteRevision: string;
   signals: Signal[];
   revision: string;
-  mode: "readonly" | "local" | "github";
+  mode: "readonly" | "local" | "blob";
 };
 const fields = {
   name: "Tên ký hiệu",
@@ -113,6 +118,7 @@ export default function Admin() {
     notify("");
     reset((n) => n + 1);
   }
+  const [siteMsg, siteNotice] = useState("");
   const current = db?.signals.find((x) => x.id === id);
   const filtered = db?.signals.filter((x) =>
     normalize([x.id, x.name, x.subGroup, ...x.keywords].join(" ")).includes(
@@ -145,6 +151,7 @@ export default function Admin() {
               if (!dirty || confirm("Bỏ thay đổi chưa lưu?"))
                 run(async () => {
                   await api("logout", {});
+                  siteNotice("");
                   auth(false);
                   setDB(undefined);
                   clear();
@@ -193,11 +200,100 @@ export default function Admin() {
           <h1>Quản lý ký hiệu</h1>
           <p>
             {db.mode === "readonly"
-              ? "Chỉ xem · Cần cấu hình GITHUB_TOKEN, GITHUB_OWNER và GITHUB_REPO trên máy chủ để lưu."
-              : db.mode === "github"
-                ? "GitHub · nhánh main · Hãy đối chiếu tài liệu nghiệp vụ trước khi xuất bản."
+              ? "Vui lòng bật Vercel Storage -> Blob và Connect to Project trong Vercel Dashboard để kích hoạt tính năng lưu trực tiếp."
+              : db.mode === "blob"
+                ? "Vercel Blob · Hãy đối chiếu tài liệu nghiệp vụ trước khi xuất bản."
                 : "Bản cục bộ · Lưu trực tiếp trên máy phát triển."}
           </p>
+          <details className="cmsFooter">
+            <summary>Chân trang và liên hệ</summary>
+            <form
+              key={db.siteRevision}
+              onChange={() => siteNotice("")}
+              onSubmit={(e) => {
+                e.preventDefault();
+                const siteConfig = Object.fromEntries(
+                  new FormData(e.currentTarget),
+                );
+                run(async () => {
+                  try {
+                    const result = await api("siteConfig", {
+                      siteConfig,
+                      revision: db.siteRevision,
+                    });
+                    setDB({
+                      ...db,
+                      siteConfig: result.siteConfig,
+                      siteRevision: result.siteRevision,
+                    });
+                    siteNotice(success);
+                  } catch (error) {
+                    siteNotice(
+                      error instanceof Error ? error.message : "Không thể lưu.",
+                    );
+                  }
+                });
+              }}
+            >
+              <fieldset disabled={busy || db.mode === "readonly"}>
+                <label>
+                  Mô tả
+                  <textarea
+                    required
+                    maxLength={400}
+                    name="description"
+                    defaultValue={db.siteConfig.description}
+                  />
+                </label>
+                <label>
+                  Lưu ý sử dụng
+                  <textarea
+                    required
+                    maxLength={600}
+                    name="notice"
+                    defaultValue={db.siteConfig.notice}
+                  />
+                </label>
+                <label>
+                  Đơn vị liên hệ
+                  <input
+                    name="contact"
+                    maxLength={200}
+                    defaultValue={db.siteConfig.contact}
+                  />
+                </label>
+                <div className="cmsCols">
+                  <label>
+                    Điện thoại
+                    <input
+                      name="phone"
+                      type="tel"
+                      maxLength={32}
+                      defaultValue={db.siteConfig.phone}
+                    />
+                  </label>
+                  <label>
+                    Email
+                    <input
+                      name="email"
+                      type="email"
+                      maxLength={160}
+                      defaultValue={db.siteConfig.email}
+                    />
+                  </label>
+                </div>
+                <button className="cmsSave">
+                  <Save />
+                  Lưu chân trang
+                </button>
+              </fieldset>
+            </form>
+            {siteMsg && (
+              <p role="status" className="cmsNotice">
+                {siteMsg}
+              </p>
+            )}
+          </details>
           <div className="cmsGrid">
             <div className="cmsList">
               <label>
@@ -279,13 +375,13 @@ export default function Admin() {
                     signal,
                     revision: db.revision,
                   });
-                  setDB(result);
+                  setDB({
+                    ...db,
+                    revision: result.revision,
+                    signals: result.signals,
+                  });
                   clear();
-                  notify(
-                    db.mode === "github"
-                      ? "Đã lưu lên GitHub! Nếu đã kết nối nhánh main với Vercel, bản chính thức sẽ tự cập nhật sau khoảng 30–60 giây."
-                      : "Đã lưu " + id + " trên máy.",
-                  );
+                  notify(success);
                 });
               }}
             >

@@ -5,11 +5,10 @@ import {
   ChevronDown,
   SlidersHorizontal,
 } from "lucide-react";
-import data from "../data/signals.json";
+import type { DivingSignal } from "../types/signal";
 
-export const categories = Array.from(
-  new Set(data.map((s) => s.subGroup)),
-  (name) => {
+export const makeCategories = (data: DivingSignal[]) =>
+  Array.from(new Set(data.map((s) => s.subGroup)), (name) => {
     const entries = data.filter((s) => s.subGroup === name);
     return {
       name,
@@ -17,14 +16,15 @@ export const categories = Array.from(
       group: entries[0].group,
       count: entries.length,
     };
-  },
-);
+  });
 export function CategoryFilter({
+  categories,
   group,
   title,
   selected,
   onChange,
 }: {
+  categories: ReturnType<typeof makeCategories>;
   group: string;
   title: string;
   selected: string[];

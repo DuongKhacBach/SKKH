@@ -14,10 +14,42 @@ const cookies = {
   set: (key, value, options) => jar.set(key, { value, options }),
   get: (key) => jar.get(key),
 };
-let fetchMock;
+const defaults = JSON.parse(await readFile("src/data/siteConfig.json", "utf8"));
+const files = new Map();
+class NotFound extends Error {}
+class Conflict extends Error {}
+let count = 0;
+const blob = {
+  BlobNotFoundError: NotFound,
+  BlobPreconditionFailedError: Conflict,
+  async head(path) {
+    if (!files.has(path)) throw new NotFound();
+    return files.get(path);
+  },
+  async put(path, content, opts) {
+    assert.equal(opts.access, "public");
+    if (opts.addRandomSuffix) path = path.replace(".webp", "-mock.webp");
+    if (files.has(path)) {
+      assert(opts.allowOverwrite);
+      if (opts.ifMatch !== files.get(path).etag) throw new Conflict();
+    }
+    const file = {
+      url: "https://test.public.blob.vercel-storage.com/" + path,
+      etag: String(++count),
+      content,
+    };
+    files.set(path, file);
+    return file;
+  },
+};
+function fetchMock(url) {
+  const file = files.get(new URL(url).pathname.slice(1));
+  return new Response(file.content);
+}
+
 for (const file of [
   "lib/adminAuth",
-  "lib/adminStorage",
+  "lib/dataStore",
   "app/api/admin/handler",
 ]) {
   const mod = {};
@@ -31,11 +63,17 @@ for (const file of [
   new Function("exports", "require", "process", "fetch", js)(
     mod,
     (id) =>
-      id === "next/headers"
-        ? { cookies: async () => cookies }
-        : id.endsWith("signals.json")
-          ? bundled
-          : (modules[id.split("/").at(-1)] ?? require(id)),
+      id === "@vercel/blob"
+        ? blob
+        : id === "next/cache"
+          ? { revalidatePath: () => {} }
+          : id.endsWith("siteConfig.json")
+            ? defaults
+            : id === "next/headers"
+              ? { cookies: async () => cookies }
+              : id.endsWith("signals.json")
+                ? bundled
+                : (modules[id.split("/").at(-1)] ?? require(id)),
     { env, cwd: () => directory },
     (...args) => fetchMock(...args),
   );
@@ -62,7 +100,11 @@ try {
     join(directory, "src/data/signals.json"),
     JSON.stringify(bundled),
   );
-  for (const route of ["signals", "upload"])
+  await writeFile(
+    join(directory, "src/data/siteConfig.json"),
+    JSON.stringify(defaults),
+  );
+  for (const route of ["signals", "upload", "siteConfig"])
     assert.equal((await request(route, {})).status, 401);
   assert.equal((await request("login", { password: "wrong" })).status, 401);
   assert.equal(
@@ -100,35 +142,56 @@ try {
     (await (await request("signals")).json()).signals[0].name,
     "Test",
   );
-  Object.assign(env, {
-    NODE_ENV: "production",
-    GITHUB_TOKEN: "stub",
-    GITHUB_OWNER: "owner",
-    GITHUB_REPO: "repo",
-  });
-  let writes = 0;
-  fetchMock = (url, options) => {
-    assert(url.startsWith("https://api.github.com/repos/owner/repo/contents/"));
-    if (options.method === "GET")
-      return Response.json({
-        sha: "old",
-        content: Buffer.from(JSON.stringify(bundled)).toString("base64"),
-      });
-    const body = JSON.parse(options.body);
-    assert.equal(body.sha, "old");
-    assert.equal(body.branch, "main");
-    writes++;
-    return Response.json({ content: { sha: "new" } });
-  };
-  assert.equal((await request("upload", form)).status, 200);
+  const local = await (await request("signals")).json();
   assert.equal(
-    (await request("signals", { signal, revision: "old" })).status,
+    (
+      await request("siteConfig", {
+        revision: local.siteRevision,
+        siteConfig: { ...defaults, contact: "Local" },
+      })
+    ).status,
     200,
   );
-  assert.equal(writes, 2);
+  env.NODE_ENV = "production";
+  assert.equal((await request("signals", { signal, revision })).status, 503);
+  env.BLOB_READ_WRITE_TOKEN = "mock";
+  const initial = await (await request("signals")).json();
+  assert.equal(initial.revision, "initial");
+  const photo = await (await request("upload", form)).json();
+  assert.match(photo.imageUrl, /public.blob.vercel-storage.com/);
+  const payload = {
+    signal: { ...signal, imageUrl: photo.imageUrl },
+    revision: initial.revision,
+  };
+  assert.equal((await request("signals", payload)).status, 200);
+  assert.equal((await request("signals", payload)).status, 409);
+  const result = await (await request("signals")).json();
+  assert.equal(result.signals[0].name, "Test");
+  assert.equal(
+    (
+      await request("signals", {
+        signal: { ...result.signals[0], name: "Edited" },
+        revision: result.revision,
+      })
+    ).status,
+    200,
+  );
+  assert.equal((await modules.dataStore.getSignals())[0].name, "Edited");
+  assert.equal(
+    (
+      await request("siteConfig", {
+        siteConfig: { ...defaults, contact: "Blob" },
+        revision: initial.siteRevision,
+      })
+    ).status,
+    200,
+  );
+  assert.equal((await modules.dataStore.getSiteConfig()).contact, "Blob");
+  assert.equal(files.size, 3);
+
   await request("logout", {});
   assert.equal((await request("signals")).status, 401);
-  console.log("Admin auth, local save, image, conflict and mocked GitHub OK");
+  console.log("Admin auth, local save, image, conflict and mocked Blob OK");
 } finally {
   await rm(directory, { recursive: true, force: true });
 }

@@ -1,6 +1,7 @@
 import { publicSafety, safetyContext } from "../../../data/publicSafety";
 import { GoogleGenAI } from "@google/genai";
-import { directAnswer, knowledgeBase } from "../../../data/knowledgeBase";
+import { getSignals } from "../../../lib/dataStore";
+import { buildKnowledge } from "../../../data/knowledgeBase";
 import {
   scenarioRules,
   scenario,
@@ -12,7 +13,11 @@ const headers = {
   "Cache-Control": "no-cache, no-transform",
   "X-Content-Type-Options": "nosniff",
 };
-const instruction =
+const compiled = new WeakMap<
+  Awaited<ReturnType<typeof getSignals>>,
+  ReturnType<typeof buildKnowledge>
+>();
+const instruction = (knowledgeBase: string) =>
   "VÙNG 1 — TRA CỨU. Chỉ dùng 63 mã trong các phiếu sau. Bọc mỗi mã hợp lệ dạng [T01].\n" +
   knowledgeBase +
   "\n" +
@@ -56,6 +61,10 @@ export async function POST(req: Request) {
     .replaceAll("đ", "d");
   const guidance = publicSafety(contents, q);
   if (guidance) return new Response(guidance, { headers });
+  const signals = await getSignals();
+  const knowledge = compiled.get(signals) ?? buildKnowledge(signals);
+  compiled.set(signals, knowledge);
+  const { directAnswer, knowledgeBase } = knowledge;
   const card = directAnswer(contents);
   const answer = card === refusal ? card : (scenario(q) ?? card);
   if (answer) return new Response(answer, { headers });
@@ -88,7 +97,7 @@ export async function POST(req: Request) {
   for (const model of models) {
     if (!model || signal.aborted) break;
     const config = {
-      systemInstruction: instruction,
+      systemInstruction: instruction(knowledgeBase),
       abortSignal: signal,
       httpOptions: { retryOptions: { attempts: 1 } },
       temperature: 0.1,

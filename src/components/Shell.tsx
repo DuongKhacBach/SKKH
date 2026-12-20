@@ -1,16 +1,20 @@
 "use client";
-import { usePathname } from "next/navigation";
+import type { DivingSignal } from "../types/signal";
 import { AIProvider, AIAssistantDrawer } from "./AIAssistantDrawer";
 import { MobileBottomNav } from "./MobileBottomNav";
 import { InstallAppPrompt } from "./InstallAppPrompt";
-export function Shell({ children }: { children: React.ReactNode }) {
-  if (usePathname() === "/admin")
-    return <div className="shell min-h-screen">{children}</div>;
+export function Shell({
+  children,
+  data,
+}: {
+  children: React.ReactNode;
+  data: DivingSignal[];
+}) {
   return (
     <AIProvider>
       <div className="webPane">{children}</div>
       <MobileBottomNav />
-      <AIAssistantDrawer />
+      <AIAssistantDrawer data={data} />
       <InstallAppPrompt />
     </AIProvider>
   );

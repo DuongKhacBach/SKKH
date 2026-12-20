@@ -18,11 +18,9 @@ import {
   X,
   Maximize2,
 } from "lucide-react";
-import raw from "../data/signals.json";
 import type { DivingSignal as Signal } from "../types/signal";
 import { Art, Info } from "./SignalInfo";
 import { usePWAInstall } from "../hooks/usePWAInstall";
-const data = raw as Signal[];
 export const prompts = [
   "Gặp nguy hiểm dưới nước cần làm gì?",
   "Tôi bị chuột rút dưới nước phải xử lý và báo hiệu thế nào?",
@@ -244,7 +242,7 @@ export function AIProvider({ children }: { children: React.ReactNode }) {
     </Context.Provider>
   );
 }
-export function AIAssistantDrawer() {
+export function AIAssistantDrawer({data}:{data:Signal[]}) {
   const {
     opened,
     show,
@@ -324,7 +322,7 @@ export function AIAssistantDrawer() {
     };
     window.addEventListener("popstate", onBack);
     return () => window.removeEventListener("popstate", onBack);
-  }, [opened, desktop]);
+  }, [opened, desktop,data]);
   useLayoutEffect(() => {
     const el = chatScrollRef.current;
     if (opened && !desktop) el?.showModal();

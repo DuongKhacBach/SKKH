@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { searchSignals as search } from "../src/lib/searchSignals.ts";
+import { makeSearch } from "../src/lib/searchSignals.ts";
+import data from "../src/data/signals.json" with { type: "json" };
+const search = makeSearch(data);
 for (const [group, n] of Object.entries({ T: 35, D: 13, A: 10, X: 5 })) {
   for (const q of [group, group.toLowerCase()]) {
     assert.equal(search(q).length, n);

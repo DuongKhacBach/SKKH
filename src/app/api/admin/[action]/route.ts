@@ -8,11 +8,16 @@ async function dispatch(req: Request, context: Context) {
     logout: ["POST"],
     me: ["GET"],
     signals: ["GET", "POST", "PUT"],
+    siteConfig: ["POST", "PUT"],
     upload: ["POST"],
   };
-  if (!Object.hasOwn(methods, action)) return new Response(null, { status: 404 });
+  if (!Object.hasOwn(methods, action))
+    return new Response(null, { status: 404 });
   if (!methods[action].includes(req.method))
-    return new Response(null, { status: 405, headers: { Allow: methods[action].join(", ") } });
+    return new Response(null, {
+      status: 405,
+      headers: { Allow: methods[action].join(", ") },
+    });
   return handle(req, action);
 }
 export { dispatch as GET, dispatch as POST, dispatch as PUT };

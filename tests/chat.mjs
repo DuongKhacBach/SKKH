@@ -6,7 +6,9 @@ import {
   procedures,
 } from "../src/data/divingProcedures.ts";
 import assert from "node:assert/strict";
-import { knowledgeBase, directAnswer } from "../src/data/knowledgeBase.ts";
+import data from "../src/data/signals.json" with { type: "json" };
+const { knowledgeBase, directAnswer } = buildKnowledge(data);
+import { buildKnowledge } from "../src/data/knowledgeBase.ts";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
 assert(!/imageUrl|keywords/.test(knowledgeBase));
@@ -58,7 +60,8 @@ new Function("exports", "require", "process", code)(
       : {
           publicSafety,
           safetyContext,
-          knowledgeBase,
+          buildKnowledge,
+          getSignals: async () => data,
           directAnswer,
           scenarioRules,
           scenario,

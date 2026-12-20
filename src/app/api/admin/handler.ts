@@ -9,9 +9,10 @@ import {
   AdminError,
   catalog,
   mode,
-  save,
-  upload,
-} from "../../../lib/adminStorage";
+  saveSignals,
+  saveSiteConfig,
+  uploadSignalImage,
+} from "../../../lib/dataStore";
 function reply(data: unknown, status = 200) {
   return Response.json(data, {
     status,
@@ -60,7 +61,10 @@ async function handle(req: Request, action: string) {
         return reply({ ok: true });
       }
       if (mode() === "readonly")
-        throw new AdminError("Thiếu cấu hình GitHub. Chỉ có thể xem.", 503);
+        throw new AdminError(
+          "Vui lòng bật Vercel Storage -> Blob và Connect to Project trong Vercel Dashboard để kích hoạt tính năng lưu trực tiếp.",
+          503,
+        );
       if (action === "upload") {
         const data = await req.formData();
         const file = data.get("file");
@@ -86,13 +90,19 @@ async function handle(req: Request, action: string) {
             "Ảnh không hợp lệ. Dùng JPG, PNG hoặc WebP tĩnh tối đa 24 megapixel.",
           );
         }
-        return reply({ imageUrl: await upload(String(data.get("id")), bytes) });
+        return reply({
+          imageUrl: await uploadSignalImage(String(data.get("id")), bytes),
+        });
       }
+    }
+    if (action === "siteConfig") {
+      const { siteConfig, revision } = await req.json();
+      return reply(await saveSiteConfig(siteConfig, revision));
     }
     if (action === "signals") {
       if (read) return reply(await catalog());
       const { signal, revision } = await req.json();
-      return reply(await save(signal, revision));
+      return reply(await saveSignals(signal, revision));
     }
     throw new AdminError("Không tìm thấy thao tác.", 404);
   } catch (e) {

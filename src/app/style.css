@@ -2179,3 +2179,36 @@ header .aiTrigger {
     }
   }
 }
+footer .contactBlock {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+footer > div:first-child {
+  max-width: 400px;
+  overflow-wrap: anywhere;
+}
+footer > p {
+  overflow-wrap: anywhere;
+}
+footer .contactBlock a:hover {
+  color: var(--cyan);
+}
+
+@media (min-width: 960px) {
+  footer {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr 1fr;
+    align-items: start;
+  }
+  footer > p {
+    grid-column: 1/-1;
+  }
+  footer section {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+}
