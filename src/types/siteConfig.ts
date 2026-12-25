@@ -10,6 +10,7 @@ export interface SiteConfig {
   footer: {
     brandName: string;
     brandHighlight: string;
+    headerName?: string;
     footerName?: string;
     heroName?: string;
     heroBadge?: string;

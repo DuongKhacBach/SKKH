@@ -113,7 +113,11 @@ function Brand({ f }: { f: SiteConfig["footer"] }) {
     <span className="brand">
       <BrandLogo size={40} />
       <span>
-        {f.brandName} <em>{f.brandHighlight}</em>
+        {f.headerName || (
+          <>
+            {f.brandName} <em>{f.brandHighlight}</em>
+          </>
+        )}
       </span>
     </span>
   );

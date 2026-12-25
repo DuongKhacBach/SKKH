@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Footer } from "../../components/Footer";
-import type { SiteConfig } from "../../types/siteConfig";
+import { brandText, type SiteConfig } from "../../types/siteConfig";
+import { BrandLogo } from "../../components/BrandLogo";
 import { ArrowUp, ArrowDown, Plus, Save } from "lucide-react";
 type Data = SiteConfig["footer"];
 export function FooterEditor({
@@ -29,6 +30,7 @@ export function FooterEditor({
       name: key,
       required: ![
         "brandHighlight",
+        "headerName",
         "footerName",
         "heroName",
         "heroBadge",
@@ -74,19 +76,52 @@ export function FooterEditor({
               và ứng dụng. Để trống tên riêng để dùng tên chung.
             </p>
             <div className="grid gap-4 md:grid-cols-2">
-              {field("brandName", "Tên chung / đầu trang", 100)}
+              {field("brandName", "Tên thương hiệu chung", 100)}
               {field("brandHighlight", "Phần nhấn màu (tùy chọn)", 100)}
+              {field("headerName", "Tên riêng ở đầu trang", 100)}
               {field("footerName", "Tên riêng ở chân trang", 100)}
               {field("heroName", "Tên riêng trong tiêu đề trang chủ", 100)}
             </div>
-            <strong className="break-words">
-              {data.brandName}{" "}
-              <span className="text-cyan-500">{data.brandHighlight}</span>
-            </strong>
+            <section
+              className="grid gap-3 sm:grid-cols-2"
+              aria-label="Xem trước chữ cạnh logo"
+            >
+              {(["headerName", "footerName"] as const).map((key) => (
+                <div
+                  key={key}
+                  className="min-w-0 rounded-xl border border-current/15 p-3"
+                >
+                  <small>
+                    {key === "headerName" ? "Đầu trang" : "Chân trang"}
+                  </small>
+                  <div className="mt-2 flex items-center gap-2">
+                    <BrandLogo size={36} />
+                    <strong className="min-w-0 break-words">
+                      {data[key]?.trim() || (
+                        <>
+                          {data.brandName}{" "}
+                          <span className="text-cyan-500">
+                            {data.brandHighlight}
+                          </span>
+                        </>
+                      )}
+                    </strong>
+                  </div>
+                </div>
+              ))}
+            </section>
             <h2>Banner trang chủ</h2>
             {field("heroBadge", "Nhãn phía trên tiêu đề", 100)}
             {field("heroTitle", "Tiêu đề sau tên thương hiệu", 200)}
             {field("heroDescription", "Mô tả trang chủ", 400)}
+            <div className="rounded-xl bg-slate-950 p-4 text-white break-words">
+              <small className="text-cyan-300">{data.heroBadge}</small>
+              <div className="my-2 text-lg font-bold">
+                {(data.heroName?.trim() || brandText(data)).toUpperCase()}{" "}
+                {data.heroTitle}
+              </div>
+              <div className="text-sm">{data.heroDescription}</div>
+            </div>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
             <div className="cmsEdit">

@@ -297,6 +297,7 @@ export function saveSiteConfig(input: SiteConfig, revision?: string) {
       footer: {
         brandName: field(f.brandName, 100),
         brandHighlight: optionalText(f.brandHighlight, 100),
+        headerName: optionalText(f.headerName, 100),
         footerName: optionalText(f.footerName, 100),
         heroName: optionalText(f.heroName, 100),
         heroBadge: optionalText(f.heroBadge ?? defaults.footer.heroBadge, 100),

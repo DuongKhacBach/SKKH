@@ -303,6 +303,7 @@ try {
             brandName: "Test",
             brandHighlight: "",
             heroName: "Home",
+            headerName: "Header",
             footerName: "Footer",
           },
         },
@@ -314,6 +315,7 @@ try {
   assert.equal(edited.brandName, "Test");
   assert.equal(edited.brandHighlight, "");
   assert.equal(edited.heroName, "Home");
+  assert.equal(edited.headerName, "Header");
   assert.equal(edited.footerName, "Footer");
   assert.equal(
     (await modules.dataStore.getSiteConfig()).footer.address,
