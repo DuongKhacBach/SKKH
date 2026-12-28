@@ -2,6 +2,8 @@
 import { unpack } from "../lib/ai/citations";
 import { disclaimer } from "../lib/ai/systemPrompt";
 import { BrandLogo, BrandText } from "./BrandLogo";
+import { ChatControls } from "./ChatControls";
+import { modelLabel, type ChatModel } from "../lib/ai/models";
 import { sources } from "../data/publicSafety";
 import {
   createContext,
@@ -35,6 +37,18 @@ export const prompts = [
 const widthKey = "thl_ai_sidebar_width";
 const clampWidth = (value: number) => Math.max(340, Math.min(560, value));
 function useApp() {
+  const [model, selectModel] = useState<ChatModel>("helium");
+  const [vipUntil, setVipUntil] = useState(0);
+  const [actual, answeredBy] = useState("");
+  const vip = vipUntil > 0;
+  useEffect(() => {
+    if (!vipUntil) return;
+    const timer = setTimeout(
+      () => setVipUntil(0),
+      Math.max(0, vipUntil - Date.now()),
+    );
+    return () => clearTimeout(timer);
+  }, [vipUntil]);
   const [desktop, setDesktop] = useState(false);
   const [width, setWidth] = useState(400);
   const [dragging, drag] = useState(false);
@@ -101,6 +115,7 @@ function useApp() {
     active.current?.abort();
     active.current = null;
     archive([]);
+    answeredBy("");
     setQuestion("");
     A("");
     R("");
@@ -124,6 +139,7 @@ function useApp() {
     const controller = new AbortController();
     active.current = controller;
     const timer = setTimeout(() => controller.abort(), 25000);
+    answeredBy("");
     setQuestion(message);
     A("");
     U(true);
@@ -134,7 +150,7 @@ function useApp() {
         try {
           const res = await fetch("/api/chat", {
             method: "POST",
-            body: JSON.stringify({ message, history }),
+            body: JSON.stringify({ message, history, model, vip }),
             signal: controller.signal,
             headers: {
               "x-chat-mode": mode,
@@ -143,6 +159,7 @@ function useApp() {
           });
           if (active.current !== controller) return;
           if (!res.ok) {
+            if (res.status === 401 && vip) setVipUntil(0);
             const problem = await res.json().catch(() => null);
             if (!problem?.error && mode === "stream" && res.status >= 500)
               continue;
@@ -151,6 +168,7 @@ function useApp() {
             return;
           }
           if (!res.body) throw Error("Empty");
+          answeredBy(res.headers.get("x-chat-model") || "");
           const reader = res.body.getReader(),
             decoder = new TextDecoder();
           let result = "";
@@ -158,7 +176,12 @@ function useApp() {
             const { done, value } = await reader.read();
             if (active.current !== controller) return;
             result += decoder.decode(value, { stream: !done });
-            const current = result.split("[CHAT_RESET]").at(-1) || "";
+            let current = result.split("[CHAT_RESET]").at(-1) || "";
+            const switched = current.match(/^\[CHAT_MODEL=([\w.-]+)\]/);
+            if (switched) {
+              answeredBy(switched[1]);
+              current = current.slice(switched[0].length);
+            } else if (current.startsWith("[CHAT_MODEL=")) continue;
             R(
               current.split("[CHAT_ERROR]")[0].replace(/\[CHAT_[A-Z]*\]?$/, ""),
             );
@@ -208,6 +231,11 @@ function useApp() {
     }
   }
   return {
+    model,
+    selectModel,
+    vip,
+    setVipUntil,
+    actual,
     desktop,
     docked: desktop && opened,
     width,
@@ -266,6 +294,11 @@ export function AIProvider({ children }: { children: React.ReactNode }) {
 }
 export function AIAssistantDrawer({ data }: { data: Signal[] }) {
   const {
+    model,
+    selectModel,
+    vip,
+    setVipUntil,
+    actual,
     opened,
     show,
     ask,
@@ -494,6 +527,18 @@ export function AIAssistantDrawer({ data }: { data: Signal[] }) {
       </div>
     );
   }
+  const controls = opened && (
+    <ChatControls
+      model={model}
+      select={selectModel}
+      vip={vip}
+      setVipUntil={setVipUntil}
+      busy={busy}
+      onText={(text) =>
+        A((current) => (current.trimEnd() + " " + text).trim().slice(0, 1200))
+      }
+    />
+  );
   const promptsList = (
     <div className="prompts">
       {prompts.map((x) => (
@@ -542,6 +587,11 @@ export function AIAssistantDrawer({ data }: { data: Signal[] }) {
         </aside>
       )}
       {question && <b className="question">{question}</b>}
+      {actual && !error && (
+        <small className="answerModel" role="status">
+          {modelLabel(actual)}
+        </small>
+      )}
       {answer(reply, busy)}
     </>
   );
@@ -600,6 +650,7 @@ export function AIAssistantDrawer({ data }: { data: Signal[] }) {
               <PanelRightClose />
             </button>
           </div>
+          {controls}
           <div className="dockScroll" ref={panel}>
             {!question && (
               <>
@@ -647,6 +698,7 @@ export function AIAssistantDrawer({ data }: { data: Signal[] }) {
                 <X />
               </button>
             </div>
+            {controls}
             <div
               className="mobileMessages"
               ref={chatScrollRef}

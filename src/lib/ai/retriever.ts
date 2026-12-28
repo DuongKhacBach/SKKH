@@ -2,10 +2,17 @@ import type { DivingSignal } from "../../types/signal";
 import { pairs } from "../../data/confusable";
 import { normalize } from "../knowledgeRouter";
 import { procedures, scenario } from "../../data/divingProcedures";
+import { parseModel } from "./models";
 
 export type Turn = { question: string; reply: string };
 export function parseInput(text: string, json: boolean) {
-  if (!json) return { message: text.trim(), history: [] as Turn[] };
+  if (!json)
+    return {
+      message: text.trim(),
+      history: [] as Turn[],
+      choice: parseModel(),
+      vip: false,
+    };
   const raw = JSON.parse(text);
   if (typeof raw?.message !== "string" || !Array.isArray(raw.history))
     throw Error();
@@ -17,7 +24,13 @@ export function parseInput(text: string, json: boolean) {
       reply: item.reply.slice(0, 2500),
     };
   });
-  return { message: raw.message.trim(), history };
+  if (raw.vip !== undefined && typeof raw.vip !== "boolean") throw Error();
+  return {
+    message: raw.message.trim(),
+    history,
+    choice: parseModel(raw.model),
+    vip: raw.vip === true,
+  };
 }
 const low =
   /mat tam nhin|dem toi|nuoc toi|troi toi|ban dem|lan dem|trong toi|nuoc duc|tam nhin (?:bang )?(?:0|khong|kem|han che)|khong thay duong|toi den/;

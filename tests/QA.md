@@ -2,7 +2,8 @@
 
 - Dùng Node 22.18+ và npm ci. Chạy npm run qa:generate rồi npm run qa:eval:offline và node tests/chat.mjs.
 - Ngoại tuyến kiểm tra định tuyến, từ khóa có trong ngữ cảnh, mã, chiều dây và từ chối. Bộ câu hỏi sử dụng các mẫu diễn đạt kết hợp chủ đề, không phải 1.000 tình huống độc lập. Điểm này không đánh giá suy luận của Gemini hay xác nhận quy trình thực địa.
-- npm run qa:eval:live -- --limit=30 gọi trực tiếp route local với GEMINI_API_KEY trong .env.local. Có thể đặt QA_ENDPOINT thành URL đầy đủ của API thử nghiệm. Mẫu lấy luân phiên 10 nhóm. Một số câu do API trả lời trực tiếp. Chạy --all cho cả bộ, có thể phát sinh phí.
+- npm run qa:eval:live -- --limit=30 gọi trực tiếp route local với GEMINI_DEFAULT_API_KEY trong .env.local. Có thể đặt QA_ENDPOINT thành URL đầy đủ của API thử nghiệm. Mẫu lấy luân phiên 10 nhóm. Một số câu do API trả lời trực tiếp. Chạy --all cho cả bộ, có thể phát sinh phí.
+- GEMINI_API_KEY cũ chỉ dành cho VIP. Khóa này không dự phòng cho khóa mặc định. Phiên VIP yêu cầu ADMIN_PASSWORD, có thời hạn 30 phút và chỉ áp dụng cho /api/chat. Kiểm tra bằng node tests/admin.mjs và node tests/chat.mjs.
 - Dùng lại lệnh khi bị ngắt. Đổi QA_RUN khi đổi prompt, model hoặc dữ liệu để tránh dùng lại đáp án. QA_DELAY_MS mặc định 4000. Xem tests/eval-live-report.json và đối chiếu thủ công các lỗi từ khóa, phủ định, mã sai và phản hồi không an toàn. Không tự triển khai prompt do mô hình đề xuất.
 
 ## Nguồn đối chiếu và giới hạn

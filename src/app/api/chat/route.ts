@@ -20,6 +20,9 @@ import { GoogleGenAI, type ThinkingLevel } from "@google/genai";
 import { getSignals } from "../../../lib/dataStore";
 import { buildKnowledge } from "../../../data/knowledgeBase";
 import { scenario } from "../../../data/divingProcedures";
+import { chatKey } from "../../../lib/ai/access";
+import { chains } from "../../../lib/ai/models";
+import { liveText } from "../../../lib/ai/live";
 export const maxDuration = 30;
 const headers = {
   "Content-Type": "text/plain; charset=utf-8",
@@ -68,7 +71,10 @@ export async function POST(req: Request) {
   } catch {
     return failure("Dữ liệu hội thoại không hợp lệ.", 400);
   }
-  const { message: contents, history } = input;
+  const { message: contents, history, choice, vip } = input;
+  const apiKey = await chatKey(req, vip);
+  if (apiKey instanceof Response) return apiKey;
+  if (vip && !apiKey) return failure("Máy chủ chưa cấu hình khóa VIP.", 503);
   const direct = (text: string) => new Response(formal(text), { headers });
   if (!contents || contents.length > 1200)
     return failure("Nhập câu hỏi từ 1 đến 1200 ký tự.", 400);
@@ -140,14 +146,18 @@ export async function POST(req: Request) {
       return unknown;
     return formal(text);
   }
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
+
   if (!apiKey && web) return fallback();
   if (!apiKey)
     return failure(
-      "Máy chủ chưa cấu hình GEMINI_API_KEY. Vui lòng liên hệ quản trị viên.",
+      "Máy chủ chưa cấu hình khóa Gemini mặc định. Vui lòng liên hệ quản trị viên.",
       500,
     );
   const ai = new GoogleGenAI({ apiKey });
+  const preview = new GoogleGenAI({
+    apiKey,
+    httpOptions: { apiVersion: "v1beta" },
+  });
   // Google Search has a separate free allowance on eligible 2.5 Flash-Lite projects.
   const complex =
     dive ||
@@ -155,14 +165,7 @@ export async function POST(req: Request) {
     /\b(phan tich|lap ke hoach|chung minh|so sanh|thiet ke|viet code|lap trinh|chi tiet)\b/.test(
       q,
     );
-  const models = web
-    ? ["gemini-2.5-flash-lite"]
-    : [
-        "gemini-helium",
-        "gemini-3.8-flash",
-        "gemini-3.5-flash-lite",
-        "gemini-2.5-flash-lite",
-      ];
+  const models = web ? ["gemini-2.5-flash-lite"] : chains[choice];
   const today =
     "Ngày tại Việt Nam " +
     new Date().toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }) +
@@ -211,147 +214,212 @@ export async function POST(req: Request) {
   ];
   const enc = new TextEncoder();
   let last = 502;
-  for (const model of models) {
-    if (!model || signal.aborted) break;
-    const modelHeaders = { ...headers, "X-Chat-Model": model };
-    const config = {
-      systemInstruction: instruction,
-      abortSignal: signal,
-      httpOptions: { retryOptions: { attempts: 1 } },
-      ...(model === "gemini-helium" || model === "gemini-3.8-flash"
-        ? {
-            thinkingConfig: {
-              thinkingLevel: (complex ? "LOW" : "MINIMAL") as ThinkingLevel,
-            },
-          }
-        : {}),
-      ...(dive ? { temperature: 0.15, topP: 0.85 } : {}),
-      ...(web ? { tools: [{ googleSearch: {} }] } : {}),
-    };
-    const normal = async (recovering = false) => {
-      // Leave time for another model when the first full response stalls.
-      const deadline =
-        web || recovering
-          ? signal
-          : AbortSignal.any([
-              signal,
-              AbortSignal.timeout(model === "gemini-helium" ? 9000 : 5500),
-            ]);
-      const result = await ai.models.generateContent({
-        model,
-        contents: conversation,
-        config: { ...config, abortSignal: deadline },
-      });
-      const reason = result.candidates?.[0]?.finishReason;
-      if (!result.text?.trim() || (reason && reason !== "STOP"))
-        throw Error("Incomplete");
-      const refs = new Map<string, Citation>();
-      if (web) collect(result, refs, shopping || (!dive && !guidance));
-      if (!web) return validateReply(result.text);
-      if (!refs.size && guidance) return formal(guidance);
-      const text = validateReply(result.text)
-        .replace(/https?:\/\/\S+/gi, "")
-        .trim();
-      return searchReply(
-        query,
-        shopping,
-        await listings,
-        refs.size && text ? { text, refs: [...refs.values()] } : undefined,
-      );
-    };
-    try {
-      if (plain || web)
-        return new Response(await normal(), { headers: modelHeaders });
+  const livePrompt = history
+    .flatMap((h) => ["Đồng chí: " + h.question, "Trợ lý: " + h.reply])
+    .concat(contents)
+    .join("\n");
+
+  async function* responses() {
+    for (const model of models) {
+      if (signal.aborted) break;
+      const live = model.includes("-live");
+      const client = live || model.endsWith("-preview") ? preview : ai;
       const attempt = new AbortController();
-      const timer = setTimeout(
-        () => attempt.abort(),
-        model === "gemini-helium" ? (complex ? 8000 : 4500) : 4000,
+      const deadline = AbortSignal.any([signal, attempt.signal]);
+      const timeout = () => attempt.abort();
+      let timer = setTimeout(
+        timeout,
+        web
+          ? 11000
+          : plain
+            ? 7000
+            : model === "gemini-helium"
+              ? complex
+                ? 6500
+                : 3800
+              : model === "gemini-3-flash-preview"
+                ? 3100
+                : 3000,
       );
-      try {
-        const stream = await ai.models.generateContentStream({
+      const config = {
+        systemInstruction: instruction,
+        abortSignal: deadline,
+        httpOptions: { retryOptions: { attempts: 1 } },
+        ...([
+          "gemini-helium",
+          "gemini-3.8-flash",
+          "gemini-3-flash-preview",
+        ].includes(model)
+          ? {
+              thinkingConfig: {
+                thinkingLevel: (complex && model !== "gemini-3-flash-preview"
+                  ? "LOW"
+                  : "MINIMAL") as ThinkingLevel,
+              },
+            }
+          : {}),
+        ...(dive ? { temperature: 0.15, topP: 0.85 } : {}),
+        ...(web ? { tools: [{ googleSearch: {} }] } : {}),
+      };
+      const normal = async () => {
+        const result = await client.models.generateContent({
           model,
           contents: conversation,
-          config: {
-            ...config,
-            abortSignal: AbortSignal.any([signal, attempt.signal]),
-          },
+          config,
         });
-        async function* read() {
+        deadline.throwIfAborted();
+        const reason = result.candidates?.[0]?.finishReason;
+        if (!result.text?.trim() || (reason && reason !== "STOP"))
+          throw Error("Incomplete");
+        const refs = new Map<string, Citation>();
+        if (web) collect(result, refs, shopping || (!dive && !guidance));
+        if (!web) return validateReply(result.text);
+        if (!refs.size && guidance) return formal(guidance);
+        const text = validateReply(result.text)
+          .replace(/https?:\/\/\S+/gi, "")
+          .trim();
+        return searchReply(
+          query,
+          shopping,
+          await listings,
+          refs.size && text ? { text, refs: [...refs.values()] } : undefined,
+        );
+      };
+      try {
+        if (web || (plain && !live)) {
+          yield { model, text: await normal() };
+          return;
+        }
+        try {
+          const stream = live
+            ? liveText(
+                client,
+                model,
+                { kind: "chat", instruction, text: livePrompt },
+                deadline,
+              )
+            : await client.models.generateContentStream({
+                model,
+                contents: conversation,
+                config,
+              });
           let complete = false,
-            buffer = "";
+            buffer = "",
+            sent = false;
           for await (const chunk of stream) {
+            deadline.throwIfAborted();
             const reason = chunk.candidates?.[0]?.finishReason;
             if (reason && reason !== "STOP") throw Error("Incomplete");
             if (reason === "STOP") complete = true;
-            if (chunk.text) {
-              buffer += chunk.text;
-              const cut = buffer.match(/^([\s\S]*\s)\S*$/)?.[1].length ?? 0;
-              if (cut > 0) {
-                const piece = validateReply(buffer.slice(0, cut));
-                if (piece === unknown) throw Error("Unknown signal");
-                yield piece;
-                buffer = buffer.slice(cut);
+            if (!chunk.text) continue;
+            buffer += chunk.text;
+            // Reset the idle timer only for actual output, never for keep-alive frames.
+            clearTimeout(timer);
+            timer = setTimeout(timeout, 5000);
+            const cut = buffer.match(/^([\s\S]*\s)\S*$/)?.[1].length ?? 0;
+            if (cut > 0) {
+              const text = validateReply(buffer.slice(0, cut));
+              if (text === unknown) throw Error("Unknown signal");
+              if (text) {
+                sent = true;
+                yield { model, text };
               }
+              buffer = buffer.slice(cut);
             }
           }
+          deadline.throwIfAborted();
           if (!complete) throw Error("Truncated");
           if (buffer) {
-            const end = validateReply(buffer);
-            if (end === unknown) throw Error("Unknown signal");
-            yield end;
+            const text = validateReply(buffer);
+            if (text === unknown) throw Error("Unknown signal");
+            if (text) {
+              sent = true;
+              yield { model, text };
+            }
           }
+          if (!sent) throw Error("Empty");
+          return;
+        } catch (e) {
+          if (
+            live ||
+            deadline.aborted ||
+            statusOf(e) !== 502 ||
+            (e instanceof Error && e.name === "TimeoutError")
+          )
+            throw e;
+          // A proxy can interrupt streaming even when normal generation works.
+          clearTimeout(timer);
+          timer = setTimeout(timeout, 5000);
+          yield { model, text: await normal(), reset: true };
+          return;
         }
-        const parts = read();
-        const first = await parts.next();
-        if (first.done) throw Error("Empty");
-        clearTimeout(timer);
-        return new Response(
-          new ReadableStream({
-            cancel() {
-              stop.abort();
-            },
-            async start(ctrl) {
-              const send = (text: string) => {
-                if (!stop.signal.aborted) ctrl.enqueue(enc.encode(text));
-              };
-              try {
-                send(first.value);
-                for await (const text of parts) send(text);
-              } catch {
-                if (stop.signal.aborted) return;
-                try {
-                  send("\n[CHAT_RESET]" + (await normal(true)));
-                } catch (e) {
-                  send(
-                    "\n[CHAT_ERROR]" +
-                      reasons[signal.aborted ? 504 : statusOf(e)],
-                  );
-                }
-              } finally {
-                if (!stop.signal.aborted) {
-                  if (framed) send("[CHAT_DONE]");
-                  ctrl.close();
-                }
-              }
-            },
-          }),
-          { headers: { ...modelHeaders, "X-Chat-Stream": "1" } },
-        );
       } catch (e) {
-        if (attempt.signal.aborted || statusOf(e) !== 502 || signal.aborted)
-          throw e;
-        return new Response(await normal(), { headers: modelHeaders });
+        const status =
+          deadline.aborted || (e instanceof Error && e.name === "TimeoutError")
+            ? 504
+            : statusOf(e);
+        if (status === 403) {
+          last = status;
+          break;
+        }
+        if (last !== 429) last = status;
       } finally {
         clearTimeout(timer);
+        attempt.abort();
       }
-    } catch (e) {
-      const status = statusOf(e);
-      if (web) return fallback(status);
-      if (status === 403) return failure(reasons[status], status);
-      if (last !== 429) last = status;
     }
+    if (signal.aborted && last !== 429) last = 504;
+    throw Error("No remaining model");
   }
-  if (web) return fallback();
-  if (signal.aborted && last !== 429) last = 504;
-  return failure(reasons[last], last);
+  const parts = responses();
+  try {
+    const first = await parts.next();
+    if (first.done) throw Error("Empty");
+    let { model, text } = first.value;
+    if (plain || web) {
+      for await (const part of parts) {
+        text =
+          part.model !== model || part.reset ? part.text : text + part.text;
+        model = part.model;
+      }
+      return new Response(text, {
+        headers: { ...headers, "X-Chat-Model": model },
+      });
+    }
+    return new Response(
+      new ReadableStream({
+        cancel() {
+          stop.abort();
+        },
+        async start(ctrl) {
+          const send = (piece: string) => {
+            if (!stop.signal.aborted) ctrl.enqueue(enc.encode(piece));
+          };
+          try {
+            send(text);
+            for await (const part of parts) {
+              if (part.model !== model || part.reset) {
+                send(
+                  "\n[CHAT_RESET]" +
+                    (framed ? "[CHAT_MODEL=" + part.model + "]" : "") +
+                    part.text,
+                );
+              } else send(part.text);
+              model = part.model;
+            }
+          } catch {
+            send("\n[CHAT_ERROR]" + reasons[last]);
+          } finally {
+            if (!stop.signal.aborted) {
+              if (framed) send("[CHAT_DONE]");
+              ctrl.close();
+            }
+          }
+        },
+      }),
+      { headers: { ...headers, "X-Chat-Model": model, "X-Chat-Stream": "1" } },
+    );
+  } catch {
+    return web ? fallback(last) : failure(reasons[last], last);
+  }
 }

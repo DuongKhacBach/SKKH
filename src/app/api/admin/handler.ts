@@ -37,6 +37,7 @@ async function handle(req: Request, action: string) {
         throw new AdminError("Nguồn yêu cầu không hợp lệ.", 403);
       if (action === "logout") {
         await setSession(false);
+        await setSession(false, "chat-vip");
         return reply({ ok: true });
       }
       if (

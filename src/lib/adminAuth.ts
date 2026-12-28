@@ -13,13 +13,17 @@ function same(a: string, b: string) {
   const hash = (value: string) => createHash("sha256").update(value).digest();
   return timingSafeEqual(hash(a), hash(b));
 }
-function sign(payload: string) {
+type Scope = "admin" | "chat-vip";
+const vipSession = "thl_chat_vip";
+function sign(payload: string, scope: Scope) {
   return createHmac("sha256", secret())
-    .update("admin:" + payload)
+    .update(scope + ":" + payload)
     .digest("base64url");
 }
-export async function authenticated() {
-  const value = (await cookies()).get(session)?.value || "";
+export async function authenticated(scope: Scope = "admin") {
+  const value =
+    (await cookies()).get(scope === "admin" ? session : vipSession)?.value ||
+    "";
   const [expires, nonce, mac, ...extra] = value.split(".");
   return !!(
     configured() &&
@@ -27,19 +31,25 @@ export async function authenticated() {
     mac &&
     !extra.length &&
     Number(expires) > Date.now() &&
-    same(sign(expires + "." + nonce), mac)
+    same(sign(expires + "." + nonce, scope), mac)
   );
 }
-export async function setSession(enable: boolean) {
+export async function setSession(enable: boolean, scope: Scope = "admin") {
+  const vip = scope === "chat-vip";
+  const seconds = vip ? 1800 : lifetime;
   const payload =
-    Date.now() + lifetime * 1000 + "." + randomBytes(16).toString("hex");
-  (await cookies()).set(session, enable ? payload + "." + sign(payload) : "", {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    maxAge: enable ? lifetime : 0,
-    path: "/",
-  });
+    Date.now() + seconds * 1000 + "." + randomBytes(16).toString("hex");
+  (await cookies()).set(
+    vip ? vipSession : session,
+    enable ? payload + "." + sign(payload, scope) : "",
+    {
+      httpOnly: true,
+      sameSite: vip ? "strict" : "lax",
+      secure: process.env.NODE_ENV === "production",
+      maxAge: enable ? seconds : 0,
+      path: vip ? "/api/chat" : "/",
+    },
+  );
 }
 const attempts = new Map<string, { count: number; until: number }>();
 export function login(req: Request, password: unknown) {

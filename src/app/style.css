@@ -1918,6 +1918,107 @@ header .aiTrigger {
 .webPane {
   transition: padding-right 0.2s;
 }
+.chatControls {
+  flex: none;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--edge);
+  background: var(--bg);
+  font-size: 12px;
+}
+.chatOptions,
+.chatModels,
+.vipForm > div,
+.speechInput > div {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.chatControls button,
+.chatModels {
+  border: 1px solid var(--edge);
+  border-radius: 11px;
+  background: var(--card);
+}
+.chatControls button {
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 7px;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.chatControls svg {
+  width: 15px;
+  height: 15px;
+}
+.chatModels {
+  flex: 1;
+  padding: 2px;
+  gap: 1px;
+  display: grid;
+  grid-template-columns: 0.85fr 1fr 1.35fr;
+}
+.chatModels button {
+  border: 0;
+  padding: 0 2px;
+  min-height: 32px;
+  border-radius: 8px;
+}
+.chatControls button:is([aria-pressed="true"], [aria-expanded="true"], :hover) {
+  background: color-mix(in srgb, var(--cyan) 12%, var(--card));
+  color: var(--cyan);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cyan) 35%, transparent);
+}
+.chatControls .voiceToggle {
+  width: 36px;
+}
+.chatControls .voiceToggle svg {
+  width: 18px;
+  height: 18px;
+}
+.chatControls p,
+.answerModel {
+  display: block;
+  color: var(--muted);
+  margin: 7px 0 2px;
+  font-size: 12px;
+}
+.chatControls form.vipForm {
+  border: 0;
+  padding: 0;
+}
+.chatControls input[type="password"],
+.speechInput select {
+  background: var(--card);
+  border: 1px solid var(--edge);
+  color: var(--ink);
+  min-height: 38px;
+  border-radius: 10px;
+  padding: 0 9px;
+  min-width: 0;
+  flex: 1;
+  font-size: 16px;
+}
+.speechInput select {
+  font-size: 14px;
+}
+.chatControls button:disabled {
+  cursor: wait;
+}
+@media (max-width: 355px) {
+  .chatControls {
+    padding-inline: 5px;
+  }
+  .chatOptions {
+    gap: 3px;
+  }
+  .chatOptions button {
+    font-size: 11px;
+  }
+}
 .aiDock {
   display: none;
 }

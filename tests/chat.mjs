@@ -34,15 +34,25 @@ const code = ts.transpileModule(source, {
 const aiModules = Object.assign(
   {},
   ...(await Promise.all(
-    ["retriever", "systemPrompt", "citations", "conversation", "shopping"].map(
-      (name) => tsImport("../src/lib/ai/" + name + ".ts", import.meta.url),
-    ),
+    [
+      "retriever",
+      "systemPrompt",
+      "citations",
+      "conversation",
+      "shopping",
+      "models",
+    ].map((name) => tsImport("../src/lib/ai/" + name + ".ts", import.meta.url)),
   )),
 );
 const calls = [];
+let usedKey;
+let unlocked = false;
 let observed;
 let mode = "success";
 class GoogleGenAI {
+  constructor({ apiKey }) {
+    usedKey = apiKey;
+  }
   models = {
     async generateContent(options) {
       observed = options;
@@ -85,6 +95,8 @@ class GoogleGenAI {
           throw Object.assign(new Error("rate limit"), { status: 429 });
         if (mode === "empty") return;
         yield { text: "Một " };
+        if (mode === "stall" && model === "gemini-helium")
+          throw new DOMException("slow", "TimeoutError");
         if (mode === "interrupt") throw Error();
         yield { text: "hai", candidates: [{ finishReason: "STOP" }] };
       })();
@@ -92,7 +104,23 @@ class GoogleGenAI {
   };
 }
 const route = {},
-  env = {};
+  env = { GEMINI_API_KEY: "vip-test" };
+const access = {};
+new Function(
+  "exports",
+  "require",
+  "process",
+  ts.transpileModule(readFileSync("src/lib/ai/access.ts", "utf8"), {
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2022,
+    },
+  }).outputText,
+)(
+  access,
+  () => ({ authenticated: async (scope) => unlocked && scope === "chat-vip" }),
+  { env },
+);
 new Function("exports", "require", "process", code)(
   route,
   (mod) =>
@@ -101,6 +129,11 @@ new Function("exports", "require", "process", code)(
       : {
           ...router,
           ...aiModules,
+          ...access,
+          async *liveText(ai, model) {
+            observed = { model };
+            yield { text: "Live OK", candidates: [{ finishReason: "STOP" }] };
+          },
           searchBrief,
           publicSafety,
           safetyContext,
@@ -126,8 +159,8 @@ assert.equal(
 );
 const missing = await post();
 assert.equal(missing.status, 500);
-assert.match((await missing.json()).error, /GEMINI_API_KEY/);
-env.GEMINI_API_KEY = "test";
+assert.match((await missing.json()).error, /mặc định/);
+env.GEMINI_DEFAULT_API_KEY = "default-test";
 
 assert.equal(await (await post()).text(), "Một hai");
 assert.deepEqual(calls, [
@@ -135,6 +168,52 @@ assert.deepEqual(calls, [
   "gemini-3.8-flash",
   "gemini-3.5-flash-lite",
 ]);
+assert.equal(usedKey, "default-test");
+const selected = (model, vip = false, origin = "https://chat.test") =>
+  route.POST(
+    new Request("https://chat.test/api/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-chat-mode": "stream",
+        origin,
+      },
+      body: JSON.stringify({
+        message: "Thủ đô Nhật Bản là gì?",
+        history: [],
+        model,
+        vip,
+      }),
+    }),
+  );
+assert.equal((await selected("flash", true)).status, 401);
+assert.equal((await selected("gemini-4-carbon")).status, 400);
+assert.equal((await selected("flash", "true")).status, 400);
+unlocked = true;
+assert.equal((await selected("flash", true, "https://other.test")).status, 401);
+for (const [model, id] of [
+  ["flash", "gemini-3-flash-preview"],
+  ["helium", "gemini-helium"],
+  ["gemini4", "gemini-4-live"],
+]) {
+  const authorized = await selected(model, true);
+  assert.equal(authorized.headers.get("x-chat-model"), id);
+  assert.match(await authorized.text(), /CHAT_DONE/);
+  assert.equal(usedKey, "vip-test");
+  const regular = await selected(model);
+  assert.match(await regular.text(), /CHAT_DONE/);
+  assert.equal(usedKey, "default-test");
+}
+mode = "stall";
+assert.match(
+  await (await selected("helium")).text(),
+  /\[CHAT_RESET\]\[CHAT_MODEL=gemini-3.8-flash\]Một hai\[CHAT_DONE\]/,
+);
+assert.equal(usedKey, "default-test");
+unlocked = false;
+console.log(
+  "Explicit model selection, server VIP checks and mid-stream timeout passed",
+);
 
 mode = "empty";
 assert.equal(await (await post()).text(), "Trả lời dự phòng");

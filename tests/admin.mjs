@@ -74,6 +74,8 @@ function fetchMock(url, init) {
 
 for (const file of [
   "lib/adminAuth",
+  "lib/ai/access",
+  "app/api/chat/vip/route",
   "lib/adminStorage",
   "lib/dataStore",
   "app/api/admin/handler",
@@ -133,11 +135,42 @@ try {
   for (const route of ["signals", "upload-logo", "upload", "siteConfig"])
     assert.equal((await request(route, {})).status, 401);
   assert.equal((await request("login", { password: "wrong" })).status, 401);
+  const unlock = (password, origin = "https://local.test") =>
+    modules.route.POST(
+      new Request("https://local.test/api/chat/vip", {
+        method: "POST",
+        headers: { origin, "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      }),
+    );
+  env.GEMINI_API_KEY = "vip-test";
+  assert.equal((await unlock("wrong")).status, 401);
+  assert.equal(
+    (await unlock(env.ADMIN_PASSWORD, "https://external.test")).status,
+    403,
+  );
+  assert.equal((await unlock(env.ADMIN_PASSWORD)).status, 200);
+  const vip = jar.get("thl_chat_vip");
+  assert.equal(vip.options.path, "/api/chat");
+  assert.equal(vip.options.sameSite, "strict");
+  assert.equal(vip.options.maxAge, 1800);
+  assert(vip.options.httpOnly);
+  assert(await modules.adminAuth.authenticated("chat-vip"));
+  assert.equal((await request("signals")).status, 401);
+  jar.set("thl_admin_session", vip);
+  assert.equal((await request("signals")).status, 401);
+  await modules.route.DELETE(
+    new Request("https://local.test/api/chat/vip", { method: "DELETE" }),
+  );
+  assert.equal(await modules.adminAuth.authenticated("chat-vip"), false);
   assert.equal(
     (await request("login", { password: env.ADMIN_PASSWORD })).status,
     200,
   );
   const session = jar.get("thl_admin_session");
+  jar.set("thl_chat_vip", session);
+  assert.equal(await modules.adminAuth.authenticated("chat-vip"), false);
+  jar.delete("thl_chat_vip");
   assert.equal(session.options.maxAge, 604800);
   assert(session.options.httpOnly);
   const value = session.value;
