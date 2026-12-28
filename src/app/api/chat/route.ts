@@ -228,11 +228,19 @@ export async function POST(req: Request) {
       ...(dive ? { temperature: 0.15, topP: 0.85 } : {}),
       ...(web ? { tools: [{ googleSearch: {} }] } : {}),
     };
-    const normal = async () => {
+    const normal = async (recovering = false) => {
+      // Leave time for another model when the first full response stalls.
+      const deadline =
+        web || recovering
+          ? signal
+          : AbortSignal.any([
+              signal,
+              AbortSignal.timeout(model === "gemini-helium" ? 9000 : 5500),
+            ]);
       const result = await ai.models.generateContent({
         model,
         contents: conversation,
-        config,
+        config: { ...config, abortSignal: deadline },
       });
       const reason = result.candidates?.[0]?.finishReason;
       if (!result.text?.trim() || (reason && reason !== "STOP"))
@@ -312,7 +320,7 @@ export async function POST(req: Request) {
               } catch {
                 if (stop.signal.aborted) return;
                 try {
-                  send("\n[CHAT_RESET]" + (await normal()));
+                  send("\n[CHAT_RESET]" + (await normal(true)));
                 } catch (e) {
                   send(
                     "\n[CHAT_ERROR]" +

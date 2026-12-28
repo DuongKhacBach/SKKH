@@ -46,6 +46,12 @@ class GoogleGenAI {
   models = {
     async generateContent(options) {
       observed = options;
+      if (mode === "slow" && options.model === "gemini-helium") {
+        throw new DOMException("Model took too long", "TimeoutError");
+      }
+      if (mode === "search404" && options.config.tools) {
+        throw Object.assign(new Error("model not found"), { status: 404 });
+      }
       if (options.config.tools)
         return {
           text: "Theo nguồn y tế",
@@ -245,6 +251,23 @@ const web = aiModules.unpack(
   ),
 );
 assert.deepEqual(observed.config.tools, [{ googleSearch: {} }]);
+mode = "slow";
+const plainFallback = await route.POST(
+  new Request("http://localhost/api/chat", {
+    method: "POST",
+    headers: { "x-chat-mode": "plain" },
+    body: "Kể tên hai loại trái cây.",
+  }),
+);
+assert.equal(plainFallback.headers.get("x-chat-model"), "gemini-3.8-flash");
+assert.equal(await plainFallback.text(), "Trả lời dự phòng");
+mode = "search404";
+const noSearch = aiModules.unpack(
+  await askJSON("Tìm link mua máy ảnh tại Việt Nam"),
+);
+assert.match(noSearch.text, /chưa xác minh/);
+assert.match(noSearch.links[0].uri, /www\.google\.com\/search/);
+mode = "success";
 assert.deepEqual(web.links, [{ title: "WHO", uri: "https://www.who.int/" }]);
 assert(
   !aiModules.trusted({ title: "WHO", uri: "https://who.int.example.org/" }),
