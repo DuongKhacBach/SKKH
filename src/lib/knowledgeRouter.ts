@@ -28,9 +28,11 @@ export function selectRelevantKnowledge(query: string) {
     ),
   ];
   const signalContext =
-    /\b(ky hieu|tin hieu|ma lan|nhom day|quy uoc|tin hieu lan)\b/.test(q);
+    /\b(ky hieu|tin hieu|ma lan|nhom day|quy uoc|tin hieu lan|bao day|bao len|gui xuong|gui len|nhip day|phieu lan)\b/.test(
+      q,
+    );
   const otherCode =
-    /\b(vitamin|samsung|galaxy|iphone|dien thoai|laptop|may tinh|duong quoc lo|xe|may anh|mua|san pham|kho giay|excel|camera|model|may bay|thuoc|pin|chip|cau thu|bang tinh|lam the nao de tinh)\b/.test(
+    /\b(vitamin|samsung|galaxy|iphone|dien thoai|laptop|may tinh|duong quoc lo|xe|may anh|mua|san pham|kho giay|excel|camera|model|may bay|thuoc|pin|chip|cau thu|bang tinh|lam the nao de tinh|phuong trinh|toan hoc|cong thuc|ham so|lop hoc|thu vien|dien tu|do thi|dai so|tinh tong|giai bai|truc toa do)\b/.test(
       q,
     );
   if (otherCode && !signalContext) codes.length = 0;

@@ -16,7 +16,7 @@ import { collect, type Citation } from "../../../lib/ai/citations";
 import { searchBrief } from "../../../data/knowledge/searchPatterns";
 import { guardrails } from "../../../lib/knowledgeRouter";
 import { publicSafety } from "../../../data/publicSafety";
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, type ThinkingLevel } from "@google/genai";
 import { getSignals } from "../../../lib/dataStore";
 import { buildKnowledge } from "../../../data/knowledgeBase";
 import { scenario } from "../../../data/divingProcedures";
@@ -88,10 +88,15 @@ export async function POST(req: Request) {
   const listings = rescueJacket
     ? checkShops(req.signal, topic)
     : Promise.resolve([]);
-  const fallback = async () =>
+  const fallback = async (status = 0) =>
     guidance
       ? direct(guidance)
-      : new Response(searchReply(query, shopping, await listings), { headers });
+      : new Response(searchReply(query, shopping, await listings), {
+          headers: {
+            ...headers,
+            "X-Chat-Search": status ? "unavailable-" + status : "unavailable",
+          },
+        });
   const signals = dive ? await getSignals() : [];
   let relevant = "";
   if (dive) {
@@ -144,6 +149,12 @@ export async function POST(req: Request) {
     );
   const ai = new GoogleGenAI({ apiKey });
   // Google Search has a separate free allowance on eligible 2.5 Flash-Lite projects.
+  const complex =
+    dive ||
+    contents.length > 180 ||
+    /\b(phan tich|lap ke hoach|chung minh|so sanh|thiet ke|viet code|lap trinh|chi tiet)\b/.test(
+      q,
+    );
   const models = web
     ? ["gemini-2.5-flash-lite"]
     : [
@@ -207,6 +218,13 @@ export async function POST(req: Request) {
       systemInstruction: instruction,
       abortSignal: signal,
       httpOptions: { retryOptions: { attempts: 1 } },
+      ...(model === "gemini-helium" || model === "gemini-3.8-flash"
+        ? {
+            thinkingConfig: {
+              thinkingLevel: (complex ? "LOW" : "MINIMAL") as ThinkingLevel,
+            },
+          }
+        : {}),
       ...(dive ? { temperature: 0.15, topP: 0.85 } : {}),
       ...(web ? { tools: [{ googleSearch: {} }] } : {}),
     };
@@ -239,7 +257,7 @@ export async function POST(req: Request) {
       const attempt = new AbortController();
       const timer = setTimeout(
         () => attempt.abort(),
-        model === "gemini-helium" ? 10000 : 5500,
+        model === "gemini-helium" ? (complex ? 8000 : 4500) : 4000,
       );
       try {
         const stream = await ai.models.generateContentStream({
@@ -320,7 +338,7 @@ export async function POST(req: Request) {
       }
     } catch (e) {
       const status = statusOf(e);
-      if (web) return fallback();
+      if (web) return fallback(status);
       if (status === 403) return failure(reasons[status], status);
       if (last !== 429) last = status;
     }

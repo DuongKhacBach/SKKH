@@ -294,6 +294,10 @@ for (const q of [
 ]) {
   assert.equal(await askJSON(q), "Một hai");
   assert.equal(observed.model, "gemini-helium");
+  assert.equal(
+    observed.config.thinkingConfig.thinkingLevel,
+    q === "Lập trình Python" ? "LOW" : "MINIMAL",
+  );
   assert.match(observed.config.systemInstruction, /đa lĩnh vực/);
   assert.equal(observed.config.tools, undefined);
   assert.doesNotMatch(observed.config.systemInstruction, /D08/);

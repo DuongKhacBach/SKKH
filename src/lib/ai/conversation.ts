@@ -37,7 +37,7 @@ export function chatIntent(message: string, history: Turn[]) {
       topic,
     );
   const lookup =
-    /\b(tra google|tim google|google|tim tren mang|tim tren web|tim giup|tim link|xin link|tin tuc|moi nhat|hien nay|thoi tiet|ty gia|gia vang|ty so|lich thi dau|cap nhat|gia xang|du bao|tim kiem tren internet)\b/.test(
+    /\b(tra google|tim google|google tim|tren google|tra gg|tim gg|tim tren mang|tim tren web|tim link|xin link|tin tuc|moi nhat|hien nay|thoi tiet|ty gia|gia vang|ty so|lich thi dau|cap nhat|gia xang|du bao|tim kiem tren internet)\b/.test(
       q,
     );
   const current = selectRelevantKnowledge(message);
