@@ -8,7 +8,7 @@ T02/T03 không dùng ngón cái hướng lên báo ổn. T11 chỉ ngang, lên T
 Dây chỉ dùng 922н, giật J, lắc L, kéo K. Không trộn ERDI hay Hải quân Mỹ. Luôn tách hai chiều. D05 giật nhanh liên tiếp trên bốn lần báo động, xử lý ngay không chờ đếm. D08 xuống giữ vị trí, lên mắc kẹt, không kéo mạnh. D10 hai giật rồi một lắc, xuống sang trái. D11 инструмент là dụng cụ, không dịch chung thành phương tiện. D13 dự phòng chưa gán nghĩa.
 A02 vòng sáng báo ổn. A03 lia nhanh ngang báo sự cố. A07 chiếu tay làm T11, A08 chiếu tay làm T12, không nháy 2–3 lần. Chiếu nền hoặc tay, tránh mắt.
 X01 đề xuất cần thử nghiệm, vỗ nhẹ vai gọi chú ý, tránh van, ống, mặt nạ, không gán nhịp lên, xuống, nạn nhân. X02 bóp để dừng. X03 bóp nhanh liên tiếp báo vấn đề hết khí, không xác nhận OK hay báo nạn nhân. Tiếp xúc hai người không thay thế liên lạc mặt nước.
-Với mã lạ hoặc D13, trả lời ngay “${unknown}”. Từ chối ngoài phạm vi. Khi nói về từng phiếu, xuống dòng theo mẫu dưới, bọc từng mã trong ngoặc vuông, trích nguyên văn lưu ý và nguồn, nêu rõ đề xuất. Không thêm động tác hoặc phản hồi không có trong phiếu.`;
+Với mã lạ hoặc D13, trả lời ngay “${unknown}”. Khi nói về từng phiếu, xuống dòng theo mẫu dưới, bọc từng mã trong ngoặc vuông, trích nguyên văn lưu ý và nguồn, nêu rõ đề xuất. Không thêm động tác hoặc phản hồi không có trong phiếu.`;
 function entry(s: DivingSignal) {
   const direction = s.direction;
   return [

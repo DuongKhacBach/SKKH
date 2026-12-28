@@ -34,8 +34,8 @@ const code = ts.transpileModule(source, {
 const aiModules = Object.assign(
   {},
   ...(await Promise.all(
-    ["retriever", "systemPrompt", "citations"].map((name) =>
-      tsImport("../src/lib/ai/" + name + ".ts", import.meta.url),
+    ["retriever", "systemPrompt", "citations", "conversation", "shopping"].map(
+      (name) => tsImport("../src/lib/ai/" + name + ".ts", import.meta.url),
     ),
   )),
 );
@@ -65,7 +65,10 @@ class GoogleGenAI {
     },
     async generateContentStream({ model, config, contents }) {
       observed = { model, config, contents };
-      assert(config.systemInstruction.includes("VÙNG 3"));
+      assert(
+        config.systemInstruction.includes("VÙNG 3") ||
+          config.systemInstruction.includes("đa lĩnh vực"),
+      );
       if (typeof mode === "number")
         throw Object.assign(Error(), { status: mode });
       calls.push(model);
@@ -119,12 +122,12 @@ const missing = await post();
 assert.equal(missing.status, 500);
 assert.match((await missing.json()).error, /GEMINI_API_KEY/);
 env.GEMINI_API_KEY = "test";
-env.GEMINI_MODEL = "custom";
+
 assert.equal(await (await post()).text(), "Một hai");
 assert.deepEqual(calls, [
-  "custom",
-  "gemini-3.5-flash-lite",
+  "gemini-helium",
   "gemini-3.8-flash",
+  "gemini-3.5-flash-lite",
 ]);
 
 mode = "empty";
@@ -158,7 +161,9 @@ for (const [q, id] of [
   );
 }
 assert.equal(await (await post("G01")).text(), aiModules.unknown);
-assert.match(await (await post("dạy tôi nấu ăn")).text(), /chỉ hỗ trợ/);
+mode = "success";
+assert.equal(await (await post("dạy tôi nấu ăn")).text(), "Một hai");
+assert.match(observed.config.systemInstruction, /đa lĩnh vực/);
 const signals = JSON.parse(readFileSync("src/data/signals.json"));
 for (const [, id] of JSON.stringify(procedures).matchAll(/\[([A-Z]\d+)\]/g))
   assert(signals.some((s) => s.id === id));
@@ -177,10 +182,7 @@ for (const [question, expected] of [
   ["lũ quét", /114/],
 ]) {
   const body = await (await post(question)).text();
-  if (!/duoi nuoc|đuối nước/.test(question)) {
-    assert.equal(body, router.outsideScope);
-    continue;
-  }
+
   assert.match(body, expected);
   assert.match(body, /https:\/\//);
 }
@@ -275,4 +277,87 @@ assert.doesNotMatch(
 assert.equal(await askJSON("D13 là gì?"), aiModules.unknown);
 console.log(
   "AI retrieval, memory, tone, low visibility and grounded citations passed",
+);
+
+const beforeHello = observed;
+assert.equal(
+  await askJSON("Xin chào AI!"),
+  "Xin chào đồng chí, tôi có thể giúp gì cho đồng chí hôm nay?",
+);
+assert.equal(observed, beforeHello);
+for (const q of [
+  "Hướng dẫn nấu phở",
+  "Lập trình Python",
+  "Vitamin B12 là gì?",
+  "Nêu cách làm thơ lục bát",
+  "Thủ đô Nhật Bản là gì?",
+]) {
+  assert.equal(await askJSON(q), "Một hai");
+  assert.equal(observed.model, "gemini-helium");
+  assert.match(observed.config.systemInstruction, /đa lĩnh vực/);
+  assert.equal(observed.config.tools, undefined);
+  assert.doesNotMatch(observed.config.systemInstruction, /D08/);
+}
+assert.equal(
+  aiModules.chatIntent("Link mua áo phao rẻ nhất ở VN", []).rescueJacket,
+  true,
+);
+assert.equal(
+  aiModules.chatIntent("Tìm áo phao lông vũ mùa đông", []).rescueJacket,
+  false,
+);
+assert.equal(
+  aiModules.chatIntent("Trời mưa thì nên làm gì?", []).shopping,
+  false,
+);
+assert.equal(
+  aiModules.chatIntent("Còn loại rẻ hơn?", [
+    { question: "mua áo phao", reply: "" },
+  ]).rescueJacket,
+  true,
+);
+const uri = aiModules.shopPages[0];
+const product = {
+  "@type": "Product",
+  name: "Áo phao cứu sinh",
+  offers: {
+    price: "120000",
+    priceCurrency: "VND",
+    availability: "https://schema.org/InStock",
+    url: uri,
+  },
+};
+const price = () =>
+  aiModules.readOffer(
+    '<script type="application/ld+json">' +
+      JSON.stringify(product) +
+      "</script>",
+    uri,
+  );
+const offer = price();
+assert.equal(offer.price, 120000);
+product.offers.availability = "https://schema.org/OutOfStock";
+assert.equal(price(), undefined);
+const comparison = aiModules.unpack(
+  aiModules.searchReply("áo phao", true, [offer]),
+);
+assert.equal(comparison.links[0].uri, uri);
+assert.match(comparison.links.at(-1).uri, /www.google.com\/search/);
+assert.doesNotMatch(comparison.text, /rẻ nhất Việt Nam/);
+assert.equal(
+  aiModules.unpack(aiModules.searchReply("máy tính", true, [])).links.length,
+  1,
+);
+assert.equal(
+  aiModules.trusted({
+    title: "evil",
+    uri: "https://www.google.com.evil.com/search?q=x",
+  }),
+  false,
+);
+await askJSON("Giá vàng hôm nay tại Việt Nam?");
+assert.equal(observed.model, "gemini-2.5-flash-lite");
+assert.deepEqual(observed.config.tools, [{ googleSearch: {} }]);
+console.log(
+  "General conversation, greeting, vendor prices, search and fallback passed",
 );

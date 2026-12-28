@@ -1,17 +1,20 @@
+import {
+  chatIntent,
+  greeting,
+  generalPrompt,
+  shoppingPrompt,
+} from "../../../lib/ai/conversation";
+import { checkShops, searchReply } from "../../../lib/ai/shopping";
 import { systemPrompt, unknown } from "../../../lib/ai/systemPrompt";
 import {
   formal,
   limitedAnswer,
-  needsSearch,
   parseInput,
   retrieve,
 } from "../../../lib/ai/retriever";
-import { marker, collect, type Citation } from "../../../lib/ai/citations";
+import { collect, type Citation } from "../../../lib/ai/citations";
 import { searchBrief } from "../../../data/knowledge/searchPatterns";
-import {
-  selectRelevantKnowledge,
-  guardrails,
-} from "../../../lib/knowledgeRouter";
+import { guardrails } from "../../../lib/knowledgeRouter";
 import { publicSafety } from "../../../data/publicSafety";
 import { GoogleGenAI } from "@google/genai";
 import { getSignals } from "../../../lib/dataStore";
@@ -69,48 +72,61 @@ export async function POST(req: Request) {
   const direct = (text: string) => new Response(formal(text), { headers });
   if (!contents || contents.length > 1200)
     return failure("Nhập câu hỏi từ 1 đến 1200 ký tự.", 400);
-  const { q, decision, ids, context, codes } =
-    selectRelevantKnowledge(contents);
-  if (decision)
-    return direct(decision.includes("không tồn tại") ? unknown : decision);
-  const web = !codes.length && needsSearch(q);
-  const drowning =
-    /đuối nước|chet duoi|ngat nuoc|choi voi|roi xuong|nga xuong|bi duoi nuoc|duoinuoc|drowning/.test(
-      contents.toLowerCase() + " " + q,
-    ) ||
-    (!ids.length &&
-      /duoi nuoc/.test(q) &&
-      !contents.toLowerCase().includes("dưới nước"));
-  const guidance = drowning ? publicSafety(contents, q) : undefined;
+  const { hello, q, topic, shopping, rescueJacket, dive, query, web, current } =
+    chatIntent(contents, history);
+  if (hello) return direct(greeting);
+  const { decision, ids, context, codes } = current;
+  if (decision) return direct(unknown);
+  const ambiguousWater =
+    /duoi nuoc/.test(q) &&
+    !contents.toLowerCase().includes("đuối nước") &&
+    ids.length > 0 &&
+    !/(bi|phong|chong|so cuu|cap cuu) duoi nuoc/.test(q);
+  const guidance =
+    shopping || ambiguousWater ? undefined : publicSafety(contents, q);
   if (guidance && !web) return direct(guidance);
-  const signals = await getSignals();
-  const knowledge = compiled.get(signals) ?? buildKnowledge(signals);
-  compiled.set(signals, knowledge);
-  const { directAnswer } = knowledge;
-  const selected = retrieve(signals, contents, history);
-  const answerLow = limitedAnswer(selected);
-  if (!web && answerLow) return direct(answerLow);
-  const card =
-    directAnswer(contents) ??
-    (!selected.dim &&
-    !codes.length &&
-    ids.length === 1 &&
-    ids[0] === "searchPatterns"
-      ? searchBrief(q)
-      : undefined);
-  const answer =
-    card ??
-    (!selected.dim &&
-    !codes.length &&
-    ids.length <= 1 &&
-    (!ids.length || ids[0] === "emergencyAndPhysiology") &&
-    !/dcs|\bage\b|giam ap|o nhiem|mat lien lac|lac ban|thuyen tac|sau lan/.test(
-      q,
-    )
-      ? scenario(q)
-      : undefined);
-  if (answer && !web && (!selected.follow || card)) return direct(answer);
+  const listings = rescueJacket
+    ? checkShops(req.signal, topic)
+    : Promise.resolve([]);
+  const fallback = async () =>
+    guidance
+      ? direct(guidance)
+      : new Response(searchReply(query, shopping, await listings), { headers });
+  const signals = dive ? await getSignals() : [];
+  let relevant = "";
+  if (dive) {
+    const knowledge = compiled.get(signals) ?? buildKnowledge(signals);
+    compiled.set(signals, knowledge);
+    const selected = retrieve(signals, contents, history);
+    relevant = selected.context;
+    const answerLow = limitedAnswer(selected);
+    if (!web && answerLow) return direct(answerLow);
+    const card =
+      knowledge.directAnswer(contents) ??
+      (!selected.dim &&
+      !codes.length &&
+      ids.length === 1 &&
+      ids[0] === "searchPatterns"
+        ? searchBrief(q)
+        : undefined);
+    const answer =
+      card ??
+      (!selected.dim &&
+      !codes.length &&
+      ids.length <= 1 &&
+      (!ids.length || ids[0] === "emergencyAndPhysiology") &&
+      !/dcs|\bage\b|giam ap|o nhiem|mat lien lac|lac ban|thuyen tac|sau lan/.test(
+        q,
+      )
+        ? scenario(q)
+        : undefined);
+    if (answer && !web && (!selected.follow || card)) return direct(answer);
+  }
   function validateReply(text: string) {
+    if (!dive)
+      return text
+        .replace(/\[CHAT_/g, "")
+        .replace(/\p{Extended_Pictographic}|\uFE0F/gu, "");
     if (
       Array.from(text.matchAll(/\b([a-z]\d{2})\b/gi)).some(
         (m) => !signals.some((s) => s.id === m[1].toUpperCase()),
@@ -120,56 +136,78 @@ export async function POST(req: Request) {
     return formal(text);
   }
   const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey && guidance) return direct(guidance);
+  if (!apiKey && web) return fallback();
   if (!apiKey)
     return failure(
       "Máy chủ chưa cấu hình GEMINI_API_KEY. Vui lòng liên hệ quản trị viên.",
       500,
     );
   const ai = new GoogleGenAI({ apiKey });
-  const models = new Set(
-    [
-      process.env.GEMINI_MODEL?.trim(),
-      "gemini-3.5-flash-lite",
-      "gemini-3.8-flash",
-      "gemini-2.5-flash",
-      "gemini-2.0-flash",
-    ].filter(Boolean),
-  );
+  // Google Search has a separate free allowance on eligible 2.5 Flash-Lite projects.
+  const models = web
+    ? ["gemini-2.5-flash-lite"]
+    : [
+        "gemini-helium",
+        "gemini-3.8-flash",
+        "gemini-3.5-flash-lite",
+        "gemini-2.5-flash-lite",
+      ];
+  const today =
+    "Ngày tại Việt Nam " +
+    new Date().toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }) +
+    ".";
+  const instruction = dive
+    ? [
+        guardrails,
+        systemPrompt,
+        relevant,
+        guidance || "",
+        context,
+        "LKP và PLS là thuật ngữ. Khi không có mã riêng, vẫn giải thích quy trình.",
+      ].join("\n")
+    : [
+        generalPrompt,
+        today,
+        shopping ? shoppingPrompt : "",
+        web
+          ? "Tìm kiếm Google. Chỉ dùng kết quả có nguồn. Liên kết do hệ thống đính kèm."
+          : "",
+      ].join("\n");
   const stop = new AbortController();
   const signal = AbortSignal.any([
     req.signal,
     stop.signal,
-    AbortSignal.timeout(21500),
+    AbortSignal.timeout(rescueJacket ? 6500 : 21500),
   ]);
   const plain = req.headers.get("x-chat-mode") === "plain";
   const framed = req.headers.get("x-chat-mode") === "stream";
   const conversation = [
-    ...history.flatMap((h) => [
+    ...(web ? [] : history).flatMap((h) => [
       { role: "user", parts: [{ text: h.question }] },
       { role: "model", parts: [{ text: h.reply }] },
     ]),
-    { role: "user", parts: [{ text: contents }] },
+    {
+      role: "user",
+      parts: [
+        {
+          text:
+            web && shopping
+              ? contents + " (Tìm tại Việt Nam. Từ khóa: " + query + ")"
+              : contents,
+        },
+      ],
+    },
   ];
   const enc = new TextEncoder();
   let last = 502;
   for (const model of models) {
     if (!model || signal.aborted) break;
+    const modelHeaders = { ...headers, "X-Chat-Model": model };
     const config = {
-      systemInstruction: [
-        guardrails,
-        systemPrompt,
-        selected.context,
-        guidance || "",
-        context,
-        context
-          ? "Các chủ đề trong mô-đun nghiệp vụ trên thuộc phạm vi hỗ trợ. LKP và PLS là thuật ngữ. Khi không có mã riêng, vẫn phải giải thích quy trình, không từ chối cả câu hỏi."
-          : "",
-      ].join("\n"),
+      systemInstruction: instruction,
       abortSignal: signal,
       httpOptions: { retryOptions: { attempts: 1 } },
-      temperature: 0.15,
-      topP: 0.85,
+      ...(dive ? { temperature: 0.15, topP: 0.85 } : {}),
       ...(web ? { tools: [{ googleSearch: {} }] } : {}),
     };
     const normal = async () => {
@@ -182,17 +220,27 @@ export async function POST(req: Request) {
       if (!result.text?.trim() || (reason && reason !== "STOP"))
         throw Error("Incomplete");
       const refs = new Map<string, Citation>();
-      if (web) collect(result, refs);
-      if (web && !refs.size) return formal(guidance || unknown);
-      return (
-        validateReply(result.text) +
-        (refs.size ? marker + JSON.stringify([...refs.values()]) : "")
+      if (web) collect(result, refs, shopping || (!dive && !guidance));
+      if (!web) return validateReply(result.text);
+      if (!refs.size && guidance) return formal(guidance);
+      const text = validateReply(result.text)
+        .replace(/https?:\/\/\S+/gi, "")
+        .trim();
+      return searchReply(
+        query,
+        shopping,
+        await listings,
+        refs.size && text ? { text, refs: [...refs.values()] } : undefined,
       );
     };
     try {
-      if (plain || web) return new Response(await normal(), { headers });
+      if (plain || web)
+        return new Response(await normal(), { headers: modelHeaders });
       const attempt = new AbortController();
-      const timer = setTimeout(() => attempt.abort(), 7000);
+      const timer = setTimeout(
+        () => attempt.abort(),
+        model === "gemini-helium" ? 10000 : 5500,
+      );
       try {
         const stream = await ai.models.generateContentStream({
           model,
@@ -261,22 +309,23 @@ export async function POST(req: Request) {
               }
             },
           }),
-          { headers: { ...headers, "X-Chat-Stream": "1" } },
+          { headers: { ...modelHeaders, "X-Chat-Stream": "1" } },
         );
       } catch (e) {
-        if (statusOf(e) !== 502 || signal.aborted) throw e;
-        return new Response(await normal(), { headers });
+        if (attempt.signal.aborted || statusOf(e) !== 502 || signal.aborted)
+          throw e;
+        return new Response(await normal(), { headers: modelHeaders });
       } finally {
         clearTimeout(timer);
       }
     } catch (e) {
       const status = statusOf(e);
-      if (status === 403 && guidance) return direct(guidance);
+      if (web) return fallback();
       if (status === 403) return failure(reasons[status], status);
       if (last !== 429) last = status;
     }
   }
-  if (guidance) return direct(guidance);
+  if (web) return fallback();
   if (signal.aborted && last !== 429) last = 504;
   return failure(reasons[last], last);
 }

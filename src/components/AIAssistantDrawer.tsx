@@ -429,7 +429,7 @@ export function AIAssistantDrawer({ data }: { data: Signal[] }) {
     return (
       <div className="answer" aria-live="polite">
         {pending && !reply
-          ? "Đang tra cứu…"
+          ? "Đang trả lời…"
           : reply
               .replace(/\*\*|__|^#{1,6}\s+|`/gm, "")
               .replace(/^\s*[-*] /gm, "• ")
@@ -464,7 +464,13 @@ export function AIAssistantDrawer({ data }: { data: Signal[] }) {
               })}
         {!pending && (cited.length > 0 || refs.length > 0) && (
           <div className="mt-3 border-t border-current/15 pt-2 text-sm whitespace-normal">
-            <strong>Nguồn đối chiếu</strong>
+            <strong>
+              {links.some((c) =>
+                c.uri.startsWith("https://www.google.com/search?"),
+              )
+                ? "Liên kết tham khảo"
+                : "Nguồn đối chiếu"}
+            </strong>
             <div className="mt-1 flex flex-wrap gap-1">
               {cited.map((s) => (
                 <button key={s.id} onClick={() => inspect(s)}>
@@ -597,7 +603,7 @@ export function AIAssistantDrawer({ data }: { data: Signal[] }) {
           <div className="dockScroll" ref={panel}>
             {!question && (
               <>
-                <h2>Đồng chí cần tra cứu nội dung nghiệp vụ nào?</h2>
+                <h2>Tôi có thể giúp gì cho đồng chí hôm nay?</h2>
                 {promptsList}
               </>
             )}
@@ -654,7 +660,7 @@ export function AIAssistantDrawer({ data }: { data: Signal[] }) {
               {!question ? (
                 <div className="mobileWelcome">
                   <BrandLogo size={56} />
-                  <h2>Đồng chí cần tra cứu nội dung nghiệp vụ nào?</h2>
+                  <h2>Tôi có thể giúp gì cho đồng chí hôm nay?</h2>
                   <p>
                     Trợ lý AI <BrandText />
                   </p>
@@ -694,7 +700,7 @@ export function AIAssistantDrawer({ data }: { data: Signal[] }) {
                   rows={1}
                   maxLength={1200}
                   aria-label="Câu hỏi"
-                  placeholder="Hỏi ký hiệu hoặc tình huống dưới nước..."
+                  placeholder="Nhập câu hỏi của đồng chí…"
                   value={ask}
                   onChange={(e) => A(e.target.value)}
                 />

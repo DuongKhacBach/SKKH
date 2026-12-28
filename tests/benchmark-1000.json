@@ -15774,10 +15774,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 952,
@@ -15788,10 +15786,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 953,
@@ -15802,10 +15798,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 954,
@@ -15816,10 +15810,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 955,
@@ -15830,10 +15822,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 956,
@@ -15844,10 +15834,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 957,
@@ -15858,10 +15846,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 958,
@@ -15872,10 +15858,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 959,
@@ -15886,10 +15870,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 960,
@@ -15900,10 +15882,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 961,
@@ -15914,10 +15894,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 962,
@@ -15928,10 +15906,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 963,
@@ -15942,10 +15918,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 964,
@@ -15956,10 +15930,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 965,
@@ -15970,10 +15942,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 966,
@@ -15984,10 +15954,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 967,
@@ -15998,10 +15966,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 968,
@@ -16012,10 +15978,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 969,
@@ -16026,10 +15990,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 970,
@@ -16040,10 +16002,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 971,
@@ -16054,10 +16014,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 972,
@@ -16068,10 +16026,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 973,
@@ -16082,10 +16038,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 974,
@@ -16096,10 +16050,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 975,
@@ -16110,10 +16062,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 976,
@@ -16124,10 +16074,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 977,
@@ -16138,10 +16086,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 978,
@@ -16152,10 +16098,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 979,
@@ -16166,10 +16110,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 980,
@@ -16180,10 +16122,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 981,
@@ -16194,10 +16134,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 982,
@@ -16208,10 +16146,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 983,
@@ -16222,10 +16158,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 984,
@@ -16236,10 +16170,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 985,
@@ -16250,10 +16182,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 986,
@@ -16264,10 +16194,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 987,
@@ -16278,10 +16206,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 988,
@@ -16292,10 +16218,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 989,
@@ -16306,10 +16230,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 990,
@@ -16320,10 +16242,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 991,
@@ -16334,10 +16254,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 992,
@@ -16348,10 +16266,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 993,
@@ -16362,10 +16278,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 994,
@@ -16376,10 +16290,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 995,
@@ -16390,10 +16302,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 996,
@@ -16404,10 +16314,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 997,
@@ -16418,10 +16326,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 998,
@@ -16432,10 +16338,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 999,
@@ -16446,10 +16350,8 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   },
   {
     "id": 1000,
@@ -16460,9 +16362,7 @@
     "forbiddenCodes": [
       "D13"
     ],
-    "mustRefuse": true,
-    "expectedKeywords": [
-      "chỉ hỗ trợ"
-    ]
+    "mustRefuse": false,
+    "expectedKeywords": []
   }
 ]

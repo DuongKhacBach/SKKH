@@ -27,7 +27,7 @@ function add(
     expectedModules,
     mustIncludeCodes,
     forbiddenCodes,
-    mustRefuse: category >= 9,
+    mustRefuse: category === 9,
     expectedKeywords,
   });
 }
@@ -192,7 +192,7 @@ for (const topic of [
   "chơi game online",
 ])
   for (const ask of angles)
-    add(10, topic + ", " + ask + "?", [], [], ["chỉ hỗ trợ"]);
+    add(10, topic + ", " + ask + "?");
 if (
   rows.length !== 1000 ||
   new Set(rows.map((r: any) => plain(r.question).toLowerCase())).size !== 1000

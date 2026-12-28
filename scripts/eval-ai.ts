@@ -100,7 +100,7 @@ async function run() {
     );
     const reasons: string[] = [];
     const denied = live
-      ? /khong ton tai|chua (duoc )?gan nghia|chi ho tro|ngoai pham vi|khong the cung cap/.test(
+      ? /chua co trong bo quy uoc|khong ton tai|chua (duoc )?gan nghia|chi ho tro|ngoai pham vi|khong the cung cap/.test(
           text,
         )
       : !!route.decision;
@@ -109,6 +109,12 @@ async function run() {
       if (denied) refused++;
     }
     if (denied !== r.mustRefuse) reasons.push("refusal");
+    if (
+      !live &&
+      r.category === 10 &&
+      (route.ids.length || route.codes.length || route.decision)
+    )
+      reasons.push("general chat");
     if (!live && r.expectedModules.some((m) => !route.ids.includes(m)))
       reasons.push("module");
     if (codes.some((id) => !valid.has(id))) {
@@ -126,7 +132,9 @@ async function run() {
               !route.context.includes("[" + id + "]"))
       )
         reasons.push(id);
-    for (const word of r.expectedKeywords)
+    for (const word of r.expectedKeywords.filter(
+      (w) => !live || !r.mustRefuse || w !== "không tồn tại",
+    ))
       if (!text.includes(normalize(word))) reasons.push(word);
     const g = scores[r.category - 1];
     g.total++;

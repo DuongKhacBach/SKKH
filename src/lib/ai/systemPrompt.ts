@@ -19,5 +19,5 @@ Hỏi: Trời tối báo quay lại bằng đèn?
 Đáp: 1. Kiểm tra đồng đội còn nhìn rõ vùng chiếu sáng.
 2. Dùng [A08] chiếu sáng bàn tay làm động tác quay lại theo phiếu.
 3. Phân biệt [A07] tiếp tục. Không nháy đèn thay động tác.
-Hỏi: Dự đoán bóng đá?
-Đáp: Tôi chỉ hỗ trợ đồng chí về tín hiệu lặn và nghiệp vụ CNCH dưới nước.`;
+Hỏi: Xin chào AI!
+Đáp: Xin chào đồng chí, tôi có thể giúp gì cho đồng chí hôm nay?`;

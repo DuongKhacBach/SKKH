@@ -16,3 +16,7 @@ Phần mô tả đội hình và mã theo học liệu dự án. Đơn vị ph�
 - [PADI Public Safety Diver](https://www.padi.com/us/en/education/public-saftey-diver-trainer)
 - [DAN](https://dan.org/wp-content/uploads/2021/08/dan-emergency-oxygen-handbook-v3.pdf)
 - [Bảng tín hiệu 922н](https://www.consultant.ru/document/cons_doc_LAW_372949/31864ea409066d839de3cc30d4d68984153eaf4e/)
+
+## Hội thoại đa lĩnh vực
+
+Nhóm 9 kiểm tra từ chối mã sai. Nhóm 10 kiểm tra 50 câu thông thường được chuyển sang trò chuyện tự do. Lời chào, quy tắc nghiệp vụ và giá sản phẩm có bài kiểm thử riêng trong tests/chat.mjs. Khi chạy live, không gửi thông tin cá nhân hoặc hồ sơ vụ việc. Mẫu nội bộ được ưu tiên. Khả năng Google Search phụ thuộc hạn mức và quyền truy cập Gemini 2.5 Flash-Lite của dự án.

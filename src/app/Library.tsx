@@ -679,7 +679,7 @@ function Library({ data, site }: Props) {
                     <label>
                       <input
                         aria-label="Câu hỏi nhanh"
-                        placeholder="Nhập tình huống hoặc mã ký hiệu…"
+                        placeholder="Hỏi trợ lý AI về bất kỳ chủ đề nào…"
                         value={ask}
                         onChange={(e) => A(e.target.value)}
                         maxLength={1200}
@@ -692,8 +692,8 @@ function Library({ data, site }: Props) {
                       </button>
                     </label>
                     <small>
-                      Tra cứu 63 ký hiệu lặn và hướng dẫn PCCC, CNCH có nguồn
-                      đối chiếu.
+                      Hỏi đáp đa lĩnh vực. Ưu tiên 63 phiếu nội bộ khi tra cứu
+                      tín hiệu lặn.
                     </small>
                   </form>
                   <div className="prompts">
