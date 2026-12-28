@@ -75,7 +75,7 @@ function fetchMock(url, init) {
 for (const file of [
   "lib/adminAuth",
   "lib/ai/access",
-  "app/api/chat/vip/route",
+  "app/api/chat/vip/handler",
   "lib/adminStorage",
   "lib/dataStore",
   "app/api/admin/handler",
@@ -105,7 +105,7 @@ for (const file of [
     { env, cwd: () => directory },
     (...args) => fetchMock(...args),
   );
-  modules[file.split("/").at(-1)] = mod;
+  modules[file.includes("/vip/") ? "vip" : file.split("/").at(-1)] = mod;
 }
 const request = (key, data, origin = "https://local.test") =>
   modules.handler.default(
@@ -136,7 +136,7 @@ try {
     assert.equal((await request(route, {})).status, 401);
   assert.equal((await request("login", { password: "wrong" })).status, 401);
   const unlock = (password, origin = "https://local.test") =>
-    modules.route.POST(
+    modules.vip.unlock(
       new Request("https://local.test/api/chat/vip", {
         method: "POST",
         headers: { origin, "Content-Type": "application/json" },
@@ -159,7 +159,7 @@ try {
   assert.equal((await request("signals")).status, 401);
   jar.set("thl_admin_session", vip);
   assert.equal((await request("signals")).status, 401);
-  await modules.route.DELETE(
+  await modules.vip.lock(
     new Request("https://local.test/api/chat/vip", { method: "DELETE" }),
   );
   assert.equal(await modules.adminAuth.authenticated("chat-vip"), false);

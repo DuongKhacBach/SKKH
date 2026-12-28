@@ -2,14 +2,13 @@ import { GoogleGenAI } from "@google/genai";
 import { chatKey, sameSite } from "../../../../lib/ai/access";
 import { speechChains } from "../../../../lib/ai/models";
 import { liveText } from "../../../../lib/ai/live";
-export const maxDuration = 25;
 function failure(error: string, status: number) {
   return Response.json(
     { error },
     { status, headers: { "Cache-Control": "no-store" } },
   );
 }
-export async function POST(req: Request) {
+export async function speech(req: Request) {
   if (!sameSite(req)) return failure("Nguồn yêu cầu không hợp lệ.", 403);
   const mode = req.headers.get("x-speech-mode");
   if (mode !== "transcribe" && mode !== "translate")

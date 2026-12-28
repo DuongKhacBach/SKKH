@@ -24,7 +24,7 @@ assert.match(
 );
 for (const q of ["G01", "D13", "B05", "T99", "X09", "D13 có nghĩa là gì?"])
   assert.equal(directAnswer(q), refusal);
-const source = readFileSync("src/app/api/chat/route.ts", "utf8");
+const source = readFileSync("src/app/api/chat/handler.ts", "utf8");
 const code = ts.transpileModule(source, {
   compilerOptions: {
     module: ts.ModuleKind.CommonJS,

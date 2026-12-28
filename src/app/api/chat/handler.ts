@@ -23,7 +23,6 @@ import { scenario } from "../../../data/divingProcedures";
 import { chatKey } from "../../../lib/ai/access";
 import { chains } from "../../../lib/ai/models";
 import { liveText } from "../../../lib/ai/live";
-export const maxDuration = 30;
 const headers = {
   "Content-Type": "text/plain; charset=utf-8",
   "Cache-Control": "no-cache, no-transform",

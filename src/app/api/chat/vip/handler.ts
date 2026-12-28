@@ -7,7 +7,7 @@ function result(status = 200, error?: string) {
     headers: { "Cache-Control": "private, no-store" },
   });
 }
-export async function POST(req: Request) {
+export async function unlock(req: Request) {
   if (!sameSite(req)) return result(403, "Nguồn yêu cầu không hợp lệ.");
   if (!req.headers.get("content-type")?.startsWith("application/json"))
     return result(415, "Cần dữ liệu JSON.");
@@ -27,7 +27,7 @@ export async function POST(req: Request) {
   await setSession(true, "chat-vip");
   return result();
 }
-export async function DELETE(req: Request) {
+export async function lock(req: Request) {
   if (!sameSite(req)) return result(403, "Nguồn yêu cầu không hợp lệ.");
   await setSession(false, "chat-vip");
   return result();

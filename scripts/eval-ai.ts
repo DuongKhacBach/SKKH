@@ -34,7 +34,7 @@ async function request(question: string) {
     const r = process.env.QA_ENDPOINT
       ? await fetch(endpoint, init)
       : await (
-          await import("../src/app/api/chat/route")
+          await import("../src/app/api/chat/handler")
         ).POST(new Request(endpoint, init));
     if ([429, 502, 503, 504].includes(r.status)) continue;
     if (!r.ok) throw Error("HTTP " + r.status);
