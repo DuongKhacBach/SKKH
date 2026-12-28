@@ -1,4 +1,6 @@
 "use client";
+import { unpack } from "../lib/ai/citations";
+import { disclaimer } from "../lib/ai/systemPrompt";
 import { BrandLogo, BrandText } from "./BrandLogo";
 import { sources } from "../data/publicSafety";
 import {
@@ -108,6 +110,15 @@ function useApp() {
   useEffect(() => () => active.current?.abort(), []);
   async function chat(message = ask) {
     if (!message.trim() || active.current) return;
+    const history = [
+      ...past,
+      ...(question && reply ? [{ question, reply }] : []),
+    ]
+      .slice(-5)
+      .map((h) => ({
+        question: h.question,
+        reply: unpack(h.reply).text.slice(0, 2500),
+      }));
     if (question && reply) archive((items) => [...items, { question, reply }]);
     newTurn((t) => t + 1);
     const controller = new AbortController();
@@ -123,9 +134,12 @@ function useApp() {
         try {
           const res = await fetch("/api/chat", {
             method: "POST",
-            body: message,
+            body: JSON.stringify({ message, history }),
             signal: controller.signal,
-            headers: { "x-chat-mode": mode },
+            headers: {
+              "x-chat-mode": mode,
+              "Content-Type": "application/json",
+            },
           });
           if (active.current !== controller) return;
           if (!res.ok) {
@@ -401,7 +415,17 @@ export function AIAssistantDrawer({ data }: { data: Signal[] }) {
     });
     return () => cancelAnimationFrame(frame);
   }, [detail, desktop]);
-  function answer(reply: string, pending = false) {
+  function answer(raw: string, pending = false) {
+    const { text: reply, links } = unpack(raw);
+    const cited = data.filter((s) =>
+      new RegExp("\\b" + s.id + "\\b").test(reply),
+    );
+    const refs = [
+      ...links,
+      ...Object.values(sources)
+        .filter(([, uri]) => reply.includes(uri))
+        .map(([title, uri]) => ({ title, uri })),
+    ];
     return (
       <div className="answer" aria-live="polite">
         {pending && !reply
@@ -438,6 +462,29 @@ export function AIAssistantDrawer({ data }: { data: Signal[] }) {
                   x
                 );
               })}
+        {!pending && (cited.length > 0 || refs.length > 0) && (
+          <div className="mt-3 border-t border-current/15 pt-2 text-sm whitespace-normal">
+            <strong>Nguồn đối chiếu</strong>
+            <div className="mt-1 flex flex-wrap gap-1">
+              {cited.map((s) => (
+                <button key={s.id} onClick={() => inspect(s)}>
+                  [{s.id}]
+                </button>
+              ))}
+            </div>
+            {[...new Map(refs.map((c) => [c.uri, c])).values()].map((c) => (
+              <a
+                className="block break-words underline text-[var(--cyan)]"
+                key={c.uri}
+                href={c.uri}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {c.title} ↗
+              </a>
+            ))}
+          </div>
+        )}
       </div>
     );
   }
@@ -550,13 +597,16 @@ export function AIAssistantDrawer({ data }: { data: Signal[] }) {
           <div className="dockScroll" ref={panel}>
             {!question && (
               <>
-                <h2>Bạn muốn tra cứu gì?</h2>
+                <h2>Đồng chí cần tra cứu nội dung nghiệp vụ nào?</h2>
                 {promptsList}
               </>
             )}
             {transcript}
           </div>
           {form}
+          <p className="px-4 pb-2 text-xs text-center text-[var(--muted)]">
+            {disclaimer}
+          </p>
         </div>
       )}
       <dialog
@@ -604,7 +654,7 @@ export function AIAssistantDrawer({ data }: { data: Signal[] }) {
               {!question ? (
                 <div className="mobileWelcome">
                   <BrandLogo size={56} />
-                  <h2>Bạn muốn tra cứu gì?</h2>
+                  <h2>Đồng chí cần tra cứu nội dung nghiệp vụ nào?</h2>
                   <p>
                     Trợ lý AI <BrandText />
                   </p>
@@ -663,7 +713,7 @@ export function AIAssistantDrawer({ data }: { data: Signal[] }) {
                   </button>
                 )}
               </div>
-              <p>Chỉ để tham khảo. Hãy tuân thủ quy trình của đơn vị.</p>
+              <p>{disclaimer}</p>
             </form>
           </>
         )}

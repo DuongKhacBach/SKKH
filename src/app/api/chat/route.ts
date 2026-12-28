@@ -1,3 +1,12 @@
+import { systemPrompt, unknown } from "../../../lib/ai/systemPrompt";
+import {
+  formal,
+  limitedAnswer,
+  needsSearch,
+  parseInput,
+  retrieve,
+} from "../../../lib/ai/retriever";
+import { marker, collect, type Citation } from "../../../lib/ai/citations";
 import { searchBrief } from "../../../data/knowledge/searchPatterns";
 import {
   selectRelevantKnowledge,
@@ -45,12 +54,26 @@ const reasons: Record<number, string> = {
   504: "Gemini phản hồi quá chậm. Vui lòng thử lại.",
 };
 export async function POST(req: Request) {
-  const contents = (await req.text().catch(() => "")).trim();
+  const raw = await req.text().catch(() => "");
+  if (raw.length > 40000) return failure("Hội thoại quá dài.", 400);
+  let input: ReturnType<typeof parseInput>;
+  try {
+    input = parseInput(
+      raw,
+      req.headers.get("content-type")?.includes("application/json") ?? false,
+    );
+  } catch {
+    return failure("Dữ liệu hội thoại không hợp lệ.", 400);
+  }
+  const { message: contents, history } = input;
+  const direct = (text: string) => new Response(formal(text), { headers });
   if (!contents || contents.length > 1200)
     return failure("Nhập câu hỏi từ 1 đến 1200 ký tự.", 400);
   const { q, decision, ids, context, codes } =
     selectRelevantKnowledge(contents);
-  if (decision) return new Response(decision, { headers });
+  if (decision)
+    return direct(decision.includes("không tồn tại") ? unknown : decision);
+  const web = !codes.length && needsSearch(q);
   const drowning =
     /đuối nước|chet duoi|ngat nuoc|choi voi|roi xuong|nga xuong|bi duoi nuoc|duoinuoc|drowning/.test(
       contents.toLowerCase() + " " + q,
@@ -59,19 +82,26 @@ export async function POST(req: Request) {
       /duoi nuoc/.test(q) &&
       !contents.toLowerCase().includes("dưới nước"));
   const guidance = drowning ? publicSafety(contents, q) : undefined;
-  if (guidance) return new Response(guidance, { headers });
+  if (guidance && !web) return direct(guidance);
   const signals = await getSignals();
   const knowledge = compiled.get(signals) ?? buildKnowledge(signals);
   compiled.set(signals, knowledge);
-  const { directAnswer, knowledgeBase } = knowledge;
+  const { directAnswer } = knowledge;
+  const selected = retrieve(signals, contents, history);
+  const answerLow = limitedAnswer(selected);
+  if (!web && answerLow) return direct(answerLow);
   const card =
     directAnswer(contents) ??
-    (!codes.length && ids.length === 1 && ids[0] === "searchPatterns"
+    (!selected.dim &&
+    !codes.length &&
+    ids.length === 1 &&
+    ids[0] === "searchPatterns"
       ? searchBrief(q)
       : undefined);
   const answer =
     card ??
-    (!codes.length &&
+    (!selected.dim &&
+    !codes.length &&
     ids.length <= 1 &&
     (!ids.length || ids[0] === "emergencyAndPhysiology") &&
     !/dcs|\bage\b|giam ap|o nhiem|mat lien lac|lac ban|thuyen tac|sau lan/.test(
@@ -79,8 +109,18 @@ export async function POST(req: Request) {
     )
       ? scenario(q)
       : undefined);
-  if (answer) return new Response(answer, { headers });
+  if (answer && !web && (!selected.follow || card)) return direct(answer);
+  function validateReply(text: string) {
+    if (
+      Array.from(text.matchAll(/\b([a-z]\d{2})\b/gi)).some(
+        (m) => !signals.some((s) => s.id === m[1].toUpperCase()),
+      )
+    )
+      return unknown;
+    return formal(text);
+  }
   const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey && guidance) return direct(guidance);
   if (!apiKey)
     return failure(
       "Máy chủ chưa cấu hình GEMINI_API_KEY. Vui lòng liên hệ quản trị viên.",
@@ -104,6 +144,13 @@ export async function POST(req: Request) {
   ]);
   const plain = req.headers.get("x-chat-mode") === "plain";
   const framed = req.headers.get("x-chat-mode") === "stream";
+  const conversation = [
+    ...history.flatMap((h) => [
+      { role: "user", parts: [{ text: h.question }] },
+      { role: "model", parts: [{ text: h.reply }] },
+    ]),
+    { role: "user", parts: [{ text: contents }] },
+  ];
   const enc = new TextEncoder();
   let last = 502;
   for (const model of models) {
@@ -111,7 +158,9 @@ export async function POST(req: Request) {
     const config = {
       systemInstruction: [
         guardrails,
-        knowledgeBase,
+        systemPrompt,
+        selected.context,
+        guidance || "",
         context,
         context
           ? "Các chủ đề trong mô-đun nghiệp vụ trên thuộc phạm vi hỗ trợ. LKP và PLS là thuật ngữ. Khi không có mã riêng, vẫn phải giải thích quy trình, không từ chối cả câu hỏi."
@@ -119,41 +168,64 @@ export async function POST(req: Request) {
       ].join("\n"),
       abortSignal: signal,
       httpOptions: { retryOptions: { attempts: 1 } },
-      temperature: 0.1,
+      temperature: 0.15,
+      topP: 0.85,
+      ...(web ? { tools: [{ googleSearch: {} }] } : {}),
     };
     const normal = async () => {
       const result = await ai.models.generateContent({
         model,
-        contents,
+        contents: conversation,
         config,
       });
       const reason = result.candidates?.[0]?.finishReason;
       if (!result.text?.trim() || (reason && reason !== "STOP"))
         throw Error("Incomplete");
-      return result.text;
+      const refs = new Map<string, Citation>();
+      if (web) collect(result, refs);
+      if (web && !refs.size) return formal(guidance || unknown);
+      return (
+        validateReply(result.text) +
+        (refs.size ? marker + JSON.stringify([...refs.values()]) : "")
+      );
     };
     try {
-      if (plain) return new Response(await normal(), { headers });
+      if (plain || web) return new Response(await normal(), { headers });
       const attempt = new AbortController();
       const timer = setTimeout(() => attempt.abort(), 7000);
       try {
         const stream = await ai.models.generateContentStream({
           model,
-          contents,
+          contents: conversation,
           config: {
             ...config,
             abortSignal: AbortSignal.any([signal, attempt.signal]),
           },
         });
         async function* read() {
-          let complete = false;
+          let complete = false,
+            buffer = "";
           for await (const chunk of stream) {
             const reason = chunk.candidates?.[0]?.finishReason;
             if (reason && reason !== "STOP") throw Error("Incomplete");
             if (reason === "STOP") complete = true;
-            if (chunk.text) yield chunk.text;
+            if (chunk.text) {
+              buffer += chunk.text;
+              const cut = buffer.match(/^([\s\S]*\s)\S*$/)?.[1].length ?? 0;
+              if (cut > 0) {
+                const piece = validateReply(buffer.slice(0, cut));
+                if (piece === unknown) throw Error("Unknown signal");
+                yield piece;
+                buffer = buffer.slice(cut);
+              }
+            }
           }
           if (!complete) throw Error("Truncated");
+          if (buffer) {
+            const end = validateReply(buffer);
+            if (end === unknown) throw Error("Unknown signal");
+            yield end;
+          }
         }
         const parts = read();
         const first = await parts.next();
@@ -199,10 +271,12 @@ export async function POST(req: Request) {
       }
     } catch (e) {
       const status = statusOf(e);
+      if (status === 403 && guidance) return direct(guidance);
       if (status === 403) return failure(reasons[status], status);
       if (last !== 429) last = status;
     }
   }
+  if (guidance) return direct(guidance);
   if (signal.aborted && last !== 429) last = 504;
   return failure(reasons[last], last);
 }

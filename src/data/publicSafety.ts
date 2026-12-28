@@ -52,7 +52,7 @@ function cite(body: string, ...keys: Source[]) {
 const call =
   "Ở Việt Nam, gọi 114 để cứu nạn, 115 để cấp cứu y tế. Nêu vị trí, số người gặp nạn và tình trạng của họ.";
 const floating =
-  "Nếu chính bạn đang chới với, hãy ngửa đầu ra sau, giữ miệng và mũi trên mặt nước, dang tay chân để nổi, điều hòa nhịp thở và kêu cứu.";
+  "Nếu chính đồng chí đang chới với, hãy ngửa đầu ra sau, giữ miệng và mũi trên mặt nước, dang tay chân để nổi, điều hòa nhịp thở và kêu cứu.";
 const aid =
   "Khi đã đưa lên bờ an toàn, kiểm tra phản ứng và nhịp thở. Nếu bất tỉnh và không thở bình thường (kể cả chỉ thở ngáp), bật loa ngoài gọi 115 và hồi sức ngay. Nếu đã được huấn luyện, thổi ngạt 5 lần ban đầu rồi ép tim kết hợp thổi ngạt theo hướng dẫn hồi sức đuối nước của Hội đồng Hồi sức Anh. Nếu không thể thổi ngạt, ép tim ngay theo hướng dẫn của 115. Nhờ người lấy máy AED nếu có và làm theo lời máy sau khi lau khô ngực.";
 const aftercare =

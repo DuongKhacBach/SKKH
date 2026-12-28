@@ -31,14 +31,40 @@ const code = ts.transpileModule(source, {
     target: ts.ScriptTarget.ES2022,
   },
 }).outputText;
+const aiModules = Object.assign(
+  {},
+  ...(await Promise.all(
+    ["retriever", "systemPrompt", "citations"].map((name) =>
+      tsImport("../src/lib/ai/" + name + ".ts", import.meta.url),
+    ),
+  )),
+);
 const calls = [];
+let observed;
 let mode = "success";
 class GoogleGenAI {
   models = {
-    async generateContent() {
+    async generateContent(options) {
+      observed = options;
+      if (options.config.tools)
+        return {
+          text: "Theo nguồn y tế",
+          candidates: [
+            {
+              groundingMetadata: {
+                groundingChunks: [
+                  { web: { title: "WHO", uri: "https://www.who.int/" } },
+                  { web: { title: "WHO", uri: "https://www.who.int/" } },
+                  { web: { title: "x", uri: "javascript:alert(1)" } },
+                ],
+              },
+            },
+          ],
+        };
       return { text: "Trả lời dự phòng" };
     },
-    async generateContentStream({ model, config }) {
+    async generateContentStream({ model, config, contents }) {
+      observed = { model, config, contents };
       assert(config.systemInstruction.includes("VÙNG 3"));
       if (typeof mode === "number")
         throw Object.assign(Error(), { status: mode });
@@ -65,6 +91,7 @@ new Function("exports", "require", "process", code)(
       ? { GoogleGenAI }
       : {
           ...router,
+          ...aiModules,
           searchBrief,
           publicSafety,
           safetyContext,
@@ -86,7 +113,7 @@ const post = (body = "So sánh tay và dây") =>
   );
 assert.equal(
   await (await post("bóp tay mấy lần báo nạn nhân")).text(),
-  refusal,
+  aiModules.unknown,
 );
 const missing = await post();
 assert.equal(missing.status, 500);
@@ -130,7 +157,7 @@ for (const [q, id] of [
     q + text,
   );
 }
-assert.equal(await (await post("G01")).text(), refusal);
+assert.equal(await (await post("G01")).text(), aiModules.unknown);
 assert.match(await (await post("dạy tôi nấu ăn")).text(), /chỉ hỗ trợ/);
 const signals = JSON.parse(readFileSync("src/data/signals.json"));
 for (const [, id] of JSON.stringify(procedures).matchAll(/\[([A-Z]\d+)\]/g))
@@ -186,4 +213,66 @@ assert.match(
 assert.match(
   await (await post("Tìm kiếm vòng tròn dưới nước như thế nào?")).text(),
   /bán kính/,
+);
+
+const askJSON = async (message, history = []) =>
+  (
+    await route.POST(
+      new Request("http://localhost/api/chat", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ message, history }),
+      }),
+    )
+  ).text();
+const prior = observed;
+assert.match(await askJSON("D04 là gì?"), /\[D04\].*Gửi xuống.*Gửi lên/s);
+assert.equal(observed, prior);
+const trapped = await askJSON("Bị mắc kẹt dưới nước tối, báo dây thế nào?");
+assert.match(trapped, /\[D08\].*không kéo mạnh/s);
+assert.doesNotMatch(trapped, /\[T\d\d\]/);
+const first = "Nước tối dùng đèn thế nào?";
+const follow = await askJSON("Nếu đèn pin hỏng thì sao?", [
+  { question: first, reply: await askJSON(first) },
+]);
+assert.match(follow, /\[D06\]/);
+assert.doesNotMatch(follow, /\[[TA]\d\d\]/);
+const web = aiModules.unpack(
+  await askJSON(
+    "Quy trình sơ cấp cứu nạn nhân ngạt nước mới nhất theo chuẩn PCCC/y tế",
+  ),
+);
+assert.deepEqual(observed.config.tools, [{ googleSearch: {} }]);
+assert.deepEqual(web.links, [{ title: "WHO", uri: "https://www.who.int/" }]);
+assert(
+  !aiModules.trusted({ title: "WHO", uri: "https://who.int.example.org/" }),
+);
+assert.equal(
+  aiModules.formal("Bạn, mình, em, anh/chị 😃").trim(),
+  "đồng chí, đồng chí, đồng chí, đồng chí",
+);
+const result = aiModules.retrieve(data, "Giải thích T23", []);
+assert.equal(result.ids[0], "T23");
+assert(result.ids.includes("T24"));
+assert.match(result.context, /nửa bình/);
+await askJSON(
+  "Phân tích khác biệt hai kênh liên lạc",
+  Array.from({ length: 7 }, (_, i) => ({
+    question: "Lượt " + i,
+    reply: "Trả lời",
+  })),
+);
+assert.equal(observed.contents.length, 11);
+assert.equal(observed.contents[0].parts[0].text, "Lượt 2");
+assert.equal(observed.contents[1].role, "model");
+assert.equal(observed.config.temperature, 0.15);
+assert.equal(observed.config.topP, 0.85);
+assert.equal(observed.config.tools, undefined);
+assert.doesNotMatch(
+  await askJSON("Tầm nhìn bằng 0, báo thế nào?"),
+  /\[[TA]\d\d\]/,
+);
+assert.equal(await askJSON("D13 là gì?"), aiModules.unknown);
+console.log(
+  "AI retrieval, memory, tone, low visibility and grounded citations passed",
 );
