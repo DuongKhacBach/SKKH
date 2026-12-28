@@ -46,12 +46,14 @@ const aiModules = Object.assign(
 );
 const calls = [];
 let usedKey;
+let version;
 let unlocked = false;
 let observed;
 let mode = "success";
 class GoogleGenAI {
-  constructor({ apiKey }) {
+  constructor({ apiKey, httpOptions }) {
     usedKey = apiKey;
+    this.apiVersion = httpOptions?.apiVersion;
   }
   models = {
     async generateContent(options) {
@@ -79,7 +81,8 @@ class GoogleGenAI {
         };
       return { text: "Trả lời dự phòng" };
     },
-    async generateContentStream({ model, config, contents }) {
+    generateContentStream: async ({ model, config, contents }) => {
+      version = this.apiVersion;
       observed = { model, config, contents };
       assert(
         config.systemInstruction.includes("VÙNG 3") ||
@@ -131,6 +134,7 @@ new Function("exports", "require", "process", code)(
           ...aiModules,
           ...access,
           async *liveText(ai, model) {
+            version = ai.apiVersion;
             observed = { model };
             yield { text: "Live OK", candidates: [{ finishReason: "STOP" }] };
           },
@@ -197,6 +201,7 @@ for (const [model, id] of [
   ["gemini4", "gemini-4-live"],
 ]) {
   const authorized = await selected(model, true);
+  assert.equal(version, "v1beta");
   assert.equal(authorized.headers.get("x-chat-model"), id);
   assert.match(await authorized.text(), /CHAT_DONE/);
   assert.equal(usedKey, "vip-test");

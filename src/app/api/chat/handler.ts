@@ -222,7 +222,11 @@ export async function POST(req: Request) {
     for (const model of models) {
       if (signal.aborted) break;
       const live = model.includes("-live");
-      const client = live || model.endsWith("-preview") ? preview : ai;
+      // Live, Gemini 3 Flash Preview and Helium use Google's v1beta endpoint.
+      const client =
+        live || model.endsWith("-preview") || model === "gemini-helium"
+          ? preview
+          : ai;
       const attempt = new AbortController();
       const deadline = AbortSignal.any([signal, attempt.signal]);
       const timeout = () => attempt.abort();
@@ -234,8 +238,8 @@ export async function POST(req: Request) {
             ? 7000
             : model === "gemini-helium"
               ? complex
-                ? 6500
-                : 3800
+                ? 7500
+                : 6000
               : model === "gemini-3-flash-preview"
                 ? 3100
                 : 3000,
