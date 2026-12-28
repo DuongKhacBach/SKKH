@@ -1098,6 +1098,7 @@ header kbd {
   margin-top: 6px;
 }
 .helper {
+  overflow: visible;
   padding: 30px;
   border-radius: 20px;
   background:
@@ -1111,7 +1112,7 @@ header kbd {
 .helper .prompts {
   margin: 0;
 }
-.helper button {
+.helper .prompts button {
   background: color-mix(in srgb, var(--bg) 56%, transparent);
   padding: 15px;
 }
@@ -1527,10 +1528,6 @@ code[data-group],
   display: block;
   margin-top: 8px;
 }
-.quickAsk button {
-  padding: 9px;
-}
-.quickAsk button:disabled,
 .review button:disabled {
   opacity: 0.65;
   cursor: default;
@@ -1605,13 +1602,6 @@ nav .availability:not(:empty) {
   }
   .rhythm small {
     font-size: 11px;
-  }
-  .quickAsk label {
-    padding: 0 8px;
-    font-size: 13px;
-  }
-  .quickAsk button {
-    padding: 7px;
   }
   .flashTools {
     flex-wrap: wrap;
@@ -1689,14 +1679,6 @@ header .aiTrigger {
 }
 .assistant .chat label {
   border-color: #06b6d466;
-}
-.assistant button[aria-label="Gửi"] {
-  color: var(--cyan);
-  padding: 9px;
-}
-.assistant .chat input,
-.quickAsk input {
-  font-size: 16px;
 }
 .assistant[open],
 .installSheet[open] {
@@ -1918,105 +1900,282 @@ header .aiTrigger {
 .webPane {
   transition: padding-right 0.2s;
 }
-.chatControls {
+.chatFooter {
   flex: none;
-  padding: 9px 12px;
-  border-bottom: 1px solid var(--edge);
-  background: var(--bg);
-  font-size: 12px;
+  position: relative;
+  padding: 10px 12px max(12px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--edge);
 }
-.chatOptions,
-.chatModels,
+.chatFooter > p,
+.chatControls > p {
+  margin: 7px 3px 0;
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: center;
+}
+.chatFooter .latest {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(100% + 8px);
+  background: var(--card);
+  border: 1px solid var(--edge);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  box-shadow: 0 3px 12px #0003;
+}
+.chatControls {
+  --bar: #202124;
+  --popover: #22252d;
+  position: relative;
+  color: var(--ink);
+}
+.day .chatControls {
+  --bar: #f1f5f9;
+  --popover: #fff;
+}
+.chatBar {
+  display: flex;
+  align-items: flex-end;
+  background: var(--bar);
+  border-radius: 26px;
+  border: 1px solid var(--edge);
+  padding: 4px 6px;
+  min-height: 50px;
+  box-shadow: 0 4px 14px #0001;
+  transition:
+    border-color 0.18s,
+    box-shadow 0.18s;
+}
+.chatBar:focus-within {
+  border-color: color-mix(in srgb, var(--cyan) 48%, var(--edge));
+  box-shadow: 0 0 0 3px #06b6d411;
+}
+.chatControls button {
+  font-size: 13px;
+  color: inherit;
+  background: transparent;
+  gap: 6px;
+  border: 0;
+  padding: 0;
+  min-height: 40px;
+  flex: none;
+  border-radius: 12px;
+}
+.chatBar button {
+  min-width: 40px;
+  border-radius: 24px;
+}
+.chatControls button svg {
+  color: inherit;
+  width: 19px;
+  height: 19px;
+}
+.chatBar .chatPlus svg {
+  width: 22px;
+  height: 22px;
+}
+.chatBar .chatPlus:has(span) {
+  padding: 0 6px;
+  gap: 2px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--cyan);
+}
+.chatBar .modelTrigger {
+  margin-left: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.25px;
+  padding: 0 7px;
+  gap: 4px;
+  white-space: nowrap;
+}
+.chatBar .modelTrigger svg {
+  width: 15px;
+  height: 15px;
+  transition: transform 0.16s;
+}
+.modelTrigger[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.chatControls button:is(:hover, [aria-expanded="true"], [aria-checked="true"]) {
+  color: var(--cyan);
+  background: #06b6d415;
+}
+.chatControls button:focus-visible,
+.vipForm input:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: -2px;
+}
+.chatControls button:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+.chatBar textarea {
+  font: inherit;
+  font-size: 14px;
+  line-height: 22px;
+  padding: 9px 2px;
+  resize: none;
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  max-height: 112px;
+  overflow-y: auto;
+  color: inherit;
+  background: none;
+  border: none;
+  outline: none;
+}
+.chatBar textarea:placeholder-shown {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chatBar textarea::placeholder {
+  color: color-mix(in srgb, var(--ink) 66%, transparent);
+  font-size: 14px;
+  text-overflow: ellipsis;
+}
+.chatBar button.chatSend {
+  background: var(--cyan);
+  color: var(--bg);
+  width: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  margin: 2px;
+}
+.chatBar button.chatSend:hover {
+  background: color-mix(in srgb, var(--cyan) 85%, var(--ink));
+  color: var(--bg);
+}
+.chatBar .chatSend svg {
+  stroke-width: 2.5;
+}
+.chatBar [aria-label="Dừng"] svg {
+  width: 14px;
+  height: 14px;
+}
+.chatPopup {
+  position: absolute;
+  z-index: 6;
+  bottom: calc(100% + 9px);
+  right: 0;
+  width: min(100%, 320px);
+  max-height: min(310px, calc(100dvh - 160px));
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--popover);
+  border: 1px solid var(--edge);
+  border-radius: 20px;
+  padding: 12px;
+  font-size: 14px;
+  box-shadow:
+    0 14px 44px #0003,
+    0 3px 12px #0001;
+}
+.chatPopup.below {
+  bottom: auto;
+  top: calc(100% + 9px);
+}
+.chatPopup.models,
+.chatPopup.tools {
+  padding: 6px;
+}
+.chatPopup.models {
+  right: min(12px, 3%);
+  width: min(97%, 266px);
+}
+.chatPopup.tools,
+.chatPopup.password {
+  left: 0;
+  right: auto;
+}
+.chatPopup.tools {
+  width: min(100%, 228px);
+}
+.chatPopup.models button,
+.chatPopup.tools button {
+  width: 100%;
+  padding: 10px 12px;
+  justify-content: flex-start;
+  gap: 12px;
+  font-size: 14px;
+  text-align: left;
+}
+.chatPopup.models button > span {
+  flex: 1;
+  font-weight: 600;
+}
+.chatPopup.models button span span {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.chatPopup .panelTitle,
 .vipForm > div,
 .speechInput > div {
   display: flex;
   align-items: center;
-  gap: 5px;
-  min-width: 0;
-}
-.chatControls button,
-.chatModels {
-  border: 1px solid var(--edge);
-  border-radius: 11px;
-  background: var(--card);
-}
-.chatControls button {
-  justify-content: center;
-  min-height: 36px;
-  padding: 0 7px;
-  gap: 4px;
-  color: var(--muted);
-  font-size: 12px;
-  white-space: nowrap;
+  gap: 6px;
+  justify-content: space-between;
   font-weight: 600;
 }
-.chatControls svg {
-  width: 15px;
-  height: 15px;
+.chatPopup .panelTitle {
+  margin-top: -6px;
 }
-.chatModels {
-  flex: 1;
-  padding: 2px;
-  gap: 1px;
-  display: grid;
-  grid-template-columns: 0.85fr 1fr 1.35fr;
-}
-.chatModels button {
-  border: 0;
-  padding: 0 2px;
-  min-height: 32px;
-  border-radius: 8px;
-}
-.chatControls button:is([aria-pressed="true"], [aria-expanded="true"], :hover) {
-  background: color-mix(in srgb, var(--cyan) 12%, var(--card));
-  color: var(--cyan);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cyan) 35%, transparent);
-}
-.chatControls .voiceToggle {
-  width: 36px;
-}
-.chatControls .voiceToggle svg {
-  width: 18px;
-  height: 18px;
-}
-.chatControls p,
+.chatPopup p,
 .answerModel {
   display: block;
   color: var(--muted);
-  margin: 7px 0 2px;
+  margin: 7px 0;
   font-size: 12px;
 }
-.chatControls form.vipForm {
-  border: 0;
-  padding: 0;
+.chatPopup .panelTitle button,
+.vipForm button {
+  width: 36px;
+  min-height: 36px;
 }
-.chatControls input[type="password"],
+.vipForm input,
 .speechInput select {
-  background: var(--card);
-  border: 1px solid var(--edge);
-  color: var(--ink);
   min-height: 38px;
   border-radius: 10px;
-  padding: 0 9px;
+  border: 1px solid var(--edge);
+  background: var(--bar);
+  font-size: 16px;
+  font-weight: 400;
   min-width: 0;
   flex: 1;
-  font-size: 16px;
+  padding: 0 9px;
+  color: var(--ink);
 }
 .speechInput select {
-  font-size: 14px;
+  font-size: 13px;
 }
-.chatControls button:disabled {
-  cursor: wait;
+.speechInput button,
+.vipForm button[type="submit"] {
+  color: var(--cyan);
+}
+@media (width < 1024px) {
+  .chatBar textarea {
+    font-size: 16px;
+  }
+  .chatBar textarea::placeholder {
+    font-size: 13px;
+  }
 }
 @media (max-width: 355px) {
-  .chatControls {
-    padding-inline: 5px;
+  .chatBar {
+    padding-inline: 3px;
   }
-  .chatOptions {
-    gap: 3px;
+  .chatBar textarea::placeholder {
+    font-size: 12px;
   }
-  .chatOptions button {
-    font-size: 11px;
+  .chatBar .modelTrigger {
+    padding-inline: 4px;
   }
 }
 .aiDock {
@@ -2082,8 +2241,7 @@ header .aiTrigger {
     margin-right: auto;
     font-size: 17px;
   }
-  .dockBar > svg,
-  .aiDock form button {
+  .dockBar > svg {
     color: var(--cyan);
   }
   .dockBar button {
@@ -2110,18 +2268,6 @@ header .aiTrigger {
   .aiDock .prompts button {
     padding: 14px;
     font-size: 14px;
-  }
-  .aiDock form {
-    padding: 16px;
-    border-top: 1px solid var(--edge);
-  }
-  .aiDock label {
-    margin: 0;
-    border: 1px solid #06b6d466;
-  }
-  .aiDock input {
-    min-width: 0;
-    flex: 1;
   }
   .dockScroll .question {
     padding: 12px 16px;
@@ -2350,8 +2496,7 @@ header .brand > span {
     background: #10b981;
     margin-right: auto;
   }
-  .mobileBar button,
-  .mobileComposer button {
+  .mobileBar button {
     display: grid;
     place-items: center;
     width: 40px;
@@ -2420,59 +2565,5 @@ header .brand > span {
   }
   .mobileMessages .answer:empty {
     display: none;
-  }
-  .mobileComposer {
-    position: relative;
-    flex: none;
-    padding: 10px 12px max(12px, env(safe-area-inset-bottom));
-    border-top: 1px solid var(--edge);
-    background: var(--bg);
-  }
-  .mobileComposer > div {
-    display: flex;
-    align-items: flex-end;
-    gap: 4px;
-    border: 1px solid var(--edge);
-    border-radius: 22px;
-    background: var(--card);
-    padding: 5px 5px 5px 13px;
-  }
-  .mobileComposer > div:focus-within {
-    border-color: var(--cyan);
-  }
-  .mobileComposer textarea {
-    font: inherit;
-    font-size: 16px;
-    line-height: 24px;
-    padding: 8px 0;
-    resize: none;
-    flex: 1;
-    min-width: 0;
-    min-height: 40px;
-    max-height: 112px;
-    overflow-y: auto;
-    background: none;
-    outline: none;
-    border: none;
-  }
-  .assistant .mobileComposer > div button {
-    color: white;
-    background: #06b6d4;
-    padding: 0;
-  }
-  .mobileComposer .latest {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    bottom: calc(100% + 8px);
-    background: var(--card);
-    border: 1px solid var(--edge);
-    box-shadow: 0 3px 12px #0003;
-  }
-  .mobileComposer p {
-    font-size: 11px;
-    text-align: center;
-    color: var(--muted);
-    margin: 6px 0 0;
   }
 }

@@ -15,12 +15,9 @@ import {
 } from "react";
 import {
   ArrowDown,
-  ArrowUp,
-  Square,
   ArrowRight,
   PanelRightClose,
   MessageSquarePlus,
-  Send,
   RotateCw,
   X,
   Maximize2,
@@ -293,16 +290,11 @@ export function AIProvider({ children }: { children: React.ReactNode }) {
   );
 }
 export function AIAssistantDrawer({ data }: { data: Signal[] }) {
+  const assistant = useAIModal();
   const {
-    model,
-    selectModel,
-    vip,
-    setVipUntil,
     actual,
     opened,
     show,
-    ask,
-    A,
     chat,
     busy,
     error,
@@ -316,9 +308,8 @@ export function AIAssistantDrawer({ data }: { data: Signal[] }) {
     openSignal,
     past,
     turn,
-    stop,
     reset,
-  } = useAIModal();
+  } = assistant;
   const panel = useRef<HTMLDivElement>(null);
   const lastTurn = useRef(0);
   useLayoutEffect(() => {
@@ -331,7 +322,6 @@ export function AIAssistantDrawer({ data }: { data: Signal[] }) {
   const reading = useRef<{ scrollTop: number; scrollY: number } | null>(null);
   const mobileDialog = useRef<HTMLDialogElement>(null);
   const chatScrollRef = useRef<HTMLDivElement>(null);
-  const input = useRef<HTMLTextAreaElement>(null);
   const follow = useRef(true);
   const [above, setAbove] = useState(false);
   useLayoutEffect(() => {
@@ -350,12 +340,6 @@ export function AIAssistantDrawer({ data }: { data: Signal[] }) {
       v?.removeEventListener("scroll", fit);
     };
   }, [opened, desktop]);
-  useLayoutEffect(() => {
-    const el = input.current;
-    if (!el) return;
-    el.style.height = "auto";
-    el.style.height = Math.min(el.scrollHeight, 112) + "px";
-  }, [ask, opened, desktop]);
   useLayoutEffect(() => {
     const box = chatScrollRef.current;
     follow.current = true;
@@ -527,18 +511,7 @@ export function AIAssistantDrawer({ data }: { data: Signal[] }) {
       </div>
     );
   }
-  const controls = opened && (
-    <ChatControls
-      model={model}
-      select={selectModel}
-      vip={vip}
-      setVipUntil={setVipUntil}
-      busy={busy}
-      onText={(text) =>
-        A((current) => (current.trimEnd() + " " + text).trim().slice(0, 1200))
-      }
-    />
-  );
+  const composer = opened && <ChatControls assistant={assistant} />;
   const promptsList = (
     <div className="prompts">
       {prompts.map((x) => (
@@ -548,26 +521,6 @@ export function AIAssistantDrawer({ data }: { data: Signal[] }) {
         </button>
       ))}
     </div>
-  );
-  const form = (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        chat();
-      }}
-    >
-      <label>
-        <input
-          placeholder="Nhập câu hỏi…"
-          maxLength={1200}
-          value={ask}
-          onChange={(e) => A(e.target.value)}
-        />
-        <button disabled={busy} aria-label="Gửi">
-          <Send />
-        </button>
-      </label>
-    </form>
   );
   const transcript = (
     <>
@@ -650,7 +603,6 @@ export function AIAssistantDrawer({ data }: { data: Signal[] }) {
               <PanelRightClose />
             </button>
           </div>
-          {controls}
           <div className="dockScroll" ref={panel}>
             {!question && (
               <>
@@ -660,10 +612,10 @@ export function AIAssistantDrawer({ data }: { data: Signal[] }) {
             )}
             {transcript}
           </div>
-          {form}
-          <p className="px-4 pb-2 text-xs text-center text-[var(--muted)]">
-            {disclaimer}
-          </p>
+          <div className="chatFooter">
+            {composer}
+            <p>{disclaimer}</p>
+          </div>
         </div>
       )}
       <dialog
@@ -698,7 +650,6 @@ export function AIAssistantDrawer({ data }: { data: Signal[] }) {
                 <X />
               </button>
             </div>
-            {controls}
             <div
               className="mobileMessages"
               ref={chatScrollRef}
@@ -722,13 +673,7 @@ export function AIAssistantDrawer({ data }: { data: Signal[] }) {
                 transcript
               )}
             </div>
-            <form
-              className="mobileComposer"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (!busy) chat();
-              }}
-            >
+            <div className="chatFooter">
               {above && (
                 <button
                   type="button"
@@ -746,33 +691,9 @@ export function AIAssistantDrawer({ data }: { data: Signal[] }) {
                   <ArrowDown />
                 </button>
               )}
-              <div>
-                <textarea
-                  ref={input}
-                  rows={1}
-                  maxLength={1200}
-                  aria-label="Câu hỏi"
-                  placeholder="Nhập câu hỏi của đồng chí…"
-                  value={ask}
-                  onChange={(e) => A(e.target.value)}
-                />
-                {busy ? (
-                  <button
-                    key="stop"
-                    type="button"
-                    aria-label="Dừng"
-                    onClick={stop}
-                  >
-                    <Square fill="currentColor" size={15} />
-                  </button>
-                ) : (
-                  <button key="send" disabled={!ask.trim()} aria-label="Gửi">
-                    <ArrowUp />
-                  </button>
-                )}
-              </div>
+              {composer}
               <p>{disclaimer}</p>
-            </form>
+            </div>
           </>
         )}
       </dialog>

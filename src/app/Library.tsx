@@ -5,6 +5,7 @@ import { Comparison, RopeRhythmBadge } from "./study";
 import { BrandLogo } from "../components/BrandLogo";
 import { Art, Info } from "../components/SignalInfo";
 import { useAIModal, prompts } from "../components/AIAssistantDrawer";
+import { ChatControls } from "../components/ChatControls";
 import { useOffline } from "./offline";
 import {
   makeCategories,
@@ -37,7 +38,6 @@ import {
   ChevronLeft,
   ChevronRight,
   TriangleAlert,
-  Send,
   Bookmark,
   Maximize2,
   RotateCw,
@@ -136,11 +136,11 @@ function Library({ data, site }: Props) {
   const find = useMemo(() => makeSearch(data), [data]);
   const categories = useMemo(() => makeCategories(data), [data]);
   const availability = useOffline();
+  const assistant = useAIModal();
   const {
     docked,
     openSignal,
     show,
-    ask,
     A,
     busy,
     chat,
@@ -149,7 +149,7 @@ function Library({ data, site }: Props) {
     navigate,
     light,
     L,
-  } = useAIModal();
+  } = assistant;
   useEffect(() => {
     navigate.current = go;
     openSignal.current = (s) => {
@@ -666,36 +666,13 @@ function Library({ data, site }: Props) {
                     <Sparkles />
                     Trợ lý AI {name}
                   </h2>
-                  <form
-                    className="quickAsk"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      if (!busy && ask.trim()) {
-                        go(2);
-                        chat(ask);
-                      }
-                    }}
-                  >
-                    <label>
-                      <input
-                        aria-label="Câu hỏi nhanh"
-                        placeholder="Hỏi trợ lý AI về bất kỳ chủ đề nào…"
-                        value={ask}
-                        onChange={(e) => A(e.target.value)}
-                        maxLength={1200}
-                      />
-                      <button
-                        aria-label="Gửi câu hỏi"
-                        disabled={busy || !ask.trim()}
-                      >
-                        <Send />
-                      </button>
-                    </label>
+                  <div className="quickAsk">
+                    <ChatControls assistant={assistant} onSend={() => go(2)} />
                     <small>
                       Hỏi đáp đa lĩnh vực. Ưu tiên 63 phiếu nội bộ khi tra cứu
                       tín hiệu lặn.
                     </small>
-                  </form>
+                  </div>
                   <div className="prompts">
                     {prompts.map((x) => (
                       <button
