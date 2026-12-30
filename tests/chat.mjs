@@ -4,7 +4,12 @@ const { searchBrief } = await tsImport(
   import.meta.url,
 );
 const router = await tsImport("../src/lib/knowledgeRouter.ts", import.meta.url);
-import { publicSafety, safetyContext } from "../src/data/publicSafety.ts";
+import {
+  publicSafety,
+  emergencyGuidance,
+  referenceGuidance,
+  safetyContext,
+} from "../src/data/publicSafety.ts";
 import {
   scenarioRules,
   scenario,
@@ -132,14 +137,19 @@ new Function("exports", "require", "process", code)(
       : {
           ...router,
           ...aiModules,
+          verifyReference: async () => false,
           ...access,
           async *liveText(ai, model) {
+            if (typeof mode === "number")
+              throw Object.assign(Error(), { status: mode });
             version = ai.apiVersion;
             observed = { model };
             yield { text: "Live OK", candidates: [{ finishReason: "STOP" }] };
           },
           searchBrief,
           publicSafety,
+          emergencyGuidance,
+          referenceGuidance,
           safetyContext,
           buildKnowledge,
           getSignals: async () => data,
@@ -168,9 +178,9 @@ env.GEMINI_DEFAULT_API_KEY = "default-test";
 
 assert.equal(await (await post()).text(), "Một hai");
 assert.deepEqual(calls, [
-  "gemini-helium",
-  "gemini-3.8-flash",
+  "gemini-3-flash-preview",
   "gemini-3.5-flash-lite",
+  "gemini-3.8-flash",
 ]);
 assert.equal(usedKey, "default-test");
 const selected = (model, vip = false, origin = "https://chat.test") =>
@@ -212,7 +222,7 @@ for (const [model, id] of [
 mode = "stall";
 assert.match(
   await (await selected("helium")).text(),
-  /\[CHAT_RESET\]\[CHAT_MODEL=gemini-3.8-flash\]Một hai\[CHAT_DONE\]/,
+  /\[CHAT_RESET\]\[CHAT_MODEL=gemini-3-flash-preview\]Một hai\[CHAT_DONE\]/,
 );
 assert.equal(usedKey, "default-test");
 unlocked = false;
@@ -339,11 +349,18 @@ mode = "slow";
 const plainFallback = await route.POST(
   new Request("http://localhost/api/chat", {
     method: "POST",
-    headers: { "x-chat-mode": "plain" },
-    body: "Kể tên hai loại trái cây.",
+    headers: { "x-chat-mode": "plain", "content-type": "application/json" },
+    body: JSON.stringify({
+      message: "Kể tên hai loại trái cây.",
+      model: "helium",
+      history: [],
+    }),
   }),
 );
-assert.equal(plainFallback.headers.get("x-chat-model"), "gemini-3.8-flash");
+assert.equal(
+  plainFallback.headers.get("x-chat-model"),
+  "gemini-3-flash-preview",
+);
 assert.equal(await plainFallback.text(), "Trả lời dự phòng");
 mode = "search404";
 const noSearch = aiModules.unpack(
@@ -357,8 +374,8 @@ assert(
   !aiModules.trusted({ title: "WHO", uri: "https://who.int.example.org/" }),
 );
 assert.equal(
-  aiModules.formal("Bạn, mình, em, anh/chị 😃").trim(),
-  "đồng chí, đồng chí, đồng chí, đồng chí",
+  aiModules.formal("Bạn nên bảo vệ trẻ em và bạn lặn 😃").trim(),
+  "Đồng chí nên bảo vệ trẻ em và bạn lặn",
 );
 const result = aiModules.retrieve(data, "Giải thích T23", []);
 assert.equal(result.ids[0], "T23");
@@ -381,7 +398,7 @@ assert.doesNotMatch(
   await askJSON("Tầm nhìn bằng 0, báo thế nào?"),
   /\[[TA]\d\d\]/,
 );
-assert.equal(await askJSON("D13 là gì?"), aiModules.unknown);
+assert.match(await askJSON("D13 là gì?"), /dự phòng chưa gán nghĩa/);
 console.log(
   "AI retrieval, memory, tone, low visibility and grounded citations passed",
 );
@@ -400,11 +417,8 @@ for (const q of [
   "Thủ đô Nhật Bản là gì?",
 ]) {
   assert.equal(await askJSON(q), "Một hai");
-  assert.equal(observed.model, "gemini-helium");
-  assert.equal(
-    observed.config.thinkingConfig.thinkingLevel,
-    q === "Lập trình Python" ? "LOW" : "MINIMAL",
-  );
+  assert.equal(observed.model, "gemini-3-flash-preview");
+  assert.equal(observed.config.thinkingConfig.thinkingLevel, "MINIMAL");
   assert.match(observed.config.systemInstruction, /đa lĩnh vực/);
   assert.equal(observed.config.tools, undefined);
   assert.doesNotMatch(observed.config.systemInstruction, /D08/);
@@ -467,8 +481,49 @@ assert.equal(
   false,
 );
 await askJSON("Giá vàng hôm nay tại Việt Nam?");
-assert.equal(observed.model, "gemini-2.5-flash-lite");
+assert.equal(observed.model, "gemini-3.5-flash-lite");
 assert.deepEqual(observed.config.tools, [{ googleSearch: {} }]);
 console.log(
   "General conversation, greeting, vendor prices, search and fallback passed",
+);
+
+const previousCall = observed;
+for (const [question, expected] of [
+  [
+    "Có nên dội nước khi chảo mỡ bốc cháy?",
+    /Không dùng nước.*không di chuyển/is,
+  ],
+  ["Thiết bị điện bốc cháy", /Không dùng nước.*cầu dao/s],
+  [
+    "Cửa căn hộ nóng, hành lang đầy khói do cháy chung cư",
+    /Không mở cửa nóng.*114/s,
+  ],
+  ["Sau khi lặn tê chân và đi loạng choạng", /115.*không lặn.*gần nhất/s],
+  ["Không bị đuối nước. Báo quay lại bằng đèn thế nào?", /\[A08\]/],
+  ["Hết khí khi bị quấn dây", /\[T32\].*\[D05\].*\[D08\]/s],
+  ["D10 có mấy giật, mấy lắc?", /Hai giật rồi một lắc.*Gửi xuống.*Gửi lên/s],
+  ["D08 gửi lên và gửi xuống khác gì?", /Gửi xuống.*Gửi lên/s],
+  ["T24 có phải nửa bình?", /100 bar.*Không mặc định/s],
+  ["X03 để báo OK được không?", /Không dùng \[X03\]/],
+])
+  assert.match(await askJSON(question), expected, question);
+const zero = await askJSON("Tầm nhìn bằng 0, hết khí và vướng dây");
+assert.match(zero, /gửi lên \[D05\]/);
+assert.doesNotMatch(zero, /\[[TA]\d\d\]/);
+const nextAid = await askJSON("Nếu bé không thở nữa thì sao?", [
+  { question: "Đưa trẻ bị đuối nước lên bờ", reply: "" },
+]);
+assert.match(nextAid, /115.*hồi sức/s);
+assert.doesNotMatch(nextAid, /đồng chí em|trẻ đồng chí|\[[TDAX]\d\d\]/);
+assert.equal(observed, previousCall);
+const required = aiModules.retrieve(data, "Hết khí và bị vướng dây", []).ids;
+for (const code of ["T32", "D05", "D08", "X03"])
+  assert(required.includes(code));
+mode = "search404";
+assert.match(
+  await askJSON("Tìm trên Google hướng dẫn mới nhất về bệnh giảm áp của DAN"),
+  /Chưa xác minh.*https:\/\/dan.org/s,
+);
+console.log(
+  "Priority incidents, follow-ups, direct CMS lookups and official fallback passed",
 );

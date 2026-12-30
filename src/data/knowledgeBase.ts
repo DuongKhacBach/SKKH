@@ -47,6 +47,26 @@ export function buildKnowledge(data: DivingSignal[]) {
       ),
     ];
     if (ids.some((id) => !cards.has(id) || id === "D13")) return unknown;
+    // Answer factual lookups from the active CMS snapshot, including paraphrases.
+    if (
+      ids.length === 1 &&
+      q.length < 160 &&
+      !/\b(neu|gia su|tinh huong|phan tich|so sanh|phan biet|dong thoi|dang bi|xu ly|thay the|lam gi tiep|khong nhin thay|tam nhin|den hong|mac ket va)\b/.test(
+        q,
+      ) &&
+      /\b(y nghia|giai thich|la gi|gui len|gui xuong|chieu nao|may (lan|giat|lac|nhip)|bao nhieu|thu tu|ky hieu|tin hieu|thuc hien|cach dung|dung khi|dung de|can luu y|canh bao|de bao|xac nhan|co phai|nua binh|bao ok|dung khong|duoc khong)\b/.test(
+        q,
+      )
+    ) {
+      const id = ids[0];
+      const note =
+        id === "T24" && q.includes("nua binh")
+          ? "Không. Tỷ lệ khí theo áp suất còn phụ thuộc vào áp suất nạp ban đầu.\n"
+          : id === "X03" && /\bok\b/.test(q)
+            ? "Không dùng [X03] để xác nhận OK.\n"
+            : "";
+      return note + cards.get(id);
+    }
     if (q === "duoi nuoc toi bao quay lai dung den the nao?")
       return cards.get("A08");
     if (q === "day giat 2 lan roi lac 1 lan nghia la gi?")

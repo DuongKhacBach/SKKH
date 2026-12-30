@@ -44,6 +44,7 @@ export async function* liveText(
   let session: Session | undefined;
   let settle: ReturnType<typeof setTimeout> | undefined;
   let finished = false;
+  let tail = "";
   let controller: ReadableStreamDefaultController<string>;
   const reader = new ReadableStream<string>({
     start(c) {
@@ -78,7 +79,10 @@ export async function* liveText(
               ? content.inputTranscription
               : content.outputTranscription
           )?.text;
-          if (text) controller.enqueue(text);
+          if (text) {
+            tail = (tail + text).slice(-64);
+            controller.enqueue(text);
+          }
           // Continuous transcription and translation don't send turnComplete.
           // Allow remaining speech and translated audio to finish before closing.
           if (
@@ -88,7 +92,22 @@ export async function* liveText(
             clearTimeout(settle);
             settle = setTimeout(() => end(), transcribe ? 1300 : 2000);
           }
-          if (input.kind === "chat" && content.turnComplete) end();
+          if (input.kind === "chat") {
+            if (content.interrupted) return fail();
+            // Some Live sessions send the final transcription after turnComplete.
+            if (content.turnComplete || (settle && text)) {
+              clearTimeout(settle);
+              settle = setTimeout(() => {
+                if (
+                  /(?:^|\s)(?:và|hoặc|khi|để|như|bằng|với|của|nếu|là|trong|mà|thì|theo|từ|do)\s*$/iu.test(
+                    tail,
+                  )
+                )
+                  fail();
+                else end();
+              }, 350);
+            }
+          }
         },
       },
     });

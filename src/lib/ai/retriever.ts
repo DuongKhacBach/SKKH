@@ -36,6 +36,35 @@ const low =
   /mat tam nhin|dem toi|nuoc toi|troi toi|ban dem|lan dem|trong toi|nuoc duc|tam nhin (?:bang )?(?:0|khong|kem|han che)|khong thay duong|toi den/;
 const blind =
   /mat tam nhin|tam nhin (?:bang )?(?:0|khong)|khong (?:nhin )?thay (?:gi|anh sang)|den (?:pin )?(?:bi )?(?:hong|tat|het pin)|mat den|hong den/;
+function hazards(q: string) {
+  const active = q.replace(
+    /\b(?:khong|chua|chang) (?:phai )?(?:bi )?(het khi|mat khi|mac ket|vuong day|vuong luoi)\b/g,
+    "",
+  );
+  return {
+    gas: procedures[0].match.test(active),
+    trapped: procedures[1].match.test(active),
+  };
+}
+export function combinedEmergency(q: string) {
+  const { gas, trapped } = hazards(q);
+  if (!gas || !trapped) return;
+  const dim = blind.test(q) || low.test(q);
+  return [
+    "1. Xử lý ưu tiên ngay lập tức",
+    "Báo hết khí và nhận nguồn khí dự phòng từ đồng đội theo phương án đã tập ngay. Không chờ gỡ xong mới báo. Dừng vùng vẫy, ổn định độ nổi và nhờ đồng đội hỗ trợ gỡ vướng.",
+    "2. Tín hiệu liên lạc áp dụng",
+    dim
+      ? "Không dựa vào ký hiệu tay khi không nhìn rõ."
+      : "Nếu nhìn rõ, [T31] báo hết khí và [T32] yêu cầu chia sẻ khí.",
+    "Khi tiếp xúc, [X03] bóp nhanh liên tiếp báo hết khí, không dùng làm OK.",
+    "Nếu có dây liên lạc theo hệ 922н, ưu tiên gửi lên [D05] giật nhanh liên tiếp trên bốn lần để báo động. Mặt nước xử lý ngay, không chờ đếm, không phát mã này xuống.",
+    "[D08] ba lắc gửi lên báo mắc kẹt không tự ra được, gửi xuống yêu cầu giữ vị trí khi người lặn thứ hai đang xuống. Không thay báo động bằng [D08].",
+    "3. Lưu ý an toàn bắt buộc",
+    procedures[1].safety,
+    "Không cố nổi khi còn vướng, không nín thở. Khi đã có khí và thoát vướng, phối hợp đi lên có kiểm soát theo phương án của đơn vị.",
+  ].join("\n");
+}
 export function needsSearch(q: string) {
   return (
     /so cap cuu|so cuu|hoi suc|ngat nuoc|duoi nuoc|dcs|giam ap|lan|cnch|cuu ho|cuu nan|dong chay xiet|erdi|padi|osha|nfpa|ssi|thiet bi chuyen dung/.test(
@@ -60,6 +89,11 @@ export function retrieve(
   const topic = follow ? normalize(history.at(-1)!.question) + " " + q : q;
   const dark = blind.test(topic),
     dim = dark || low.test(topic);
+  const { gas, trapped } = hazards(topic);
+  const mandatory = [
+    ...(gas ? ["D05", "X03", ...(dim ? [] : ["T31", "T32"])] : []),
+    ...(trapped ? ["D08", "D05"] : []),
+  ];
   const exact = Array.from(
     q.matchAll(/\b([tdax])\s*(\d{1,2})\b/g),
     (m) => m[1].toUpperCase() + m[2].padStart(2, "0"),
@@ -100,10 +134,13 @@ export function retrieve(
     })
     .sort((a, b) => b.score - a.score);
   const ids = new Set(
-    [...exact, ...ranked.filter((x) => x.score > 0).map((x) => x.id)].slice(
-      0,
-      Math.max(7, exact.length),
-    ),
+    [
+      ...new Set([
+        ...exact,
+        ...mandatory,
+        ...ranked.filter((x) => x.score > 0).map((x) => x.id),
+      ]),
+    ].slice(0, Math.max(7, exact.length + mandatory.length)),
   );
   const comparisons = pairs.filter((row) =>
     row.some((x) => x.match(/[TDAX]\d\d/g)?.some((id) => ids.has(id))),
@@ -170,8 +207,7 @@ export function limitedAnswer(r: ReturnType<typeof retrieve>) {
     !/mac ket|het khi/.test(q)
   )
     return;
-  const trapped = /mac ket|vuong day|vuong luoi/.test(q);
-  const gas = /het khi|mat khi|can binh/.test(q);
+  const { trapped, gas } = hazards(q);
   const cramp = /chuot rut|vop be/.test(q);
   if (!r.dark && !trapped && !gas && !cramp && /quay lai/.test(q))
     return scenario("nuoc toi quay lai den")?.replace(
@@ -199,7 +235,7 @@ export function limitedAnswer(r: ReturnType<typeof retrieve>) {
       ? "Nếu còn nhìn rõ ánh sáng, [A03] lia nhanh ngang báo sự cố. [A04] chỉ báo đi lên khi thấy rõ thao tác được chiếu sáng."
       : "",
     gas || trapped
-      ? "Khi nguy cấp [D05] giật nhanh liên tiếp trên bốn lần, xử lý ngay."
+      ? "Khi nguy cấp, gửi lên [D05] giật nhanh liên tiếp trên bốn lần. Mặt nước xử lý ngay, không chờ đếm và không phát mã này xuống."
       : "",
   ].filter(Boolean);
   return [
@@ -224,8 +260,8 @@ export function formal(text: string) {
   return text
     .replace(/thân mình/gi, "thân người")
     .replace(
-      /(?:^|(?<=[^\p{L}]))(?:bạn|mình|anh\/chị|em)(?!\p{L})/giu,
-      "đồng chí",
+      /^(?:bạn|mình|anh\/chị|em)(?= (?:hãy|nên|cần|có thể)\s)/gimu,
+      "Đồng chí",
     )
     .replace(/\p{Extended_Pictographic}|\uFE0F/gu, "")
     .replace(/\[CHAT_/g, "")

@@ -8,14 +8,23 @@ import { checkShops, searchReply } from "../../../lib/ai/shopping";
 import { systemPrompt, unknown } from "../../../lib/ai/systemPrompt";
 import {
   formal,
+  combinedEmergency,
   limitedAnswer,
   parseInput,
   retrieve,
 } from "../../../lib/ai/retriever";
-import { collect, type Citation } from "../../../lib/ai/citations";
+import {
+  collect,
+  verifyReference,
+  type Citation,
+} from "../../../lib/ai/citations";
 import { searchBrief } from "../../../data/knowledge/searchPatterns";
 import { guardrails } from "../../../lib/knowledgeRouter";
-import { publicSafety } from "../../../data/publicSafety";
+import {
+  publicSafety,
+  emergencyGuidance,
+  referenceGuidance,
+} from "../../../data/publicSafety";
 import { GoogleGenAI, type ThinkingLevel } from "@google/genai";
 import { getSignals } from "../../../lib/dataStore";
 import { buildKnowledge } from "../../../data/knowledgeBase";
@@ -34,6 +43,34 @@ const compiled = new WeakMap<
 >();
 function failure(error: string, status = 502) {
   return Response.json({ error }, { status });
+}
+// The SDK can keep waiting for the first frame after an abort. Release the
+// caller at the deadline and discard late results from that attempt.
+function beforeDeadline<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const abort = () => reject(signal.reason);
+    signal.addEventListener("abort", abort, { once: true });
+    if (signal.aborted) abort();
+    work
+      .then(resolve, reject)
+      .finally(() => signal.removeEventListener("abort", abort));
+  });
+}
+type ChatChunk = { text?: string; candidates?: { finishReason?: string }[] };
+async function* timedStream(
+  stream: AsyncIterable<ChatChunk>,
+  deadline: AbortSignal,
+) {
+  const it = stream[Symbol.asyncIterator]();
+  try {
+    for (;;) {
+      const part = await beforeDeadline(it.next(), deadline);
+      if (part.done) return;
+      yield part.value;
+    }
+  } finally {
+    void it.return?.().catch(() => {});
+  }
 }
 function statusOf(e: unknown) {
   const status = (e as { status?: number })?.status;
@@ -59,6 +96,7 @@ const reasons: Record<number, string> = {
   504: "Gemini phản hồi quá chậm. Vui lòng thử lại.",
 };
 export async function POST(req: Request) {
+  const started = Date.now();
   const raw = await req.text().catch(() => "");
   if (raw.length > 40000) return failure("Hội thoại quá dài.", 400);
   let input: ReturnType<typeof parseInput>;
@@ -74,51 +112,95 @@ export async function POST(req: Request) {
   const apiKey = await chatKey(req, vip);
   if (apiKey instanceof Response) return apiKey;
   if (vip && !apiKey) return failure("Máy chủ chưa cấu hình khóa VIP.", 503);
-  const direct = (text: string) => new Response(formal(text), { headers });
+  const direct = (text: string, source = "local") =>
+    new Response(formal(text), {
+      headers: { ...headers, "X-Chat-Source": source },
+    });
   if (!contents || contents.length > 1200)
     return failure("Nhập câu hỏi từ 1 đến 1200 ký tự.", 400);
-  const { hello, q, topic, shopping, rescueJacket, dive, query, web, current } =
-    chatIntent(contents, history);
+  const {
+    hello,
+    q,
+    topic,
+    shopping,
+    rescueJacket,
+    dive,
+    query,
+    web,
+    current,
+    recent,
+  } = chatIntent(contents, history);
   if (hello) return direct(greeting);
   const { decision, ids, context, codes } = current;
-  if (decision) return direct(unknown);
+  const emergency = emergencyGuidance(q, recent);
+  if (emergency) return direct(emergency, "safety");
+  const combined = dive ? combinedEmergency(topic) : undefined;
+  if (combined) return direct(combined, "safety");
   const ambiguousWater =
     /duoi nuoc/.test(q) &&
     !contents.toLowerCase().includes("đuối nước") &&
     ids.length > 0 &&
     !/(bi|phong|chong|so cuu|cap cuu) duoi nuoc/.test(q);
   const guidance =
-    shopping || ambiguousWater ? undefined : publicSafety(contents, q);
-  if (guidance && !web) return direct(guidance);
+    shopping || ambiguousWater ? undefined : publicSafety(contents, q, recent);
+  if (guidance && !web) return direct(guidance, "safety");
+  if (decision)
+    return direct(
+      codes.includes("D13")
+        ? "[D13] là mục dự phòng chưa gán nghĩa. Không dùng để báo phát hiện nạn nhân hoặc mắc kẹt.\n" +
+            unknown
+        : unknown,
+    );
+  const reference =
+    web && !shopping ? (referenceGuidance(q) ?? guidance) : undefined;
   const listings = rescueJacket
     ? checkShops(req.signal, topic)
     : Promise.resolve([]);
-  const fallback = async (status = 0) =>
-    guidance
-      ? direct(guidance)
-      : new Response(searchReply(query, shopping, await listings), {
-          headers: {
-            ...headers,
-            "X-Chat-Search": status ? "unavailable-" + status : "unavailable",
-          },
-        });
-  const signals = dive ? await getSignals() : [];
+  const fallback = async (status = 0) => {
+    const verified =
+      reference && (await verifyReference(reference, req.signal));
+    return new Response(
+      reference
+        ? "Chưa xác minh được bản mới nhất qua Google. " +
+            (verified
+              ? "Tôi đã kiểm tra trực tiếp tiêu đề và đường dẫn của tài liệu đầu tiên.\n\n"
+              : "Dưới đây là tài liệu đối chiếu có sẵn.\n\n") +
+            formal(reference)
+        : searchReply(query, shopping, await listings),
+      {
+        headers: {
+          ...headers,
+          "X-Chat-Source": verified
+            ? "reference-checked"
+            : reference
+              ? "reference"
+              : "search-fallback",
+          "X-Chat-Search": status ? "unavailable-" + status : "unavailable",
+        },
+      },
+    );
+  };
+  const signals = dive && !web ? await getSignals() : [];
   let relevant = "";
-  if (dive) {
+  if (dive && !web) {
     const knowledge = compiled.get(signals) ?? buildKnowledge(signals);
     compiled.set(signals, knowledge);
+    const lookup = codes.length ? knowledge.directAnswer(contents) : undefined;
+    if (lookup) return direct(lookup, "signal");
     const selected = retrieve(signals, contents, history);
-    relevant = selected.context;
+    relevant =
+      !codes.length && /khong (liet ke|neu|dung) ma/.test(q)
+        ? "Giải thích bằng lời, không nêu mã."
+        : selected.context;
     const answerLow = limitedAnswer(selected);
-    if (!web && answerLow) return direct(answerLow);
+    if (answerLow) return direct(answerLow);
     const card =
-      knowledge.directAnswer(contents) ??
-      (!selected.dim &&
+      !selected.dim &&
       !codes.length &&
       ids.length === 1 &&
       ids[0] === "searchPatterns"
         ? searchBrief(q)
-        : undefined);
+        : undefined;
     const answer =
       card ??
       (!selected.dim &&
@@ -130,7 +212,7 @@ export async function POST(req: Request) {
       )
         ? scenario(q)
         : undefined);
-    if (answer && !web && (!selected.follow || card)) return direct(answer);
+    if (answer && (!selected.follow || card)) return direct(answer);
   }
   function validateReply(text: string) {
     if (!dive)
@@ -157,40 +239,55 @@ export async function POST(req: Request) {
     apiKey,
     httpOptions: { apiVersion: "v1beta" },
   });
-  // Google Search has a separate free allowance on eligible 2.5 Flash-Lite projects.
+  // Treat web as a separate capability. Never change the user's API key.
   const complex =
     dive ||
     contents.length > 180 ||
     /\b(phan tich|lap ke hoach|chung minh|so sanh|thiet ke|viet code|lap trinh|chi tiet)\b/.test(
       q,
     );
-  const models = web ? ["gemini-2.5-flash-lite"] : chains[choice];
+  const models = web
+    ? [
+        "gemini-3.5-flash-lite",
+        "gemini-3-flash-preview",
+        "gemini-2.5-flash-lite",
+      ]
+    : chains[choice];
   const today =
     "Ngày tại Việt Nam " +
     new Date().toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }) +
     ".";
-  const instruction = dive
+  const instruction = web
     ? [
-        guardrails,
-        systemPrompt,
-        relevant,
-        guidance || "",
-        context,
-        "LKP và PLS là thuật ngữ. Khi không có mã riêng, vẫn giải thích quy trình.",
-      ].join("\n")
-    : [
         generalPrompt,
         today,
-        shopping ? shoppingPrompt : "",
-        web
-          ? "Tìm kiếm Google. Chỉ dùng kết quả có nguồn. Liên kết do hệ thống đính kèm."
+        shopping
+          ? shoppingPrompt
+          : "Tra cứu Google. Chỉ trả lời dựa trên nguồn phù hợp có thật. Nếu yêu cầu mới nhất, nêu ngày công bố khi xác minh được. Không tự nhận là mới nhất. Không chèn URL.",
+        dive || reference
+          ? "Chỉ dùng nguồn cơ quan chức năng hoặc chuyên môn chính thức đúng yêu cầu. Ưu tiên trang gốc. Không tự đặt mã lặn hoặc đưa phác đồ điều trị."
           : "",
-      ].join("\n");
+      ].join("\n")
+    : dive
+      ? [
+          guardrails,
+          systemPrompt,
+          relevant,
+          guidance || "",
+          context,
+          "Chỉ dùng mã nếu phù hợp với tình huống. Với câu hỏi giải thích hoặc câu hỏi trên bờ, trả lời trực tiếp theo độ dài yêu cầu, không liệt kê tín hiệu không liên quan. Không hứa bảo đảm an toàn tuyệt đối, chỉ nói giảm rủi ro.",
+        ].join("\n")
+      : [generalPrompt, today].join("\n");
   const stop = new AbortController();
   const signal = AbortSignal.any([
     req.signal,
     stop.signal,
-    AbortSignal.timeout(rescueJacket ? 6500 : 21500),
+    AbortSignal.timeout(
+      Math.max(
+        1,
+        (rescueJacket ? 6500 : web ? 9500 : 21500) - (Date.now() - started),
+      ),
+    ),
   ]);
   const plain = req.headers.get("x-chat-mode") === "plain";
   const framed = req.headers.get("x-chat-mode") === "stream";
@@ -206,7 +303,9 @@ export async function POST(req: Request) {
           text:
             web && shopping
               ? contents + " (Tìm tại Việt Nam. Từ khóa: " + query + ")"
-              : contents,
+              : web
+                ? query
+                : contents,
         },
       ],
     },
@@ -219,12 +318,19 @@ export async function POST(req: Request) {
     .join("\n");
 
   async function* responses() {
+    const firstBudget = web ? 9500 : 9000;
     for (const model of models) {
       if (signal.aborted) break;
+      const attemptStart = Date.now();
+      const remaining = firstBudget - (attemptStart - started);
+      if (remaining <= 0) {
+        last = 504;
+        break;
+      }
       const live = model.includes("-live");
       // Live, Gemini 3 Flash Preview and Helium use Google's v1beta endpoint.
       const client =
-        live || model.endsWith("-preview") || model === "gemini-helium"
+        live || web || model.endsWith("-preview") || model === "gemini-helium"
           ? preview
           : ai;
       const attempt = new AbortController();
@@ -232,17 +338,18 @@ export async function POST(req: Request) {
       const timeout = () => attempt.abort();
       let timer = setTimeout(
         timeout,
-        web
-          ? 11000
-          : plain
-            ? 7000
-            : model === "gemini-helium"
-              ? complex
-                ? 7500
-                : 6000
-              : model === "gemini-3-flash-preview"
-                ? 3100
-                : 3000,
+        Math.min(
+          remaining,
+          web
+            ? 5000
+            : plain
+              ? 4500
+              : model === "gemini-helium"
+                ? complex
+                  ? 3800
+                  : 3000
+                : 2500,
+        ),
       );
       const config = {
         systemInstruction: instruction,
@@ -265,22 +372,42 @@ export async function POST(req: Request) {
         ...(web ? { tools: [{ googleSearch: {} }] } : {}),
       };
       const normal = async () => {
-        const result = await client.models.generateContent({
-          model,
-          contents: conversation,
-          config,
-        });
+        const result = await beforeDeadline(
+          client.models.generateContent({
+            model,
+            contents: conversation,
+            config,
+          }),
+          deadline,
+        );
         deadline.throwIfAborted();
         const reason = result.candidates?.[0]?.finishReason;
         if (!result.text?.trim() || (reason && reason !== "STOP"))
           throw Error("Incomplete");
         const refs = new Map<string, Citation>();
-        if (web) collect(result, refs, shopping || (!dive && !guidance));
+        if (web) collect(result, refs, shopping || (!dive && !reference));
         if (!web) return validateReply(result.text);
-        if (!refs.size && guidance) return formal(guidance);
+        const expected = q.includes("bo cong an")
+          ? "bocongan.gov.vn"
+          : /\bDAN\b/i.test(contents)
+            ? "dan.org"
+            : "";
+        if (reference && expected) {
+          for (const [uri, citation] of refs) {
+            const link = new URL(uri);
+            const host =
+              link.hostname === "vertexaisearch.cloud.google.com"
+                ? citation.title.toLowerCase().trim()
+                : link.hostname;
+            if (host !== expected && !host.endsWith("." + expected))
+              refs.delete(uri);
+          }
+        }
+        if (!refs.size) throw Error("Missing trusted references");
         const text = validateReply(result.text)
           .replace(/https?:\/\/\S+/gi, "")
           .trim();
+        if (!text || text === unknown) throw Error("Missing grounded answer");
         return searchReply(
           query,
           shopping,
@@ -301,15 +428,18 @@ export async function POST(req: Request) {
                 { kind: "chat", instruction, text: livePrompt },
                 deadline,
               )
-            : await client.models.generateContentStream({
-                model,
-                contents: conversation,
-                config,
-              });
+            : await beforeDeadline(
+                client.models.generateContentStream({
+                  model,
+                  contents: conversation,
+                  config,
+                }),
+                deadline,
+              );
           let complete = false,
             buffer = "",
             sent = false;
-          for await (const chunk of stream) {
+          for await (const chunk of timedStream(stream, deadline)) {
             deadline.throwIfAborted();
             const reason = chunk.candidates?.[0]?.finishReason;
             if (reason && reason !== "STOP") throw Error("Incomplete");
@@ -318,7 +448,7 @@ export async function POST(req: Request) {
             buffer += chunk.text;
             // Reset the idle timer only for actual output, never for keep-alive frames.
             clearTimeout(timer);
-            timer = setTimeout(timeout, 5000);
+            timer = setTimeout(timeout, live ? 3200 : 5000);
             const cut = buffer.match(/^([\s\S]*\s)\S*$/)?.[1].length ?? 0;
             if (cut > 0) {
               const text = validateReply(buffer.slice(0, cut));
@@ -361,6 +491,13 @@ export async function POST(req: Request) {
           deadline.aborted || (e instanceof Error && e.name === "TimeoutError")
             ? 504
             : statusOf(e);
+        if (!req.signal.aborted)
+          console.warn("chat fallback", {
+            model,
+            status,
+            web,
+            elapsedMs: Date.now() - attemptStart,
+          });
         if (status === 403) {
           last = status;
           break;
@@ -386,7 +523,11 @@ export async function POST(req: Request) {
         model = part.model;
       }
       return new Response(text, {
-        headers: { ...headers, "X-Chat-Model": model },
+        headers: {
+          ...headers,
+          "X-Chat-Model": model,
+          ...(web ? { "X-Chat-Search": "grounded" } : {}),
+        },
       });
     }
     return new Response(

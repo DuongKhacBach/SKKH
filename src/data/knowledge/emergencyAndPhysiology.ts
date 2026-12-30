@@ -10,6 +10,6 @@ Mất liên lạc với mặt nước phải dừng nhiệm vụ, dùng kênh d�
 DCS (bệnh giảm áp) hoặc AGE (thuyên tắc khí) nghi ngờ khi đau bất thường, khó thở, yếu liệt hoặc rối loạn ý thức sau lặn. Gọi 115 ngay, oxy cấp cứu nếu được đào tạo, chuyển cơ sở y tế kể cả khi đỡ, không tái nén dưới nước. Phòng ngừa bằng kiểm soát tốc độ lên, không nín thở, dừng an toàn [T19] khi phù hợp, không thay thế giảm áp bắt buộc hay điều trị.
 Lặn đêm, nước đục dùng đèn [A01]–[A10], dây [D01]–[D12] hoặc tiếp xúc [X01]–[X05] đã thống nhất. Không đoán khi nhìn không rõ. Nước ô nhiễm cần đánh giá tác nhân, bảo hộ chuyên dụng, phân vùng và khử nhiễm người, trang bị sau lặn. Không xuống khi thiếu bảo đảm.`,
   pattern:
-    /\b(?:het khi|can binh|chia se khi|mat khi|nguon khi|mac ket|vuong day|vuong luoi|mat lien lac|tach doi|lac ban|chuot rut|vop be|dau tai|tuc tai|chan thuong ap suat|ha than nhiet|lanh|dcs|age|giam ap|thuyen tac|lan dem|nuoc duc|nuoc toi|tam nhin|o nhiem|khu nhiem|nguy hiem|su co|khan cap|stop breathe|nin tho|sinh ly|sau lan|lac dong doi|mat dau)\b/g,
+    /\b(?:het khi|can binh|chia se khi|mat khi|nguon khi|mac ket|vuong day|vuong luoi|mat lien lac|tach doi|lac ban|chuot rut|vop be|dau tai|tuc tai|chan thuong ap suat|ha than nhiet|lanh|dcs|age|giam ap|thuyen tac|lan dem|nuoc duc|nuoc toi|tam nhin|o nhiem|khu nhiem|nguy hiem|su co|khan cap|stop breathe|nin tho|sinh ly|sau (?:khi )?lan|tai bien lan|lac dong doi|mat dau)\b/g,
 };
 export default knowledge;

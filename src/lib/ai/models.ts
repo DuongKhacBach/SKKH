@@ -12,7 +12,7 @@ export const choices = [
   },
 ] as const;
 export type ChatModel = (typeof choices)[number]["id"];
-export function parseModel(value: unknown = "helium"): ChatModel {
+export function parseModel(value: unknown = "flash"): ChatModel {
   const match = choices.find((c) => c.id === value);
   if (!match) throw Error("Model không hợp lệ");
   return match.id;
@@ -21,22 +21,24 @@ export function parseModel(value: unknown = "helium"): ChatModel {
 export const chains = {
   helium: [
     "gemini-helium",
-    "gemini-3.8-flash",
-    "gemini-3.5-flash-lite",
     "gemini-3-flash-preview",
+    "gemini-3.5-flash-lite",
+    "gemini-3.8-flash",
   ],
   flash: [
     "gemini-3-flash-preview",
-    "gemini-3.1-flash-live-preview",
     "gemini-3.5-flash-lite",
+    "gemini-3.8-flash",
     "gemini-helium",
+    "gemini-3.1-flash-live-preview",
   ],
   gemini4: [
     "gemini-4-live",
+    "gemini-3-flash-preview",
+    "gemini-3.5-flash-lite",
     "gemini-3.8-live-extended-thinking",
     "gemini-3.8-live",
     "gemini-helium",
-    "gemini-3.5-flash-lite",
   ],
 } as const satisfies Record<ChatModel, readonly string[]>;
 export const speechChains = {

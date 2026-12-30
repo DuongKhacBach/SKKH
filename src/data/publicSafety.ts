@@ -1,4 +1,28 @@
 export const sources = {
+  oil: [
+    "PC07 TP.HCM · Cháy dầu mỡ khi nấu ăn",
+    "https://pccc-congan.hochiminhcity.gov.vn/w/cach-xu-ly-xang-dau-123",
+  ],
+  electricalFire: [
+    "Học viện PCCC và CNCH · Cháy thiết bị điện",
+    "https://hocvienpccc.bocongan.gov.vn/blog/quy-tac-xu-ly-tinh-huong-chay-can-ho-chung-cu_3555",
+  ],
+  apartment: [
+    "Học viện PCCC và CNCH · Thoát nạn chung cư",
+    "https://hocvienpccc.bocongan.gov.vn/blog/an-toan-phong-chay-chua-chay-va-thoat-nan-doi-voi-nha-chung-cu_7654",
+  ],
+  home: [
+    "Học viện PCCC và CNCH · An toàn gia đình",
+    "https://hocvienpccc.bocongan.gov.vn/blog/thanh-pho-ho-chi-minh-khuyen-nghi-13-bien-phap-pccc-trong-gia-dinh_5793",
+  ],
+  dcs: [
+    "DAN · Sơ cứu và điều trị bệnh giảm áp",
+    "https://dan.org/health-medicine/health-resource/dive-medical-reference-books/decompression-sickness/treating-dcs/",
+  ],
+  transport: [
+    "DAN · Ưu tiên cấp cứu tại cơ sở gần nhất",
+    "https://dan.org/safety-prevention/diver-safety/divers-blog/why-dan-does-not-share-chamber-location/",
+  ],
   rescue: [
     "Cục Cảnh sát PCCC và CNCH",
     "https://canhsatpccc.gov.vn/vi/faq-contact/citizen-faq/284",
@@ -74,6 +98,74 @@ const fire = cite(
   "Nếu đang cháy, hô báo động, đưa mọi người ra theo lối an toàn và gọi 114 ngay từ nơi an toàn. Báo địa chỉ, tầng cháy và người còn mắc kẹt. Gọi 115 nếu có người bị thương hoặc hít khói.\n\nDi chuyển thấp dưới khói, dùng cầu thang bộ còn an toàn, tránh thang máy. Không băng qua khói dày hay quay lại lấy đồ. Nếu bị chặn, đóng cửa ngăn khói, gọi 114 báo chính xác vị trí và ra hiệu từ cửa sổ hoặc ban công an toàn. Không nhảy xuống.",
   "fire",
 );
+const postDive = cite(
+  "Gọi 115 ngay tại Việt Nam, báo rõ thời điểm kết thúc lặn và triệu chứng. Không chờ tự khỏi, không lặn trở xuống để tái tăng áp.\n\nĐây có thể là tai biến lặn. Ưu tiên cấp cứu tại cơ sở y tế gần nhất. Không trì hoãn để tự tìm buồng tăng áp. Đội cấp cứu sẽ phối hợp chuyển tuyến khi cần.\n\nTheo dõi ý thức và nhịp thở. Nếu bất tỉnh và không thở bình thường, hồi sức theo hướng dẫn của 115. Nếu có thiết bị và người được huấn luyện, cho thở oxy cấp cứu. Vẫn cần khám cấp cứu ngay cả khi triệu chứng đã giảm.",
+  "transport",
+  "dcs",
+);
+const kitchen = cite(
+  "Không dùng nước để dập dầu mỡ đang cháy. Không di chuyển chảo. Báo động ngay và chỉ tắt bếp nếu có thể tiếp cận an toàn.\n\nRời khu vực nguy hiểm, cảnh báo mọi người và gọi 114 từ nơi an toàn. Nước có thể làm dầu nóng bắn ra và khiến lửa lan rộng.",
+  "oil",
+);
+const blockedExit = cite(
+  "Không mở cửa nóng hoặc có khói lùa vào. Không chạy qua khói dày. Gọi 114 ngay, báo địa chỉ, tầng, số căn hộ và số người bị mắc kẹt.\n\nNếu lối thoát bị chặn, đóng cửa ngăn khói, bịt khe cửa nếu an toàn và ra hiệu từ cửa sổ hoặc ban công an toàn. Không nhảy xuống. Chỉ dùng lối thoát không có khói lửa, không dùng thang máy.",
+  "apartment",
+);
+const electric = cite(
+  "Không dùng nước khi thiết bị còn mang điện hoặc chưa xác nhận đã ngắt điện. Báo động, tránh tiếp xúc thiết bị. Chỉ ngắt cầu dao nếu có thể làm an toàn, không đi qua vùng cháy.\n\nThoát ra nơi an toàn, gọi 114. Nếu có người bị điện giật, không chạm vào họ khi chưa cách ly nguồn điện và gọi 115.",
+  "electricalFire",
+  "power",
+);
+
+export function emergencyGuidance(q: string, prior = "") {
+  const symptoms =
+    /\b(te (bi|chan|tay|hai|ca|nua|dau ngon)|te\b.*\b(chan|tay)|loang choang|mat thang bang|yeu (chan|tay|liet)|liet|lu lan|choang vang|chong mat|kho tho|dau nguc|bat tinh|dau khop|ngat xiu|roi loan y thuc)\b/;
+  const dive =
+    /\b(sau (khi )?lan|lan (binh|xong|bien|sau)|tho lan|sau chuyen lan|vua lan|len khoi mat nuoc|dcs|benh giam ap|tai bien lan)\b/;
+  if (
+    (dive.test(q) || dive.test(prior)) &&
+    (symptoms.test(q) ||
+      (symptoms.test(prior) &&
+        /\b(do hon|khoi|di vien|cap cuu|tai tang ap|lan lai|lam gi)\b/.test(q)))
+  )
+    return postDive;
+  if (/\b(chay|boc lua|ben lua|phat lua|bat lua|bung lua|dap lua)\b/.test(q)) {
+    if (
+      /\b(chao dau|chao mo|dau an|dau mo|mo an|chao (dang )?(boc )?chay|chay (trong )?chao|noi dau|dau chien|dau ran)\b/.test(
+        q,
+      )
+    )
+      return kitchen;
+    if (
+      /\b(chay dien|chap dien|o (cam|dien)|day dien|tu dien|thiet bi dien|bang dien|phich cam|cau dao|may giat|tu lanh)\b/.test(
+        q,
+      )
+    )
+      return electric;
+  }
+  if (
+    /\b(cua.{0,25}nong|khoi lua vao|hanh lang.{0,20}khoi|khoi day|day khoi)\b/.test(
+      q,
+    ) &&
+    /\b(chay|khoi|lua|chung cu)\b/.test(q)
+  )
+    return blockedExit;
+}
+
+export function referenceGuidance(q: string) {
+  if (/\b(dcs|giam ap|tai bien lan)\b/.test(q))
+    return cite(
+      "DAN khuyến cáo đánh giá y tế ngay khi nghi tai biến giảm áp, kể cả khi triệu chứng đã đỡ. Nếu đang xảy ra sự cố tại Việt Nam, gọi 115 ngay.",
+      "dcs",
+      "transport",
+    );
+  if (/\b(phong chay|pccc)\b/.test(q) && /\b(nha o|gia dinh|tai nha)\b/.test(q))
+    return cite(
+      "Tham khảo hướng dẫn an toàn phòng cháy tại hộ gia đình của Học viện PCCC và CNCH thuộc Bộ Công an.",
+      "home",
+      "fire",
+    );
+}
 const topics: [RegExp, string][] = [
   [
     /\b(dien giat|dien giut|day dien dut)\b/,
@@ -128,9 +220,18 @@ const topics: [RegExp, string][] = [
     cite(call, "rescue"),
   ],
 ];
-export function publicSafety(raw: string, q: string) {
-  const original = raw.normalize("NFC").toLowerCase().replace(/\s+/g, " ");
+export function publicSafety(raw: string, q: string, prior = "") {
+  const original = raw
+    .normalize("NFC")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .replace(/(?:không|chưa|chẳng) (?:phải )?(?:bị )?đuối nước/g, "");
+  q = q.replace(/\b(khong|chua|chang) (phai )?(bi )?duoi nuoc\b/g, "");
   const water =
+    (/\b(duoi nuoc|ngat nuoc|chet duoi|roi xuong nuoc)\b/.test(prior) &&
+      /\b(ngung tho|khong (con )?tho|tho ngap|ngung tim|bat tinh|len bo|hoi suc|tinh lai|tho lai|doc nguoc)\b/.test(
+        q,
+      )) ||
     /[đd]uối\s*nước|đuối nuoc|drowning/.test(original) ||
     /\b(chet duoi|ngat nuoc|nga xuong (song|ao|ho|nuoc)|roi xuong (song|ao|ho|nuoc)|sap chim|choi voi|bi nuoc cuon|duoinuoc)\b/.test(
       q,
@@ -142,7 +243,11 @@ export function publicSafety(raw: string, q: string) {
       ) ||
         /\b(bi|phong|chong|so cuu|cap cuu) duoi nuoc\b/.test(q)));
   if (water) {
-    if (/\b(ngung tho|khong tho|tho ngap|ngung tim|bat tinh|len bo)\b/.test(q))
+    if (
+      /\b(ngung tho|khong (con )?tho|tho ngap|ngung tim|bat tinh|len bo|hoi suc|tinh lai|tho lai|doc nguoc)\b/.test(
+        q,
+      )
+    )
       return cite(
         "Gọi 115 ngay, bật loa ngoài và làm theo hướng dẫn. Nếu nạn nhân vẫn dưới nước, gọi 114 và không xuống cứu khi chưa được huấn luyện.\n\n" +
           aid +
@@ -175,6 +280,11 @@ export function publicSafety(raw: string, q: string) {
     );
   return topics.find(([pattern]) => pattern.test(q))?.[1];
 }
-export const safetyContext = [drowning, ...topics.map(([, body]) => body)].join(
-  "\n\n",
-);
+export const safetyContext = [
+  drowning,
+  postDive,
+  kitchen,
+  electric,
+  blockedExit,
+  ...topics.map(([, body]) => body),
+].join("\n\n");

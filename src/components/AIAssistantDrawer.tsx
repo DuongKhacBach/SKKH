@@ -34,7 +34,7 @@ export const prompts = [
 const widthKey = "thl_ai_sidebar_width";
 const clampWidth = (value: number) => Math.max(340, Math.min(560, value));
 function useApp() {
-  const [model, selectModel] = useState<ChatModel>("helium");
+  const [model, selectModel] = useState<ChatModel>("flash");
   const [vipUntil, setVipUntil] = useState(0);
   const [actual, answeredBy] = useState("");
   const vip = vipUntil > 0;

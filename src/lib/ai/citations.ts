@@ -1,4 +1,42 @@
 import type { GenerateContentResponse } from "@google/genai";
+import { sources } from "../../data/publicSafety";
+
+// For a failed search, verify the known article itself, never a user-supplied
+// URL. A matching page title confirms availability, not freshness.
+export async function verifyReference(reference: string, signal: AbortSignal) {
+  const articles = [
+    [sources.dcs[1], /treating decompression sickness/i],
+    [sources.home[1], /pccc trong gia đình/i],
+  ] as const;
+  const entry = articles.find(([url]) => reference.includes(url));
+  if (!entry) return false;
+  const [url, title] = entry;
+  try {
+    const res = await fetch(url, {
+      signal: AbortSignal.any([signal, AbortSignal.timeout(2000)]),
+      redirect: "error",
+      cache: "no-store",
+    });
+    if (!res.ok || !res.body) return false;
+    const reader = res.body.getReader();
+    try {
+      const decoder = new TextDecoder();
+      let html = "";
+      while (html.length < 65536) {
+        const part = await reader.read();
+        if (part.done) break;
+        html += decoder.decode(part.value, { stream: true });
+        const heading = html.match(/<title\b[^>]*>([^<]+)<\/title>/i);
+        if (heading) return title.test(heading[1]);
+      }
+    } finally {
+      void reader.cancel().catch(() => {});
+    }
+  } catch {
+    // Degraded network. Keep an explicitly labelled static reference.
+  }
+  return false;
+}
 export type Citation = { title: string; uri: string; kind?: "web" };
 export const marker = "\n[CHAT_SOURCES]";
 export const shopPages = [
