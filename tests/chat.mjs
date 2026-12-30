@@ -4,6 +4,10 @@ const { searchBrief } = await tsImport(
   import.meta.url,
 );
 const router = await tsImport("../src/lib/knowledgeRouter.ts", import.meta.url);
+const { communicationBrief } = await tsImport(
+  "../src/data/knowledge/legalAndTeamOps.ts",
+  import.meta.url,
+);
 import {
   publicSafety,
   emergencyGuidance,
@@ -147,6 +151,7 @@ new Function("exports", "require", "process", code)(
             yield { text: "Live OK", candidates: [{ finishReason: "STOP" }] };
           },
           searchBrief,
+          communicationBrief,
           publicSafety,
           emergencyGuidance,
           referenceGuidance,
@@ -488,6 +493,20 @@ console.log(
 );
 
 const previousCall = observed;
+assert(aiModules.chains.helium.includes("gemini-3.1-flash-live-preview"));
+assert(aiModules.chains.flash.includes("gemini-4-live"));
+assert.match(
+  await askJSON("Mục đích của kênh liên lạc dự phòng khi lặn là gì?"),
+  /tầm nhìn.*hai chiều/s,
+);
+assert.match(
+  await askJSON("Trước khi lặn cần kiểm tra liên lạc thế nào?"),
+  /tiêu chí dừng/,
+);
+assert.equal(
+  communicationBrief("Đang mất liên lạc dưới nước phải làm gì?"),
+  undefined,
+);
 for (const [question, expected] of [
   [
     "Có nên dội nước khi chảo mỡ bốc cháy?",

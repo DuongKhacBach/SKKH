@@ -19,6 +19,7 @@ import {
   type Citation,
 } from "../../../lib/ai/citations";
 import { searchBrief } from "../../../data/knowledge/searchPatterns";
+import { communicationBrief } from "../../../data/knowledge/legalAndTeamOps";
 import { guardrails } from "../../../lib/knowledgeRouter";
 import {
   publicSafety,
@@ -180,6 +181,10 @@ export async function POST(req: Request) {
       },
     );
   };
+  if (dive && !web && !codes.length && !recent) {
+    const brief = communicationBrief(q);
+    if (brief) return direct(brief, "briefing");
+  }
   const signals = dive && !web ? await getSignals() : [];
   let relevant = "";
   if (dive && !web) {
@@ -318,11 +323,15 @@ export async function POST(req: Request) {
     .join("\n");
 
   async function* responses() {
-    const firstBudget = web ? 9500 : 9000;
+    const firstBudget = web ? 9500 : 11000;
+    let receivedText = false;
     for (const model of models) {
       if (signal.aborted) break;
       const attemptStart = Date.now();
-      const remaining = firstBudget - (attemptStart - started);
+      // A Live answer may break after the first-token budget has elapsed.
+      // Allow recovery within the original overall request deadline.
+      const remaining =
+        (receivedText ? 21500 : firstBudget) - (attemptStart - started);
       if (remaining <= 0) {
         last = 504;
         break;
@@ -348,7 +357,9 @@ export async function POST(req: Request) {
                 ? complex
                   ? 3800
                   : 3000
-                : 2500,
+                : model === "gemini-3.5-flash-lite"
+                  ? 3400
+                  : 2500,
         ),
       );
       const config = {
@@ -448,12 +459,13 @@ export async function POST(req: Request) {
             buffer += chunk.text;
             // Reset the idle timer only for actual output, never for keep-alive frames.
             clearTimeout(timer);
-            timer = setTimeout(timeout, live ? 3200 : 5000);
+            timer = setTimeout(timeout, 5000);
             const cut = buffer.match(/^([\s\S]*\s)\S*$/)?.[1].length ?? 0;
             if (cut > 0) {
               const text = validateReply(buffer.slice(0, cut));
               if (text === unknown) throw Error("Unknown signal");
               if (text) {
+                receivedText = true;
                 sent = true;
                 yield { model, text };
               }

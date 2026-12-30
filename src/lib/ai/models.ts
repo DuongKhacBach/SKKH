@@ -24,6 +24,8 @@ export const chains = {
     "gemini-3-flash-preview",
     "gemini-3.5-flash-lite",
     "gemini-3.8-flash",
+    "gemini-3.1-flash-live-preview",
+    "gemini-4-live",
   ],
   flash: [
     "gemini-3-flash-preview",
@@ -31,6 +33,7 @@ export const chains = {
     "gemini-3.8-flash",
     "gemini-helium",
     "gemini-3.1-flash-live-preview",
+    "gemini-4-live",
   ],
   gemini4: [
     "gemini-4-live",

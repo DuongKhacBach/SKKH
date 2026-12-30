@@ -9,3 +9,29 @@ Thử liên lạc hai chiều, thống nhất một hệ trước khi xuống v�
     /\b(?:luat|55\/2024|phap ly|to lan|doi lan|chi huy|nhan su|bien che|tender|quan ly day|standby|backup|du phong|tho lan chinh|giam sat lan|he day|he quy uoc|kenh lien lac|osha|nfpa|erdi|rstc|padi|dan diving|922(?=н)|922n|nguon doi chieu|phap luat|dive supervisor|primary diver|canh gioi)\b/g,
 };
 export default knowledge;
+
+// Concise briefings use the unit's procedure even when generation is unavailable.
+export function communicationBrief(q: string) {
+  if (
+    !/\b(lien lac|truyen tin|truyen tin hieu)\b/.test(q) ||
+    !/\b(doi lan|tho lan|to lan|truoc khi (xuong|lan)|truoc lan|khi lan|duoi nuoc|lan cuu ho)\b/.test(
+      q,
+    ) ||
+    /\b(dang|het khi|mat khi|mat lien lac|mac ket|vuong|khan cap|cap cuu|nguy hiem|so sanh|phan tich|chi tiet|phap ly|tieu chuan|vi du|tinh huong)\b/.test(
+      q,
+    )
+  )
+    return;
+  if (
+    /\b(du phong|thay the|backup)\b/.test(q) &&
+    /\b(vi sao|tai sao|ly do|muc dich|de lam gi|co can|can thiet|tam quan trong)\b/.test(
+      q,
+    )
+  )
+    return "Kênh dự phòng giúp tổ lặn duy trì liên lạc khi tầm nhìn giảm hoặc thiết bị chính gặp sự cố. Thống nhất trước cách chuyển kênh và thử liên lạc hai chiều giúp thợ lặn và người hỗ trợ mặt nước hiểu đúng thông điệp, phối hợp ứng cứu kịp thời.";
+  if (
+    /\b(truoc khi|truoc lan)\b/.test(q) &&
+    /\b(kiem tra|chuan bi|thu lien lac|thong nhat nhung gi)\b/.test(q)
+  )
+    return "Trước khi xuống nước, thống nhất kênh chính, kênh dự phòng, điều kiện chuyển kênh và cách xác nhận thông điệp. Thử liên lạc hai chiều với người hỗ trợ mặt nước, rà soát phương án khi mất liên lạc và tiêu chí dừng nhiệm vụ. Chỉ dùng một hệ tín hiệu dây đã thống nhất theo phương án của đơn vị.";
+}
